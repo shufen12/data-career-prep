@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="d5982fcc-b876-4505-ba99-b2fd5d841cfe" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/src/day9_review.ipynb" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/review_day9.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AI学习进度与跨会话交接.md" beforeDir="false" afterPath="$PROJECT_DIR$/AI学习进度与跨会话交接.md" afterDir="false" />
-    </list>
+    <list default="true" id="d5982fcc-b876-4505-ba99-b2fd5d841cfe" name="更改" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -94,7 +89,7 @@
       <updated>1795668251189</updated>
       <workItem from="1795668252135" duration="11597000" />
       <workItem from="1795747427098" duration="743000" />
-      <workItem from="1795748189306" duration="7155000" />
+      <workItem from="1795748189306" duration="7442000" />
     </task>
     <servers />
   </component>
