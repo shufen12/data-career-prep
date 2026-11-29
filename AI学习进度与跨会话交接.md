@@ -3,7 +3,7 @@
 > **文件用途**：本文件是跨会话连续学习的**唯一进度事实源**。每次学习结束时由 AI 更新；以后新开任何对话，AI 读取本文件即可无缝接上之前所有天的学习内容、薄弱点和代码路径。
 > **学习主目录**：`C:\Users\ShuFen\学习初级数据`
 > **配套总规划书**：`C:\Users\ShuFen\学习初级数据\转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-11-27
+> **最后更新时间**：2026-11-29
 
 ---
 
@@ -45,8 +45,8 @@
 | 项 | 当前状态 |
 |---|---|
 | **当前所在阶段** | 阶段一：低负载打底期（11/22 – 12/15） |
-| **累计已完成学习天数** | **9 天**（已完成 Day 1–Day 9，M1–M4 已通关，M5 已完成 `Series` + `DataFrame` 022–042 教学与三类分级全套巩固） |
-| **下一次对话的精确起点** | **Day 10｜M5（尚硅谷 DataFrame 进阶与清洗）**：开局 2 分钟抽查 **`header=None` + `sep='\t'`（终检）**、**`describe()` 极差与 `std` 口径**、**`df.loc[布尔Series, 列]` 与 `nlargest`** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（至 052 集收尾后触发阶段综合）** + 当日 **20–30 分钟 A 组微步防卡壳加练（第 1 轮）** |
+| **累计已完成学习天数** | **10 天**（已完成 Day 1–Day 10，M1–M4 已通关，M5 已完成 `Series` + `DataFrame` 022–042 双套 A 组真实业务微步巩固 + Linux 第 4 轮混考） |
+| **下一次对话的精确起点** | **Day 11｜M5（尚硅谷 DataFrame 进阶与清洗）**：开局 2 分钟追查 **`cp`、`grep`** + 抽查 **`df[...]` 多条件外层括号、`sort_values` 接返回值、`describe()` 离散度口径（终检）** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（至 052 集收尾后触发阶段综合）** + 当日 **20–30 分钟 A 组微步防卡壳加练** |
 | **本地学习主目录** | `C:\Users\ShuFen\学习初级数据`（已建好） |
 | **GitHub 仓库 URL** | `https://github.com/shufen12/data-career-prep` |
 | **已累计刷 SQL 题数** | 0 题 |
@@ -83,14 +83,13 @@
 
 ## 4. 遗留薄弱点 / 错题本（新会话开局必抽查）
 
-1. **命令行细节（Day 3 暴露 → Day 4/5 改观 → 11-25 第 3 轮暴露命令词记忆衰减）**：`>` 与 `>>` 区分、`-n 1` 不加空格、`cd ..`、`rm -r` 均实操跑通；但无提示下曾遗忘 `echo`、`head`、`grep`，且把"复制"误用成 `clone` / `mv`（正确应为 `cp`），留待 **11-29 第 4 轮**重点追查 `echo`、`cp` vs `mv`、`head`、`grep`。
-2. **变量命名规范 & Git GUI/CLI 边界（常规提醒）**：不要用 `list`、`sum`、`str`、`strip` 当变量名，也少用 `a`/`b` 等无意义临时变量名；日常提交可用 VS Code 图形界面，`git remote set-url origin 新地址` / `git remote -v` 归入“懂原理+备查维修命令”（Day 8 已重讲原理并手敲通过）。
-3. **`pd.read_csv` 的 `header=`、`names=` 与 `sep=` 配合（Day 8 重置 → Day 9 通过 1/2）**：Day 9 第一套闭卷答对无表头防丢行逻辑（`hearer=None` 拼写小误已当场指出），第三套 `review_day9.py` 主动写出 `header=None, names=[...]`（曾漏 `sep='\t'`，提示后即补全）。Day 10 开局再终检 1 次即毕业。
-4. **`describe()` 离散度判读口径（Day 8 暴露 → Day 9 仍留误区，留 Day 10 复核）**：Day 9 两次将离散度表述为“极值与标准差的差值 / 与标准差之间的差距”。正确口径应分开看两项：**极差（`max - min` 跨度）** 与 **标准差 `std` 相对均值 `mean` 的波动大小**（再看 `50%` 中位数是否被极端值拉偏）。
-5. **DataFrame 巩固新暴露细节（Day 9 实操暴露，留 Day 10 抽查）**：
-   - **布尔过滤、排序与 `nlargest`**：多条件过滤曾漏写外层 `df[...]` 导致表变成布尔 `Series`（`KeyError`）；`sort_values(by=[...])` 须把主排序列放首位；`DataFrame.nlargest(2, 列名)[['列1', '列2']]` 与 `Series.nlargest(2)` 参数不同；`if 布尔Series:` 必须加 `.any()` 聚合，配合 `df.loc[布尔Series, 列名]` 取列。
-   - **Pandas 3.x 弃用与相对路径边界**：新版本 `inplace=True` 会触发 `Pandas4Warning`，统一改用 `df = df.xxx(...)` 接返回值；`.ipynb` 默认工作目录在 `src/`（用 `../data/`）而根目录终端运行 `.py` 在项目根（用 `data/`），不确定时先查 `os.getcwd()`。
-   *(注：原弱项「Python `.strip()` 返回值与括号」已在 Day 8、Day 9 连续 2 天通过，正式毕业移出。)*
+1. **命令行细节（Day 3 暴露 → Day 4/5 改观 → 11-29 第 4 轮完成但仍遗忘 2 词）**：`echo >>`、`head -n`、`mv`、`rm`、`cd ..`、`python` 跑脚本、`git status` 均已在终端无提示跑通（并学会用 `Tab` 键补全路径）；但无提示下仍连续 2 轮遗忘 **`cp`**（复制）与 **`grep`**（关键词搜索，曾误打成 `grop`），留待 **Day 11 开局必追查** 及 **12-06 第 5 轮毕业考** 重点盯防。
+2. **变量命名规范 & Git GUI/CLI 边界（常规提醒）**：不要用 `list`、`sum`、`str`、`strip` 当变量名，也少用 `a`/`b` 等无意义临时变量名；日常提交可用 VS Code 图形界面，`git remote set-url origin 新地址` / `git remote -v` 归入“懂原理+备查维修命令”（记得定期把本地已 `commit` 的内容 `git push` 到 GitHub）。
+3. **`describe()` 离散度判读口径（Day 8 暴露 → Day 10 通过 1/2）**：Day 10 第 1 题曾短暂复发“标准差与平均值的差值”，经反例纠偏后在第 2 题独立答对标准口径（“标准差占均值三分之一以上 + 极值相差大”）。Day 11 开局再终检 1 次即毕业。
+4. **DataFrame 巩固高频易错细节（Day 9 暴露 → Day 10 实操复发点，留 Day 11 抽查）**：
+   - **布尔过滤漏外层 `df[...]` & `isin` 用法**：`day10_drill_2.py` 再次出现 `alert_df = (df['city'].isin(...)) & (...)` 漏掉外层 `df[...]` 导致变成 `Series`（引发 `sort_values` 参数报错）；`day10_drill.py` 曾把 `df['scene'].isin(['A', 'B'])` 写成 `df.isin(["A, B"])`。
+   - **方法括号与 `sort_values` 接返回值**：曾漏 `.sum()` 括号；曾误把 `sort_values` 写成 `sort_index`，且曾将 `alert_df.sort_values(...)` 直接塞进 `print()` 没接返回值，导致后续 `reset_index(drop=True)` 把未排序行编成倒序 `2, 1, 0`（提示后均独立修通并理解底层原因）。
+   - **已稳固/毕业项**：`pd.read_csv` 的 `header=None` vs `header=0` 与 `names=`/`sep=` 配合（Day 9 + Day 10 连续 2 天实操过关，正式毕业）；`~isna()` 判空、`nlargest(2, '数值列')[展示列]`（Day 10 两题均一次写对）。
 
 ### 专项记忆追踪：Linux 高频命令 5 轮间隔强化计划（基于间隔重复 + 主动回忆）
 
@@ -101,34 +100,14 @@
 | **第 1 轮** | 2026-11-22（Day 3） | 第 0 天 | `Git Bash` 3 关实操 + 10 题盲写验收 | `pwd / ls -la / mkdir / cd / touch / echo > >> / cat / cp / mv / rm -r / head / tail / grep` | `[x]` **已完成**（主干全通；暴露 `echo` 方向/空格、`-n` 空格、后缀、`data/` 前缀 4 处细节） |
 | **第 2 轮** | 2026-11-23（+1 天） | +1 天 | 聊天框**闭卷盲写 5–6 条**：主攻第 1 轮暴露细节 + 随机抽 5 条 | 必考 `echo "内容" >> 文件`、`head -n` 相对路径、`mv` 改名、`rm -r` | `[x]` **2026-11-23 已完成**（`echo` 方向、`-n 3`、`data/` 全对；仅追加误用 `>` 而非 `>>`、手误多打 `txtx`，第 3 轮重点追查 `>>`） |
 | **第 3 轮** | 2026-11-25（+3 天） | +3 天 | **场景串联闭卷**：只给中文需求，一口气写出 6–8 行连贯操作 | 建目录 → 写/追加文件 → 复制改名 → `grep`/`head` 查内容 → 退出删目录 | `[x]` **2026-11-25 已完成**（`mkdir`/`cd`/`>` vs `>>`/`-n 1`/`rm -r` 均跑通；曾忘 `echo`/`head`/`grep`，且"复制"误用 `clone`/`mv` 而非 `cp`，列为第 4 轮必考） |
-| **第 4 轮** | 2026-11-29（+7 天） | +7 天 | **终端实操混考**：在 `Git Bash` 无提示真敲，混搭 `python` 与 `git` | 切进子目录再退回、用命令行跑脚本、用 `cat/head` 验证输出 | `[ ]` 待执行 |
+| **第 4 轮** | 2026-11-29（+7 天） | +7 天 | **终端实操混考**：在 `Git Bash` 无提示真敲，混搭 `python` 与 `git` | 切进子目录再退回、用命令行跑脚本、用 `cat/head` 验证输出 | `[x]` **2026-11-29 已完成**（`echo >>`/`head -n`/`mv`/`rm`/`cd ..`/`python`/`git status` 全通；仅遗忘 `cp` 与 `grep`，列为 Day 11 追查） |
 | **第 5 轮** | 2026-12-06（+14 天） | +14 天 | **真实数据实战（毕业考）**：在 Pandas 阶段直接用命令行看汽车 CSV | 零提示用 `ls -la`、`head -n 5`、`tail`、`grep`、`pwd`、`cd` 探查真实数据 | `[ ]` 待执行（连续零失误则正式毕业） |
 
 ---
 
 ## 5. 每日学习打卡日志（热区：仅保留近 3 天）
 
-> 历史归档：Day 0–Day 6 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
-
-### Day 7（2026-11-25｜阶段一｜M5 `Series` 全章通关 + 1小时综合巩固）
-- **今日学习内容**：
-  - 彻底弄懂 `pd.read_csv` 中 `sep='\t'`、`header=None` vs `header=0` 与 `names=[...]` 潜规则，并在实测中验证了误用 `header=0` 静默丢第 1 行数据的风险；
-  - 完成 **尚硅谷《Python数据分析》第 022–033 集**（`Series` 全部核心知识：自定义索引 `index`、`loc`/`iloc`/`at`/`iat` 切片左闭右开差异、常用统计/排序/去重方法、`np.random.seed`/`randint`、滑动窗口 `rolling`、重采样 `resample` 及 5 个业务案例）。
-- **实操产出**：
-  - 完成 **Linux 高频命令第 3 轮（11-25）场景串联闭卷考**（在 VS Code Git Bash 实操建目录、写/追加、查内容、删目录全跑通）；
-  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day7_series.ipynb`（含全部 `Series` 笔记、5 个视频案例、自主完成电动车续航 `range_km` 筛选降序、`loc` vs `iloc` 对比验证）；
-  - 完成 **Day 1–Day 7 一小时三关综合巩固**：
-    - 第 1 关：Git Bash 造出 `C:\Users\ShuFen\学习初级数据\data\review_raw.txt`（含故意脏数据）并实操 `cp` / `head -n 2` / `grep` / `mv` / `rm`；
-    - 第 2 关：编写并跑通 `C:\Users\ShuFen\学习初级数据\src\review_day7.py`（`with open` + `try/except ValueError` 跳过第 3 行脏数据 `bad_km`，算出 3 辆有效车平均里程 `20666.67`）；
-    - 第 3 关：在 `src\day7_series.ipynb` 串联读入 `../data/review_raw.txt`（`header=None` 保住 `BYD`）、品牌索引 `Series` 筛选排序（`Tesla 23.19`、`Geely 14.77`）与 `rolling(2).sum() == 2` 车速滑动窗口（`['f3', 'f6']`）；
-  - 完成 `git remote -v` 核验并提交推送至 GitHub `origin/main`（commit `Day7: 复习并跑通Series案例与...`）。
-- **抽查与掌握度**：
-  - 已掌握：`git remote set-url` 答对（1/2）；`header=None` vs `header=0` 答对（1/2）；`loc`（全闭）vs `iloc`（左闭右开）原理、`rolling(2).sum() == 2`、双层 `Series` 条件筛选 `&` 与 `ascending=False` 降序。
-  - 新暴露/待复核：
-    1. Linux 第 3 轮暴露 `echo`、`head`、`grep` 一度遗忘及“复制”误用 `clone`/`mv` 而非 `cp`，留待 **11-29 第 4 轮**必考；
-    2. 复习写 `review_day7.py` 时曾把空列表 `[]` 错放进 `for` 循环内（已现场自行定位修好），并暴露 `if line.strip():` 不会原地剥掉 `line` 末尾 `\n` 的误区（已用 `line.strip().split(',')` 改通）；
-    3. `day7_series.ipynb` 复习中曾把 `read_csv` 误写成 `read_txt`、`names` 少 `s`、以及混淆 `index=` 与 `name=`，经引导均已当场独立改通。
-- **明日精确第一步**：开局 2 分钟抽查 **`header=`/`names=` 配合** + **`git remote set-url` 终检** + **`.strip()` 返回值原理** → 3 句大白话吃透 `DataFrame` 行列结构与索引 → 开看 **尚硅谷《Python数据分析》第 034–038 集（`DataFrame` 创建、属性与索引操作）**。
+> 历史归档：Day 0–Day 7 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
 
 ### Day 8（2026-11-26｜阶段一｜M5 `DataFrame` 核心 034–042 + 方法论沉淀）
 - **今日学习内容**：
@@ -155,6 +134,19 @@
   - 已稳固/毕业：`.strip()` 字符串不可变性与调用括号（连续 2 天通过，正式从错题本毕业）；`~isna()` 判空、`reset_index(drop=True)` 接返回值、`iloc` 整数左闭右开、`loc[布尔Series, 列]` 与 `.any()` 原理。
   - 待复核：`header=None` + `sep='\t'`（通过 1/2，Day 10 终检）；`describe()` 离散度须拆看极差 `max - min` 与 `std` 相对 `mean` 波动（纠偏“极值与标准差差值”表述）；`nlargest` 与 `sort_values` 主次列顺序；**11-29 触发 Linux 第 4 轮间隔测试**。
 - **明日精确第一步**：开局 2 分钟抽查 **`header=None` + `sep='\t'`（终检）**、**`describe()` 极差与 `std` 口径**、**`df.loc[布尔Series, 列]` 与 `nlargest`** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾后触发阶段综合）**，并启动每日 **20–30 分钟 A 组微步防卡壳加练（按第 0 节第 8 条执行）**。
+
+### Day 10（2026-11-29｜阶段一｜Linux 第 4 轮 + A 组双套微步业务特训）
+- **今日学习内容**：
+  - 按 `2026-11-29` 到期计划执行 **Linux 高频命令第 4 轮（+7 天）Git Bash 终端实操混考**，并掌握终端 `Tab` 键路径自动补全；
+  - 彻底吃透 `pd.read_csv(..., sep=...)` 按指定分隔符切列的原理（`|` vs `;` vs `\t`）、`header=0` 替换旧表头 vs `header=None` 无表头区别，以及 `describe()` 中 `std` 占 `mean` 比例配合极差 `max - min` 判读离散度的正确口径（不再与均值做减法）。
+- **实操产出**：
+  - **Linux 第 4 轮实操**：在 Git Bash 跑通 `cp`（提示后）、`echo >>`、`head -n 2`、`grep`（提示后）、`mv`、`rm`、`cd`/`cd ..`、`python src/review_day9.py` 与 `git status`（`working tree clean`，待 `git push`）；
+  - **A 组微步业务练手第 1 套（智驾 NOA 仿真回灌日报）**：新建 `data/sim_eval_log.txt` 并独立跑通 `C:\Users\ShuFen\学习初级数据\src\day10_drill.py`（`sep='|'`、`header=None`、去重去空、`isin`+`&` 筛 `min_ttc < 1.0` 高危接管、`sort_values`+`reset_index(drop=True)`、`nlargest(2, 'speed')`）；
+  - **A 组微步业务练手第 2 套（车联网车队故障告警周报）**：新建 `data/fleet_fault_log.txt` 并独立跑通 `C:\Users\ShuFen\学习初级数据\src\day10_drill_2.py`（`header=0` 替换中文旧表头、`sep=';'`、`drop`+`~isna()`+`drop_duplicates()`、`isin`+`&`、`sort_values` 降序+`reset_index(drop=True)`、`nlargest`、`nunique()` 与 `describe()`）。
+- **抽查与掌握度**：
+  - 已稳固/毕业：`header=None` vs `header=0` 与 `names=`/`sep=` 配合（连续 2 天实操过关，正式毕业）；`~isna()`、`nlargest(2, '数值列')[展示列]`、`echo >>`、`head -n`、`mv`、`rm`；`describe()` 标准差占均值比例 + 极差口径答对（1/2）。
+  - 待复核/未通过项：Linux 无提示下遗忘 **`cp`** 与 **`grep`**（Day 11 开局追查）；`df[...]` 多条件外层括号、`.sum()` 括号、`sort_values`（非 `sort_index`）及赋值接住返回值（`day10_drill_2.py` 曾将 `sort_values` 写进 `print` 导致 `reset_index` 编出倒序行号 `2, 1, 0`）。
+- **明日精确第一步**：开局 2 分钟追查 **`cp`、`grep`** + 抽查 **`df[...]` 多条件外层括号、`sort_values` 接返回值、`describe()` 口径（终检）** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾）** + 每日 20–30 分钟 A 组微步业务练手。
 
 <!-- 后续每天按以下模板由 AI 追加：
 ### Day X（YYYY-MM-DD｜阶段X）
