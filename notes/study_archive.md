@@ -97,3 +97,17 @@
     2. 复习写 `review_day7.py` 时曾把空列表 `[]` 错放进 `for` 循环内（已现场自行定位修好），并暴露 `if line.strip():` 不会原地剥掉 `line` 末尾 `\n` 的误区（已用 `line.strip().split(',')` 改通）；
     3. `day7_series.ipynb` 复习中曾把 `read_csv` 误写成 `read_txt`、`names` 少 `s`、以及混淆 `index=` 与 `name=`，经引导均已当场独立改通。
 - **明日精确第一步**：开局 2 分钟抽查 **`header=`/`names=` 配合** + **`git remote set-url` 终检** + **`.strip()` 返回值原理** → 3 句大白话吃透 `DataFrame` 行列结构与索引 → 开看 **尚硅谷《Python数据分析》第 034–038 集（`DataFrame` 创建、属性与索引操作）**。
+
+
+### Day 8（2026-11-26｜阶段一｜M5 `DataFrame` 核心 034–042 + 方法论沉淀）
+- **今日学习内容**：
+  - 复盘并修正 `header=None, names=[...]`、`line.strip().split(',')` 及 `git remote set-url` 原理（明确日常提交可用 VS Code 图形界面，低频维修命令懂原理备查即可）；
+  - 完成 **尚硅谷《Python数据分析》第 034–042 集**（`DataFrame` 4 种创建方式、常用属性 `shape`/`columns`/`dtypes`/`T`、`loc`/`iloc`/`at`/`iat` 二维行列切片、多条件 `&`/`~` 布尔筛选、`isin`/`isna`/`notna`/`sort_values`/`nlargest`/`describe`/`drop`/`rename`/`reset_index(drop=True)`/`nunique`/`drop_duplicates`）；
+  - 通过 `/grill-me` + `/learn /plan` 定稿**「三类分级出题协议」**（写入本文件第 0 节），并沉淀为跨领域通用全局技能 `study-coach`。
+- **实操产出**：
+  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day8_dataframe.ipynb`（4 种 `DataFrame` 创建、`cars_sample.csv` 前两关二维切片与筛选统计、新协议第 1+2 类应用题与 `drop`/`rename`/`reset_index(drop=True)`/`drop_duplicates` 补充加练）；
+  - 创建全局技能 `C:\Users\ShuFen\.gemini\config\skills\study-coach\SKILL.md` 及通用模板 `resources\handoff-template.md`。
+- **抽查与掌握度**：
+  - 已掌握：`loc[行切片, [列名列表]]` vs `iloc[行切片, [整数列位置列表]]` 二维对齐切片；`~列.isna()` 与 `isin` 联合过滤 `NaN`；链式 `( ... ).round(2)`；`cars['city'].drop_duplicates()`（`Series`）vs `cars.drop_duplicates(subset=['city'])`（`DataFrame`）类型与数据差异。
+  - 新暴露/待复核：`header=None, names=[...]`（曾误答 `head=0, name=...`）、`strip()` 括号、`NaN` 不可用 `!= None`、拼写 `sort_values`/`DataFrame`、`reset_index(drop=True)` 需接住返回值，以及 `describe()` 需结合 `min`/`max`/`std` 判断离散度。
+- **明日精确第一步**：开局 2 分钟抽查 **`header=None` vs `header=0`**、**`NaN` 判空与 `reset_index(drop=True)` 原理**、**`describe()` 离散度视角** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾后触发第 3 类真实工作流综合题）**。
