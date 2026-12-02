@@ -158,3 +158,76 @@ assert (df_clean[['min_ttc', 'speed_kmh']] >= 0).all().all(), "存在负值脏�
 1. **现状/异常是什么**（附样本量、波动度、高危条数）；
 2. **哪类切片最突出**（附交叉对比具体差值）；
 3. **下一步优先排查什么**（给出可落地业务/工程动作）。
+
+---
+
+## 6. Pandas 分箱、时间处理与分组聚合（Day 12｜047–052 集）
+
+### 6.1 数据分箱：`pd.cut`（指定边界） vs `pd.qcut`（等频均分）
+- **按固定业务边界分箱（最常用）**：
+  ```python
+  df['speed_level'] = pd.cut(
+      df['speed_kmh'],
+      bins=[0, 40, 80, 150],
+      labels=['低速', '中速', '高速']
+  )
+  ```
+- **按人数/条数等分分箱**：`pd.qcut(df['speed_kmh'], q=4, labels=['Q1', 'Q2', 'Q3', 'Q4'])`
+- **高频防坑**：
+  - `pd.cut` 默认 **左开右闭 `(a, b]`**（例如 `0` 不在 `(0, 40]` 内会变成 `NaN`）；需要包含最小值时加 `include_lowest=True`（或把左边界放宽一点如 `-1`）；想改为左闭右开 `[a, b)` 加 `right=False`。
+  - `bins` 有 $n+1$ 个数，对应的 `labels` 必须正好是 $n$ 个标签。
+
+### 6.2 时间数据处理：`pd.to_datetime` 与 `.dt`
+- **转时间格式（必须先转才能用 `.dt`）**：
+  `df['event_time'] = pd.to_datetime(df['event_time'])`
+- **常用 `.dt` 部件提取**：
+  - `.dt.year` / `.dt.month` / `.dt.day` / `.dt.hour` / `.dt.minute`
+  - `.dt.day_of_week`（星期几：`0` 是周一，`6` 是周日；Pandas 3.x+ 推荐写带下划线的 `day_of_week`，旧写法 `dayofweek` 会有警告）
+  - `.dt.date`（只保留日期部分）
+- **按时间段汇总 `resample`（需先把时间列设成索引）**：
+  `df.set_index('event_time').resample('1h')['speed_kmh'].mean()`
+
+### 6.3 分组聚合：`groupby` + `.agg()`
+- **单指标简写**：
+  `df.groupby('weather', as_index=False)['min_ttc'].mean()`
+- **多指标命名聚合（实战首选，直接起好中文/英文列名）**：
+  ```python
+  summary = df.groupby(['weather', 'speed_level'], as_index=False, observed=False).agg(
+      样本数=('event_id', 'count'),
+      接管次数=('is_takeover', 'sum'),
+      平均TTC=('min_ttc', 'mean')
+  )
+  summary['平均TTC'] = summary['平均TTC'].round(2)
+  ```
+- **常用聚合名**：`'count'`（非空个数）、`'size'`（含空总行数）、`'sum'`、`'mean'`、`'min'`、`'max'`、`'nunique'`（去重计数）。
+- **两大防坑点**：
+  1. **记得保住分组列为普通列**：加 `as_index=False`（或末尾接 `.reset_index()`），否则分组列会变成左侧索引，后面不方便直接筛选/画图。
+  2. **分箱列参与 `groupby`**：显式传 `observed=False`（保留空组合）或 `observed=True`（只保留有数据的组合），可避免部分 Pandas 版本的 `FutureWarning`。
+
+### 6.4 多表拼接与合并：`concat` 与 `merge`（Day 12 补充｜衔接 SQL `JOIN`）
+- **`pd.concat()`（同结构表上下硬叠）**：
+  ```python
+  df_all = pd.concat([df_part1, df_part2], ignore_index=True)
+  ```
+  - **必加 `ignore_index=True`**：否则拼接后行号会出现 `0,1,2,0,1,2` 重复索引。
+- **`pd.merge()`（按共同暗号横着对表）**：
+  ```python
+  merged = pd.merge(df_main, df_info, on='car_id', how='left')
+  ```
+  - **`how=` 4 种常见方式**：
+    - `'inner'`（默认）：只留**两边都对得上**的行（对不上直接丢）。
+    - `'left'`（**最常用**）：**左表全保留**，右边查不到的格子自动填 `NaN`。
+    - `'right'`：右表全保留；`'outer'`：两边全保留。
+  - **两表暗号列名不同时**：改用 `left_on='左表列名', right_on='右表列名'`。
+  - **防行暴涨防坑**：`merge` 前确认右边维表的暗号列**没有重复值**（不然会 1 变多把主表行数撑爆），可在合并前后 `assert len(merged) == len(df_main)` 验行数。
+
+---
+
+## 7. 智驾数据评测高频业务指标白话速查（写业务结论必看）
+
+| 字段名 | 大白话是什么意思 | 越大越好还是越小越好？ | 实战警戒线（怎么下结论） |
+|---|---|---|---|
+| **接管 (`takeover`)** | 自动驾驶搞不定或快出事，人类安全员**抢方向盘/踩刹车接手** | **越小越好（理想 0）** | 别只看次数，必须算**接管率 = 接管次数 ÷ 样本数**（比如 5 条接管 5 次 = 100% 不可用） |
+| **TTC (`min_ttc`)** | *Time To Collision*：**不踩刹车还有几秒撞上去** | **越大越安全（越小越危险）** | `> 2.5s` 较从容；`< 1.2s` 危险；**`< 0.6s`** 极高危贴脸险情 |
+| **AEB (`is_aeb`)** | 自动紧急刹车（系统快撞时替人狠踩一脚死刹车） | **越少越好** | 触发就说明已经贴到碰撞边缘（舒适性差或高危） |
+| **速度 / 时段组合** | 不同天气、速度区间、早晚高峰的交叉切片 | 找**高接管率 + 低 TTC** 的组合 | 把最差的 1–2 个切片挑出来当“下一步排查重点” |

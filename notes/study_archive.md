@@ -111,3 +111,16 @@
   - 已掌握：`loc[行切片, [列名列表]]` vs `iloc[行切片, [整数列位置列表]]` 二维对齐切片；`~列.isna()` 与 `isin` 联合过滤 `NaN`；链式 `( ... ).round(2)`；`cars['city'].drop_duplicates()`（`Series`）vs `cars.drop_duplicates(subset=['city'])`（`DataFrame`）类型与数据差异。
   - 新暴露/待复核：`header=None, names=[...]`（曾误答 `head=0, name=...`）、`strip()` 括号、`NaN` 不可用 `!= None`、拼写 `sort_values`/`DataFrame`、`reset_index(drop=True)` 需接住返回值，以及 `describe()` 需结合 `min`/`max`/`std` 判断离散度。
 - **明日精确第一步**：开局 2 分钟抽查 **`header=None` vs `header=0`**、**`NaN` 判空与 `reset_index(drop=True)` 原理**、**`describe()` 离散度视角** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾后触发第 3 类真实工作流综合题）**。
+
+### Day 9（2026-11-27｜阶段一｜M5 `Series` & `DataFrame` 022–042 巩固专场）
+- **今日学习内容**：
+  - 不推进新视频，专注梳理 `Series` 与 `DataFrame`（022–042 集）核心差异与 5 大高频雷区图谱，按 `study-coach`「三类分级出题协议」完成全套 3 关巩固；
+  - 吃透 Pandas 3.1.x 中 `inplace=True` 弃用警告（统一改用赋值接返回值）、`DataFrame.nlargest` vs `Series.nlargest` 差异、布尔 `Series` 的 `.any()`/`.all()` 聚合逻辑及 `df.loc[布尔Series, 列名]` 索引对齐筛选原理，并理清 PyCharm 运行配置工作目录与 Git Bash 根目录相对路径差异。
+- **实操产出**：
+  - **第一套（第 1 类闭卷排雷）**：完成 4 题闭卷问答，巩固 `header=None`（纠正 `hearer` 拼写）、`~isna()` 过滤、`sort_values`/`reset_index(drop=True)` 接返回值、`iloc` 整数左闭右开与 `.strip()` 返回值原理；
+  - **第二套（第 2 类智驾路测筛选）**：编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day9_review.ipynb`（自造含 `np.nan` 与重复行的 7 条路测记录，完成 `drop`、`rename`、`drop_duplicates`、`~isna()`、`isin`+`&` 筛选、`nlargest(2, 'takeover_cnt')[['seg_id', 'takeover_cnt']]` 与 `describe()`）；
+  - **第三套（第 3 类工作流综合）**：编写并在 Git Bash 根目录跑通 `C:\Users\ShuFen\学习初级数据\src\review_day9.py`（封装 `analyze_sensor_log(file_path)` 含 `try/except FileNotFoundError`、`pd.read_csv(..., sep='\t', header=None, names=...)`、晴天超速筛选、`rolling(2).sum() == 2` + `.any()` + `df.loc[hit, 'frame_id']`，真路径 `data/sensor_log.txt` 与假路径 `data/missing.txt` 双调用均通过，并运行 `git status` 核验变更）。
+- **抽查与掌握度**：
+  - 已稳固/毕业：`.strip()` 字符串不可变性与调用括号（连续 2 天通过，正式从错题本毕业）；`~isna()` 判空、`reset_index(drop=True)` 接返回值、`iloc` 整数左闭右开、`loc[布尔Series, 列]` 与 `.any()` 原理。
+  - 待复核：`header=None` + `sep='\t'`（通过 1/2，Day 10 终检）；`describe()` 离散度须拆看极差 `max - min` 与 `std` 相对 `mean` 波动（纠偏“极值与标准差差值”表述）；`nlargest` 与 `sort_values` 主次列顺序；**11-29 触发 Linux 第 4 轮间隔测试**。
+- **明日精确第一步**：开局 2 分钟抽查 **`header=None` + `sep='\t'`（终检）**、**`describe()` 极差与 `std` 口径**、**`df.loc[布尔Series, 列]` 与 `nlargest`** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾后触发阶段综合）**，并启动每日 **20–30 分钟 A 组微步防卡壳加练（按第 0 节第 8 条执行）**。
