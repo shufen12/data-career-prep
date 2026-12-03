@@ -3,7 +3,7 @@
 > **文件用途**：本文件是跨会话连续学习的**唯一进度事实源**。每次学习结束时由 AI 更新；以后新开任何对话，AI 读取本文件即可无缝接上之前所有天的学习内容、薄弱点和代码路径。
 > **学习主目录**：`C:\Users\ShuFen\学习初级数据`
 > **配套总规划书**：`C:\Users\ShuFen\学习初级数据\转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-02
+> **最后更新时间**：2026-12-03
 
 ---
 
@@ -47,8 +47,8 @@
 | 项 | 当前状态 |
 |---|---|
 | **当前所在阶段** | 阶段一：低负载打底期（11/22 – 12/16） |
-| **累计已完成学习天数** | **12 天**（已完成 Day 1–Day 12，M1–M4 已通关；M5 的 **尚硅谷 Pandas 022–052 集全部新视频 + `concat`/`merge` 补齐 + 2 次黑盒挑战** 已提前清空） |
-| **下一次对话的精确起点** | **Day 13（2026-12-03）｜M5（尚硅谷 Matplotlib 第 053–060 集画图起步）**：开局 2 分钟闭卷终检 **`.any()` vs `.all()`、`sort_values(...).reset_index(drop=True)` 接返回值、`isin` 写法** + 抽检 **`pd.cut(..., include_lowest=True)`、`pd.merge` 防行暴涨与 `.str.strip().str.upper()`** → 3 句大白话前置建模 → 开看 **尚硅谷 Matplotlib 第 053–060 集**（学完立即先把当日新语法追加进 `notes/cheatsheet.md`，再做画图微步，目标 `12/05` 前清空全部新视频） |
+| **累计已完成学习天数** | **13 天**（已完成 Day 1–Day 13，M1–M4 已通关；M5 的 Pandas 022–052 集 + `concat`/`merge` + 2 次黑盒挑战已完成，Matplotlib 053–056 集及 3 张智驾评测图表已跑通，剩余 057–060 集待看） |
+| **下一次对话的精确起点** | **Day 14（2026-12-04）｜M5（尚硅谷 Matplotlib 第 057–060 集收官）**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `labels=...tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释**（可选封装 `calc_takeover_rate`）→ 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空 M5 全部新视频）→ 先追加 `notes/cheatsheet.md` 再做画图微步 |
 | **本地学习主目录** | `C:\Users\ShuFen\学习初级数据`（已建好） |
 | **GitHub 仓库 URL** | `https://github.com/shufen12/data-career-prep` |
 | **已累计刷 SQL 题数** | 0 题 |
@@ -96,28 +96,30 @@
 1. **命令行细节（Day 3 暴露 → 11-29 第 4 轮遗忘 2 词 → Day 12 闭卷追查通过）**：Day 12 开局无提示闭卷写出 **`cp`**（仅手误多打 `data` 前缀）与 **`grep`**，10 条常用命令主干已补全，正式进入 **12-06 第 5 轮真实数据实战毕业考** 最终验收。
 2. **变量命名规范 & Git 同步提醒**：继续保持不用内置名与单字母命名（Day 12 `df_meta` 一度拼成 `df_meat` 已随手修正）；记得定期将本地 `src/` 与 `data/` 更新 `git commit` + `git push` 至 GitHub。
 3. **`describe()` 离散度判读口径（Day 8 暴露 → Day 10 通过 1/2 → Day 12 答对核心比例）**：Day 12 独立答对“看 `std` 占 `mean` 多少”，顺带盯紧配合看**极差 `max - min`**，已排入 `12-06` +7 天跨周回测。
-4. **DataFrame / 分箱 / 合并核心必背结构复发点**：
+4. **DataFrame / 分箱 / 合并 / 画图核心必背结构复发点**：
    - **`df[...]` 外层套壳**：Day 12 闭卷写对且全天 4 份脚本均一次写对，短期正式过关，进 `12-06` +7 天回测；
-   - **`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()` vs `.all()`**：Day 12 早间闭卷曾短暂复发（用 `|` 替 `isin`、漏接返回值、混淆 `.any()`/`.all()`），但全天 4 份实操脚本均 100% 改通写对（1/2），留 **Day 13 开局 2 分钟闭卷终检** 后入跨周回测；
-   - **Day 12 新增关键习惯/暗坑（已记入 `notes/cheatsheet.md` 第 6–7 节）**：① `pd.cut` 默认左开右闭，0 边界须加 **`include_lowest=True`**；② 日期星期用 **`.dt.day_of_week`**（避开 `Pandas4Warning`）；③ 只对单列 `df['列'].dropna()` 删不了整行，必须 **`df.dropna(subset=['列'])`**；④ `merge` 前主表字符串主键做 **`.str.strip().str.upper()`**、维表按暗号列 `drop_duplicates`，且 `assert` 卡在 `to_csv(..., encoding='utf-8-sig')` 之前；⑤ 写业务结论先扫清各行数字，防漏看某一行（如 `HW3.0 高速` 32%）。
+   - **`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()` vs `.all()`**：Day 13 开局闭卷初轮曾暴露 3 处失误（左值误赋给单列 `df_clean['weather']`、升序误写 `ascending=False`、布尔聚合误加 `.sum().any()`），当场纠偏后 20 秒重敲核心结构过关（留 `df_bad` 延续与 `Ture` 拼写小手滑），正式进 `12-06` +7 天回测（重点盯防勿加 `.sum()`）；
+   - **`pd.cut(..., include_lowest=True)` 与 `merge` 防行暴涨**：Day 13 口头复核主干通过（纠偏“只给维表按 `car_id` 去重、主表不去重”及 `assert` 相等用 `==`），进 `12-09` +7 天回测；
+   - **Day 13 新增核心概念与防坑（已扩写详版进 `notes/cheatsheet.md` 第 8 节）**：① `import matplotlib.pyplot as plt` 里 `plt` 是整个画图工具箱（非“折线图”）；② `plt.savefig` 必须写在 `plt.show()` 前（防全白图），保存后接 `plt.close()`；③ `plt.barh` 粗细用 `height=`（非 `width=`），且按数值升序 `ascending=True` 才会让最高排最上方；④ `plt.pie` 必须先 `groupby`/计数传数字（不可传原始文本列），`labels=` 用 `.tolist()` 动态对齐防错位与红线；⑤ `src/day13_charts.py` 已补 `assert len == 304` 与 `os.path.exists` 校验，**待补末尾 3 句带数字业务结论注释**。
 
-### 核心防坑跨周复测表（Pandas / Python / SQL 必背结构，总表 ≤ 15 条，当前 11 条）
+### 核心防坑跨周复测表（Pandas / Python / SQL 必背结构，总表 ≤ 15 条，当前 12 条）
 
 > **执行协议**：短期连续 2 天过关后**不立即彻底遗忘**，而是自动排入 `+7 天` 与 `+14 天` 开局 2 分钟抽查；两次跨周均一次答对/写对才正式移出。
 
 | 必背结构 / 易错心智模型 | 暴露日 | 短期过关（+1/+3） | +7 天回测 | +14 天毕业考 | 状态 |
 |---|---|---|---|---|---|
 | `df[(条件1) & (条件2)]` 外层套 `df[...]` + 括号 | 11-29 | `[x]` 12-02 通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
-| `df['列'].isin(['A','B'])` 列级列表匹配 | 11-29 | `[ ]` 1/2（12-02 实操通过，闭卷未用） | `[ ]` 12-06 | `[ ]` 12-13 | 待 Day 13 终检 |
-| Pandas 3.x 改表接返回值（`sort_values`/`reset_index`/`drop_duplicates`） | 11-27 | `[ ]` 1/2（12-02 实操通过，闭卷漏写） | `[ ]` 12-06 | `[ ]` 12-13 | 待 Day 13 终检 |
-| 布尔聚合 `.any()` vs `.all()` 与 `df.loc[布尔Series, 列]` | 11-29 | `[ ]` 1/2（12-02 实操通过，闭卷混淆） | `[ ]` 12-06 | `[ ]` 12-13 | 待 Day 13 终检 |
+| `df['列'].isin(['A','B'])` 列级列表匹配 | 11-29 | `[x]` 12-03 闭卷+实操通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
+| Pandas 3.x 改表接返回值（`sort_values`/`reset_index`/`drop_duplicates`） | 11-27 | `[x]` 12-03 纠偏后通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
+| 布尔聚合 `.any()` vs `.all()` 与 `df.loc[布尔Series, 列]` | 11-29 | `[x]` 12-03 纠偏`.sum()`后通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中（盯勿加`.sum()`） |
 | `describe()` 离散度口径（`std/mean` 比例 + 极差 `max-min`） | 11-26 | `[x]` 12-02 主干通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中（补极差） |
 | `read_csv` 中 `header=None` vs `header=0` 与 `names=` 配合 | 11-25 | `[x]` 11-29 通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
 | `pd.to_numeric(..., errors='coerce')` + 清洗顺序（先去重/去异常再算均值填充） | 11-30 | `[x]` 12-02 黑盒通过 | `[ ]` 12-07 | `[ ]` 12-14 | 跨周回测中 |
 | 多列 `assert` 用 `.all().all()`（不可写 `.sum().all()`）与空值通行证 `isna() \| (...)` | 11-30 | `[ ]` 1/2（11-30 黑盒通过） | `[ ]` 12-07 | `[ ]` 12-14 | 新录入追踪 |
 | 连续窗口 `rolling(2)` 须在**按时间升序的全量表**算（不可在筛后/乱序子表算） | 11-30 | `[ ]` 1/2（11-30 黑盒通过） | `[ ]` 12-07 | `[ ]` 12-14 | 新录入追踪 |
-| `pd.cut(..., include_lowest=True)`（含边界 0）+ `.dt.day_of_week` + `groupby(..., as_index=False)` | 12-02 | `[ ]` 1/2（12-02 黑盒通过） | `[ ]` 12-09 | `[ ]` 12-16 | 新录入追踪 |
-| `merge` 防行暴涨：`.str.strip().str.upper()` + 维表按主键去重 + `how='left'` + `assert len` | 12-02 | `[ ]` 1/2（12-02 黑盒通过） | `[ ]` 12-09 | `[ ]` 12-16 | 新录入追踪 |
+| `pd.cut(..., include_lowest=True)`（含边界 0）+ `.dt.day_of_week` + `groupby(..., as_index=False)` | 12-02 | `[x]` 12-03 口答+实操通过 | `[ ]` 12-09 | `[ ]` 12-16 | 跨周回测中 |
+| `merge` 防行暴涨：`.str.strip().str.upper()` + 维表按主键去重 + `how='left'` + `assert len` | 12-02 | `[x]` 12-03 口答+实操通过 | `[ ]` 12-09 | `[ ]` 12-16 | 跨周回测中 |
+| Matplotlib 防白图与 `barh`/`pie` 坑（`savefig` 先于 `show`/`close`；`barh` 用 `height=`；`pie` 先聚合传数字+`.tolist()`） | 12-03 | `[ ]` 1/2（12-03 实操通过） | `[ ]` 12-10 | `[ ]` 12-17 | 新录入追踪（待 Day 14 抽检） |
 
 ### 专项记忆追踪：Linux 高频命令 5 轮间隔强化计划（基于间隔重复 + 主动回忆）
 
@@ -135,22 +137,7 @@
 
 ## 5. 每日学习打卡日志（热区：仅保留近 3 天）
 
-> 历史归档：Day 0–Day 9 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
-
-### Day 10（2026-11-29｜阶段一｜Linux 第 4 轮 + A 组三套微步业务特训）
-- **今日学习内容**：
-  - 按 `2026-11-29` 到期计划执行 **Linux 高频命令第 4 轮（+7 天）Git Bash 终端实操混考**，并掌握终端 `Tab` 键路径自动补全；
-  - 彻底吃透 `pd.read_csv(..., sep=...)` 按指定分隔符切列的原理（`|` vs `;` vs `\t`）、`header=0` 替换旧表头 vs `header=None` 无表头区别，以及 `describe()` 中 `std` 占 `mean` 比例配合极差 `max - min` 判读离散度的正确口径（不再与均值做减法）；
-  - 晚间补全 `.any()`（安检：≥1 个 `True`）vs `.all()`（全勤：全员 `True`）及 `df.isna().any().any()` 双重聚合逻辑，确立零英文门槛的“抄列名+8词前后缀+拼音兜底”3 招变量命名规则，并定稿打卡后《当日复盘表》同步至 `study-coach` 与 `ai-study-tracker` 技能。
-- **实操产出**：
-  - **Linux 第 4 轮实操**：在 Git Bash 跑通 `cp`（提示后）、`echo >>`、`head -n 2`、`grep`（提示后）、`mv`、`rm`、`cd`/`cd ..`、`python src/review_day9.py` 与 `git status`；
-  - **A 组微步第 1 套（智驾 NOA 仿真回灌日报）**：新建 `data/sim_eval_log.txt` 并独立跑通 `C:\Users\ShuFen\学习初级数据\src\day10_drill.py`（`sep='|'`、`header=None`、去重去空、`isin`+`&` 筛 `min_ttc < 1.0` 高危接管、`sort_values`+`reset_index(drop=True)`、`nlargest(2, 'speed')`）；
-  - **A 组微步第 2 套（车联网车队故障告警周报）**：新建 `data/fleet_fault_log.txt` 并独立跑通 `C:\Users\ShuFen\学习初级数据\src\day10_drill_2.py`（`header=0` 替换中文旧表头、`sep=';'`、`drop`+`~isna()`+`drop_duplicates()`、`isin`+`&`、`sort_values` 降序+`reset_index(drop=True)`、`nlargest`、`nunique()` 与 `describe()`）；
-  - **A 组微步第 3 套（实车传感器连续帧质检）**：编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day10_drill_3.py`（自定义 `index='f1'..'f6'`、`dtypes`、`rename`、`df.isna().any().any()`、`loc`/`iloc`/`at`/`iat` 对比切片、新增 `recall_rate` 列 + `.round(2)`、`.all()`、`rolling(3).mean().round(2)` 与 `.T` 转置）。
-- **抽查与掌握度**：
-  - 已稳固/毕业：`header=None` vs `header=0` 与 `names=`/`sep=` 配合（连续 2 天实操过关，正式毕业）；`~isna()`、`nlargest(2, '数值列')[展示列]`、`loc`/`iloc`/`at`/`iat` 切片、`.round(2)`、`rolling(3).mean()`、`echo >>`、`head -n`、`mv`、`rm`；`describe()` 标准差占均值比例 + 极差口径答对（1/2）。
-  - 待复核/未通过项：Linux 无提示下遗忘 **`cp`** 与 **`grep`**（Day 11 开局追查）；`df[...]` 多条件/布尔筛选外层括号（第 2、3 套均有漏套 `df[...]` 复发）、`.sum()` 括号、`sort_values`（非 `sort_index`）及赋值接返回值；`.any()`/`.all()` 与有意义变量命名习惯（避免 `a`/`b`）。
-- **明日精确第一步**：开局 2 分钟追查 **`cp`、`grep`** + 抽查 **`df[...]` 过滤外层括号、`sort_values` 接返回值、`.any()`/`.all()` 与 `describe()` 口径（终检）** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾）** + 每日 20–30 分钟 A 组微步业务练手。
+> 历史归档：Day 0–Day 10 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
 
 ### Day 11（2026-11-30｜阶段一｜M5 进阶清洗与变形 043–046 + 方法与排期升级）
 - **今日学习内容**：
@@ -177,6 +164,19 @@
   - 已稳固/过关：Linux `cp` & `grep`（闭卷通过，待 12-06 第 5 轮毕业考）；`df[...]` 外层套壳；`describe()` `std/mean` 核心口径；`pd.to_numeric(..., errors='coerce')` 与先去异常再填均值顺序（黑盒用 `.where()` 一次写对）；`concat`/`merge`/`groupby` 核心写法。
   - 待复核/新暴露习惯点：早间闭卷曾短暂复发 `sort_values` 漏赋值、`isin` 未用与 `.any()`/`.all()` 混淆（虽在日间 4 份脚本均实操写对，留 Day 13 开局 2 分钟闭卷终检）；实操新暴露 `pd.cut(..., include_lowest=True)`（`> 0` 误杀 `0` 公里新车）、单列 `.dropna()` 删不掉整行、`merge` 前须先对字符串主键 `.str.strip().str.upper()`、维表按主键去重、`assert` 放 `to_csv` 前及看表写结论防漏看单行（`HW3.0 高速` 32%）。
 - **明日精确第一步**：开局 2 分钟闭卷终检 **`.any()` vs `.all()`、`sort_values(...).reset_index(drop=True)` 接返回值、`isin` 写法** + 抽检 **`pd.cut(..., include_lowest=True)`、`merge` 防暴涨与 `.str.strip().str.upper()`** → 3 句大白话前置建模 → 开看 **尚硅谷 Matplotlib 第 053–060 集**（学完先追加 `cheatsheet.md` 再敲画图微步，目标 `12/05` 前清空全部新视频）。
+
+### Day 13（2026-12-03｜阶段一｜M5 Matplotlib 053–056 起步与 3 张智驾图表落盘）
+- **今日学习内容**：
+  - 完成开局 2 分钟闭卷终检（`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()`/`.all()` 与 `pd.cut`/`merge` 防暴涨口答），纠偏后全部入跨周回测；
+  - 用 3 句大白话前置建模 Matplotlib，观看 **尚硅谷《Python数据分析》第 053–056 集**（折线图 `plot`、竖向柱状图 `bar`、横向条形图 `barh`、饼图 `pie` 及中文乱码/负号方块修复）；
+  - 练前将 Matplotlib 第 8 节模板写入并后续扩写为完整详版至 [notes/cheatsheet.md](notes/cheatsheet.md)（含画布 4 步生命周期、4 种图逐参数模板与 5 条避坑检查表）。
+- **实操产出**：
+  - 完成第 1 类选图判断（3/3 对）与闭卷排雷（纠偏 `pyplot` 是画图工具箱而非折线图、`barh` 用 `height=` 与 `savefig` 先于 `show`）；
+  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day13_charts.py`（基于 `out/blackbox2_clean.csv` 304 行，零报错生成 3 张高清图：`out/day13_hour_trend.png` 时段接管率折线图、`out/day13_brand_rate.png` 品牌接管率横向条形图、`out/day13_hw_pie.png` 硬件版本样本占比饼图），并通过 `assert len == 304` 与 `os.path.exists` 校验。
+- **抽查与掌握度**：
+  - 已稳固/过关：`isin`、`sort_values` 接返回值与 `.any()`/`.all()` 终检入跨周（`12-06`）；`pd.cut(..., include_lowest=True)` 与 `merge` 防暴涨入跨周（`12-09`）；`groupby(..., as_index=False)`、`barh` 升序排列、`plt.xticks` 整点刻度与 `bar_label`。
+  - 待复核/新暴露习惯点：`plt.pie` 初轮直接传入文本列触发 `TypeError`（按一轮阻力提示自行用 `groupby` 改通）、`labels=` 硬编码与 `Series` 静态红线（改用 `.tolist()` 消除）；开局闭卷曾短暂出现 `.sum().any()` 与 `df_clean['weather'] = df_clean[...]` 误写（已当场纠偏）；`src/day13_charts.py` 末尾尚待补 **3 句带数字业务结论注释**。
+- **明日精确第一步**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `.tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释** → 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空全部新视频）→ 先更新 `notes/cheatsheet.md` 再敲画图微步。
 
 <!-- 后续每天按以下模板由 AI 追加：
 ### Day X（YYYY-MM-DD｜阶段X）
