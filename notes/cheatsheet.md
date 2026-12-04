@@ -234,13 +234,28 @@ assert (df_clean[['min_ttc', 'speed_kmh']] >= 0).all().all(), "存在负值脏�
 
 ---
 
-## 8. Matplotlib 基础画图全解（Day 13｜053–056 集）
+## 8. Matplotlib 数据可视化全解（Day 13–14｜053–060 集）
 
-> **一句话心智模型**：`import matplotlib.pyplot as plt` 里的 **`plt` 是整个画图工具箱**（不是“折线图”）。每次画图的动作永远是固定 4 步：**① 铺画纸 (`figure`) → ② 画图形 (`plot/bar/barh/pie`) → ③ 贴标签与辅助线 (`title/xlabel/grid/legend`) → ④ 先保存再关闭 (`savefig` → `close`)**。
+> **一句话心智模型**：`import matplotlib.pyplot as plt` 里的 **`plt` 是整个画图工具箱**（不是“折线图”）。每次画图固定 4 步：**① 铺画纸 (`figure` / `subplots`) → ② 画图形 → ③ 贴标签与辅助线 → ④ 先保存再关闭 (`savefig` → `close`)**。
 
 ---
 
-### 8.1 全局起手式与画布生命周期（必背骨架）
+### 8.1 按分析目的选图总览表（做图前先问“我想回答什么问题”）
+
+| 分析目的（你想看什么） | 首选图表 | 函数 | 典型输入数据与一句话口诀 |
+|---|---|---|---|
+| **1. 看趋势**（随时间/顺序变化） | 折线图 | `plt.plot(x, y)` | X 为时间/有序刻度，Y 为指标值；看涨跌拐点 |
+| **2. 比大小**（少数分类对比） | 竖向柱状图 | `plt.bar(x, height)` | 2～6 个短名字分类（如晴/雨/雾），柱间有缝 |
+| **3. 排高低**（分类多 / 名字长） | 横向条形图 | `plt.barh(y, width)` | >5 分类或长名字（品牌/路段）；**用 `height=` + `ascending=True`** |
+| **4. 看占比**（总体构成比例） | 饼图 | `plt.pie(sizes, labels=...)` | ≤5～6 个分类；**先聚合传数字**，标签用 **`.tolist()`** |
+| **5. 看分布**（单列数字扎堆哪段） | 直方图 | `plt.hist(x, bins=...)` | **一列原始连续数字**自动切区间数人数（柱紧挨） |
+| **6. 抓异常**（中位数与离群极值） | 箱线图 | `plt.boxplot(列表, tick_labels=...)` | 对比多组离散度/极值；**3.11+ 版本必用 `tick_labels=`** |
+| **7. 看关系**（两列连续数值相关性） | 散点图 | `plt.scatter(x, y)` | X 与 Y 都是连续数字（如车速 vs TTC）；抓趋势与角落离群点 |
+| **8. 做看板**（多图拼在同一页） | 多子图拼版 | `fig, axes = plt.subplots(行, 列)` | 把多张关联图拼成一页；格子设标题要加 **`set_`** |
+
+---
+
+### 8.2 全局起手式与画布生命周期（必背骨架）
 
 ```python
 import os
@@ -260,34 +275,38 @@ plt.figure(figsize=(10, 6))
 # 4. 收尾三连（顺序千万不能反！）
 plt.tight_layout()                      # 自动挤一挤四周边距，防止中文标题/刻度被裁掉一半
 plt.savefig('out/chart.png', dpi=150)   # 保存高清图片（dpi=150~300，越高越清晰；必须写在 show 之前！）
-plt.close()                             # 关掉当前画纸释放内存（在脚本里批跑多张图时，用 close 代替 show）
+plt.close()                             # 关掉当前画纸释放内存（脚本批跑多张图时，用 close 代替 show）
 ```
 
 - **常见装饰函数速查（放在第 2 步之后、第 4 步之前）**：
-  - `plt.title('大标题', fontsize=14)`：图表最上方的标题（可加 `fontsize` 调字号）。
-  - `plt.xlabel('X 轴名')` / `plt.ylabel('Y 轴名')`：横纵轴名称，**数值列建议顺手写上单位**（如 `'接管率 (%)'`、`'车速 (km/h)'`）。
-  - `plt.xticks(刻度列表, rotation=30)`：手动指定横轴显示哪些刻度；字太挤时加 `rotation=30` 倾斜 30 度（比如整点小时直接传 `plt.xticks(summary['hour'])`，避免自动冒出 `7.5` 点）。
-  - `plt.xlim(最小值, 最大值)` / `plt.ylim(最小值, 最大值)`：强行拉宽坐标轴范围（常用于给柱尾文字留出空白）。
-  - `plt.grid(True, axis='y', linestyle='--', alpha=0.5)`：加虚线网格（`axis='y'` 只画横线，`'x'` 只画竖线，`True` 全画；`alpha=0.5` 是半透明不抢戏）。
-  - `plt.legend(loc='best')`：显示图例小框；**前提是画图函数里传了 `label='名字'`**，`loc='best'` 自动找不挡线的位置。
+  - `plt.title('大标题', fontsize=14)`：图表标题（子图对象用 `ax.set_title(...)`）。
+  - `plt.xlabel('X 轴名')` / `plt.ylabel('Y 轴名')`：轴名称，**数值列建议顺手写单位**（如 `'接管率 (%)'`、`'车速 (km/h)'`）。
+  - `plt.xticks(刻度列表, rotation=30)`：手动指定刻度；文字太挤加 `rotation=30` 倾斜（如传 `summary['hour']` 防出现 `7.5` 点）。
+  - `plt.xlim(最小值, 最大值)` / `plt.ylim(最小值, 最大值)`：拉宽坐标轴范围（常用于给柱顶/柱尾数字留 15% 空白）。
+  - `plt.grid(True, axis='y', linestyle='--', alpha=0.5)`：加虚线网格（`axis='y'` 只画横线，`'x'` 只画竖线，`True` 全画）。
+  - `plt.legend(loc='best')`：显示图例（**前提是画图时传了 `label='名字'`**）。
 
 ---
 
-### 8.2 四种核心图表详解（场景 + 参数 + 完整模板）
+### 8.3 七大图表分类详解（按业务用途归类）
 
-#### 1）折线图 `plt.plot(x, y)` —— 看**随时间 / 顺序**的变化趋势
-- **什么时候用**：X 轴是有先后顺序的（月份、日期、小时、第几帧），想看指标是涨了、跌了还是哪段飙升。
-- **高频参数**：
-  - `marker='o'`：在每个真实数据点上画圆点（也可用 `'s'` 方块、`'^'` 三角），不然只有一根光溜溜的线看不出点在哪。
-  - `linestyle='-'`：线型（`'-'` 实线、`'--'` 虚线、`':'` 点线）。
-  - `linewidth=2`：线粗细（默认 1.5，写 2 更醒目）。
-  - `color='steelblue'` 或 `'r'`：颜色（常用 `'r'` 红、`'b'` 蓝、`'g'` 绿、`'steelblue'` 钢蓝、`'coral'` 珊瑚橙）。
-  - `label='2026-10'`：给这条线起名字，配合 `plt.legend()` 才能在图上区分多条线。
-- **双线对比模板**（同一张画布连写两次 `plt.plot` 即可）：
+#### 一、趋势类：1）折线图 `plt.plot(x, y)`
+- **高频参数**：`marker='o'`（数据点标圆点，也可 `'s'`/`'^'`）、`linestyle='-'`（`'-'` 实线/`'--'` 虚线）、`linewidth=2`、`color='tab:blue'`、`label='10月'`。
+- **双线对比 + 逐点标数字模板**（折线图不能用 `bar_label`，用 `zip` + `plt.text`；`bbox` 加白底防陡线穿字；谷底被上方线挡住可改 `yi - 0.8, va='top'` 标下方）：
   ```python
   plt.figure(figsize=(10, 6))
   plt.plot(s_oct['hour'], s_oct['接管率'], marker='o', linewidth=2, color='tab:blue', label='10月')
   plt.plot(s_nov['hour'], s_nov['接管率'], marker='s', linestyle='--', linewidth=2, color='tab:orange', label='11月')
+
+  # 逐点标数字（以单线或其中一条线为例）
+  for xi, yi in zip(s_oct['hour'], s_oct['接管率']):
+      plt.text(
+          xi, yi + 0.8, f'{yi:.1f}%',
+          ha='center', va='bottom', fontsize=9,
+          bbox=dict(facecolor='white', edgecolor='none', alpha=0.85, pad=1)
+      )
+
+  plt.ylim(0, s_oct['接管率'].max() * 1.15)  # 顶部留白防数字顶到天花板
   plt.title('10月 vs 11月各时段接管率对比')
   plt.xlabel('时段 (小时)')
   plt.ylabel('接管率 (%)')
@@ -299,18 +318,13 @@ plt.close()                             # 关掉当前画纸释放内存（在�
   plt.close()
   ```
 
-#### 2）竖向柱状图 `plt.bar(x, height)` —— **少数几个分类**比大小
-- **什么时候用**：分类在 **2～6 个左右**、名字较短（如不同天气：`晴天/雨天/雾天`、不同车型级别），竖着比柱子高矮。
-- **高频参数**：
-  - `width=0.5`：柱子胖瘦（范围 `0~1`，默认 `0.8` 偏胖，`0.5` 比较清爽）。
-  - `color='steelblue'`：柱子颜色（想按柱子分别上色可传列表 `['gray', 'red', 'blue']`）。
-  - `edgecolor='black'`：给柱子加黑边框，打印或浅色时更清晰。
-- **柱顶标数字固定两行**：
+#### 二、对比排名类：2）竖向柱状图 `plt.bar` & 3）横向条形图 `plt.barh`
+- **竖向柱状图 `plt.bar(x, height)`**（2～6 个短名字分类；粗细用 `width=0.5`，描边用 `edgecolor='black'`）：
   ```python
   plt.figure(figsize=(8, 5))
   bars = plt.bar(summary['weather'], summary['接管率'], width=0.5, color='steelblue')
-  plt.bar_label(bars, fmt='%.1f%%', padding=3)       # padding=3 让数字离柱顶空出 3 像素
-  plt.ylim(0, summary['接管率'].max() * 1.15)        # 顶部多留 15% 空白，防止数字顶到天花板
+  plt.bar_label(bars, fmt='%.1f%%', padding=3)       # 数字标在柱顶，padding=3 留 3 像素缝
+  plt.ylim(0, summary['接管率'].max() * 1.15)        # 顶部留 15% 空白防截断
   plt.title('不同天气接管率 (%)')
   plt.xlabel('天气')
   plt.ylabel('接管率 (%)')
@@ -319,21 +333,14 @@ plt.close()                             # 关掉当前画纸释放内存（在�
   plt.savefig('out/weather_bar.png', dpi=150)
   plt.close()
   ```
-
-#### 3）横向条形图 `plt.barh(y, width)` —— **分类多 / 名字长 / 做排名**首选
-- **什么时候用**：超过 5 个分类，或者分类名字长（汽车品牌、路段名、Top 10 报错原因），竖着画 X 轴文字会挤成一团，**横过来画文字永远好读**。
-- **三大关键差异（必记）**：
-  1. **粗细参数叫 `height=0.5`**（竖柱用 `width=`，横条用 `height=`，写错直接报 `TypeError`）。
-  2. **排序逻辑**：`barh` 是**从下往上**按顺序画第 0、1、2 行；所以想让**最高/最差的排在最顶上**，排序时必须用 **`ascending=True`（升序）**！
-  3. **轴标题别写反**：横过来之后，分类在 Y 轴（`ylabel`），数字在 X 轴（`xlabel`），辅助线用 `plt.grid(axis='x', ...)`。
-- **完整模板**：
+- **横向条形图 `plt.barh(y, width)`**（分类多 / 名字长 / 做排名；**三大必记差异**：① 粗细改用 **`height=0.5`**；② **`barh` 从下往上画**，想让最大值排最顶上须用 **`ascending=True`**；③ `xlabel`/`ylabel` 和 `grid(axis='x')` 跟着调转）：
   ```python
   summary = summary.sort_values('接管率', ascending=True).reset_index(drop=True)
 
   plt.figure(figsize=(10, 6))
   bars = plt.barh(summary['brand'], summary['接管率'], height=0.5, color='coral')
-  plt.bar_label(bars, fmt='%.1f%%', padding=3)        # 数字贴在每根横条最右端
-  plt.xlim(0, summary['接管率'].max() * 1.15)         # 右侧多留 15% 空白，防止数字贴边框被裁
+  plt.bar_label(bars, fmt='%.1f%%', padding=3)        # 数字贴在横条最右端
+  plt.xlim(0, summary['接管率'].max() * 1.15)         # 右侧留 15% 空白防截断
   plt.title('各品牌接管率排名 (%)')
   plt.xlabel('接管率 (%)')
   plt.ylabel('汽车品牌')
@@ -342,14 +349,10 @@ plt.close()                             # 关掉当前画纸释放内存（在�
   plt.savefig('out/brand_barh.png', dpi=150)
   plt.close()
   ```
-  *(注：`fmt` 常用格式：`'%.0f'` 整数、`'%.1f'` 1 位小数、`'%.2f'` 2 位小数、`'%.1f%%'` 带百分号的小数。)*
+  *(注：`fmt` 常用格式：`'%.0f'` 整数、`'%.1f'` 1 位小数、`'%.2f'` 2 位小数、`'%.1f%%'` 带百分号。)*
 
-#### 4）饼图 `plt.pie(sizes, labels=...)` —— 看各部分占总体的**百分比构成**
-- **什么时候用**：只看“谁占大头、各自占百分之几”，且分类**不超过 5～6 个**（分类一多扇区细得像头发丝，立刻改用条形图）。
-- **两大铁律**：
-  1. **第一个参数必须是统计出来的数字**（比如先 `groupby` 算 `样本数` 或 `value_counts()`），**绝不能直接塞进一列原始字符串**（会报 `TypeError: '<' not supported between instances of 'str' and 'int'`）。
-  2. **`labels=` 千万别手写死，用 `.tolist()` 动态对齐**：直接从同一张 `summary` 表里取分类列并转成列表（`labels=summary['hw_version'].tolist()`），既防数据顺序变了贴错标签，又能消除 VS Code 的 `Series` 类型红线。
-- **高频参数与完整模板**：
+#### 三、结构占比类：4）饼图 `plt.pie(sizes, labels=...)`
+- **两大铁律**：① 第 1 个参数必须是**聚合后的数字**，绝不能直接塞原始文本列；② `labels=` 必须从同一张 `summary` 表动态取出并转 **`.tolist()`**，防错位和静态红线。
   ```python
   summary = df_clean.groupby('hw_version', as_index=False).agg(样本数=('trip_id', 'count'))
 
@@ -357,23 +360,101 @@ plt.close()                             # 关掉当前画纸释放内存（在�
   plt.pie(
       summary['样本数'],
       labels=summary['hw_version'].tolist(),  # 动态取标签 + .tolist() 防红线
-      autopct='%.1f%%',                       # 扇区里自动标 1 位小数百分比
-      startangle=90,                          # 从正上方 12 点钟位置开始画，观感更正
-      shadow=False                            # True 可加立体阴影（正式报告通常 False 更清爽）
+      autopct='%.1f%%',                       # 扇区标 1 位小数百分比
+      startangle=90,                          # 从正上方 12 点钟位置起画
+      shadow=False                            # 正式报告一般 False 更清爽
   )
   plt.title('各硬件版本样本占比')
-  plt.axis('equal')                           # 强制等比例，防止圆被压扁成椭圆
+  plt.axis('equal')                           # 强制正圆，防压扁成椭圆
   plt.tight_layout()
   plt.savefig('out/hw_pie.png', dpi=150)
   plt.close()
   ```
-  *(扩展小技巧：如果想把某一个重点扇区往外“拽”出来突出显示，可加 `explode=[0, 0.08, 0, 0]`，数值对应第几块往外拉多远。)*
+  *(小技巧：突出某一块可用 `explode=[0, 0.08, 0, 0]` 把对应扇区往外拽。)*
+
+#### 四、分布与异常类：5）直方图 `plt.hist` & 6）箱线图 `plt.boxplot`
+- **直方图 `plt.hist(x, bins=...)`**（和 `bar` 的区别：`bar` 给文字分类比大小，`hist` 把**一列连续数字**切成区间数人数，柱子紧挨；`bins=10` 或传边界列表 `[0, 30, 60, 90, 150]`，必加 `edgecolor='black'`）：
+  ```python
+  plt.figure(figsize=(8, 5))
+  plt.hist(df['speed_kmh'], bins=10, color='steelblue', edgecolor='black', alpha=0.8)
+  plt.title('路测车速分布直方图')
+  plt.xlabel('车速 (km/h)')
+  plt.ylabel('行程数 (条)')
+  plt.grid(axis='y', linestyle='--', alpha=0.4)
+  plt.tight_layout()
+  plt.savefig('out/speed_hist.png', dpi=150)
+  plt.close()
+  ```
+- **箱线图 `plt.boxplot(数据列表, tick_labels=...)`**（中间横线=中位数，盒子=中间 50% 数据宽窄，须外圆点=离群异常值；**⚠️ 本机 Matplotlib 3.11+ 必须写 `tick_labels=`，旧版 `labels=` 会报 `TypeError`**）：
+  ```python
+  groups = [
+      df[df['is_takeover'] == 0]['min_ttc'],
+      df[df['is_takeover'] == 1]['min_ttc']
+  ]
+  plt.figure(figsize=(7, 5))
+  plt.boxplot(groups, tick_labels=['未接管', '发生接管'], widths=0.4)
+  plt.title('接管 vs 未接管样本的 min_ttc 分布')
+  plt.ylabel('min_ttc (s)')
+  plt.grid(axis='y', linestyle='--', alpha=0.4)
+  plt.tight_layout()
+  plt.savefig('out/ttc_boxplot.png', dpi=150)
+  plt.close()
+  ```
+
+#### 五、关系类：7）散点图 `plt.scatter(x, y)`
+- **什么时候用**：X 和 Y 都是连续数值，看相关性与异常离群点；常用参数 `s=40`（点大小）、`alpha=0.6`（半透明防重叠扎堆）、`c='steelblue'`（颜色）。
+  ```python
+  normal = df[df['is_takeover'] == 0]
+  takeover = df[df['is_takeover'] == 1]
+
+  plt.figure(figsize=(8, 5))
+  plt.scatter(normal['speed_kmh'], normal['min_ttc'], s=30, alpha=0.5, c='steelblue', label='未接管')
+  plt.scatter(takeover['speed_kmh'], takeover['min_ttc'], s=45, alpha=0.8, c='crimson', label='发生接管')
+  plt.title('车速 vs 最小碰撞时间 (TTC) 分布')
+  plt.xlabel('车速 (km/h)')
+  plt.ylabel('min_ttc (s)')
+  plt.grid(True, linestyle='--', alpha=0.4)
+  plt.legend()
+  plt.tight_layout()
+  plt.savefig('out/speed_ttc_scatter.png', dpi=150)
+  plt.close()
+  ```
 
 ---
 
-### 8.3 实战避坑检查表（出图不对先对照这 5 条）
+### 8.4 多子图拼版 `fig, axes = plt.subplots(行, 列)`
+- **核心差异（必记）**：单图用 `plt.title(...)`；拿到子图格子 `ax = axes[0]`（2×2 时用 `axes[行, 列]`）后，设标题和轴名**全要加 `set_`** → `ax.set_title(...)`、`ax.set_xlabel(...)`、`ax.set_ylabel(...)`；整张大图总标题用 `fig.suptitle(...)`。
+  ```python
+  fig, axes = plt.subplots(1, 2, figsize=(12, 5))  # 1 行 2 列
+
+  # 左图：axes[0]
+  axes[0].hist(df['speed_kmh'], bins=10, color='steelblue', edgecolor='black')
+  axes[0].set_title('车速分布直方图')
+  axes[0].set_xlabel('车速 (km/h)')
+  axes[0].set_ylabel('行程数')
+  axes[0].grid(axis='y', linestyle='--', alpha=0.4)
+
+  # 右图：axes[1]
+  axes[1].scatter(df['speed_kmh'], df['min_ttc'], s=25, alpha=0.6, c='coral')
+  axes[1].set_title('车速 vs min_ttc 散点图')
+  axes[1].set_xlabel('车速 (km/h)')
+  axes[1].set_ylabel('min_ttc (s)')
+  axes[1].grid(True, linestyle='--', alpha=0.4)
+
+  fig.suptitle('智驾车速与危险距离概览', fontsize=14)
+  plt.tight_layout()
+  plt.savefig('out/dashboard.png', dpi=150)
+  plt.close()
+  ```
+  *(注：`plt.subplot(2, 2, 1)` 旧式切格法能看懂即可，写项目统一推荐 `fig, axes = plt.subplots(...)`。)*
+
+---
+
+### 8.5 实战避坑检查表（7 条）
 1. **导出是全白图** → 检查 `plt.savefig(...)` 有没有写在 `plt.show()` 后面（`show()` 会清空画布）。
-2. **两张图的线叠在一张图上** → 每画下一张图前忘记写 `plt.figure(...)` 或上一张忘写 `plt.close()`。
-3. **文字被图片边缘裁掉一半** → 保存前漏了 `plt.tight_layout()`，或者柱尾/柱顶标数字后忘用 `xlim`/`ylim` 留出 15% 余量。
-4. **单系列图还硬加图例** → 只有 1 根柱子或 1 组横条且标题/轴标签已写清指标时，**不需要**加 `label=` 和 `plt.legend()`，省掉图例框版面更干净。
-5. **传给 `plt.plot` / `plt.bar` 报 KeyError** → `groupby` 时忘了写 `as_index=False`，导致分组列跑去当索引了。
+2. **两张图的线叠在一张图上** → 画下一张图前忘了写 `plt.figure(...)` 或上一张忘写 `plt.close()`。
+3. **文字被图片边缘裁掉一半** → 保存前漏了 `plt.tight_layout()`，或柱顶/柱尾标数字后忘用 `ylim`/`xlim` 留 15% 余量。
+4. **单系列图还硬加图例** → 只有 1 组柱子/横条且标题已写清指标时，**不要**加 `label=` 和 `plt.legend()`。
+5. **传给画图函数报 KeyError** → `groupby` 时忘了写 `as_index=False`，分组列跑去当索引了。
+6. **箱线图报 `unexpected keyword argument 'labels'`** → 本机 Matplotlib 3.11+ 必须改写 `tick_labels=`。
+7. **子图写 `axes[0].title(...)` 报错** → 子图对象必须用 `set_title(...)`、`set_xlabel(...)`、`set_ylabel(...)`。

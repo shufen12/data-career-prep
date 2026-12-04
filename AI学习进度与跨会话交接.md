@@ -3,7 +3,7 @@
 > **文件用途**：本文件是跨会话连续学习的**唯一进度事实源**。每次学习结束时由 AI 更新；以后新开任何对话，AI 读取本文件即可无缝接上之前所有天的学习内容、薄弱点和代码路径。
 > **学习主目录**：`C:\Users\ShuFen\学习初级数据`
 > **配套总规划书**：`C:\Users\ShuFen\学习初级数据\转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-03
+> **最后更新时间**：2026-12-04
 
 ---
 
@@ -47,8 +47,8 @@
 | 项 | 当前状态 |
 |---|---|
 | **当前所在阶段** | 阶段一：低负载打底期（11/22 – 12/16） |
-| **累计已完成学习天数** | **13 天**（已完成 Day 1–Day 13，M1–M4 已通关；M5 的 Pandas 022–052 集 + `concat`/`merge` + 2 次黑盒挑战已完成，Matplotlib 053–056 集及 3 张智驾评测图表已跑通，剩余 057–060 集待看） |
-| **下一次对话的精确起点** | **Day 14（2026-12-04）｜M5（尚硅谷 Matplotlib 第 057–060 集收官）**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `labels=...tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释**（可选封装 `calc_takeover_rate`）→ 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空 M5 全部新视频）→ 先追加 `notes/cheatsheet.md` 再做画图微步 |
+| **累计已完成学习天数** | **14 天**（已完成 Day 1–Day 14，M1–M4 已通关；M5 全部新视频 Pandas 022–052 + `concat`/`merge` + Matplotlib 053–060 已**提前 1 天清空**，12/05–12/12 避让开题答辩并完成 `clean_cars.py` + 首次 25 分钟脱 AI 外部校准） |
+| **下一次对话的精确起点** | **Day 15（2026-12-05）｜M5 轻装过渡 & 公开汽车数据选型**：开局 2 分钟终检 **`plt.barh(..., height=)` + `ascending=True`（升序）**，并抽检 **`subplots` 子图 `set_`/`.legend()`、`boxplot` 传原始分组序列 + `tick_labels=`、`'median'` vs `'mean'`** → 改好 [src/day14_charts2.py](src/day14_charts2.py#L72-L73) 末尾 `1.88s` 与 `min_ttc` 并把近期代码 `git push` 上 GitHub → 提前备好 M5 结项公开汽车/二手车 CSV（也可做 1 次短黑盒/为 `12/06` Linux 第 5 轮毕业考及 Pandas `+7` 天回测热身） |
 | **本地学习主目录** | `C:\Users\ShuFen\学习初级数据`（已建好） |
 | **GitHub 仓库 URL** | `https://github.com/shufen12/data-career-prep` |
 | **已累计刷 SQL 题数** | 0 题 |
@@ -100,9 +100,9 @@
    - **`df[...]` 外层套壳**：Day 12 闭卷写对且全天 4 份脚本均一次写对，短期正式过关，进 `12-06` +7 天回测；
    - **`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()` vs `.all()`**：Day 13 开局闭卷初轮曾暴露 3 处失误（左值误赋给单列 `df_clean['weather']`、升序误写 `ascending=False`、布尔聚合误加 `.sum().any()`），当场纠偏后 20 秒重敲核心结构过关（留 `df_bad` 延续与 `Ture` 拼写小手滑），正式进 `12-06` +7 天回测（重点盯防勿加 `.sum()`）；
    - **`pd.cut(..., include_lowest=True)` 与 `merge` 防行暴涨**：Day 13 口头复核主干通过（纠偏“只给维表按 `car_id` 去重、主表不去重”及 `assert` 相等用 `==`），进 `12-09` +7 天回测；
-   - **Day 13 新增核心概念与防坑（已扩写详版进 `notes/cheatsheet.md` 第 8 节）**：① `import matplotlib.pyplot as plt` 里 `plt` 是整个画图工具箱（非“折线图”）；② `plt.savefig` 必须写在 `plt.show()` 前（防全白图），保存后接 `plt.close()`；③ `plt.barh` 粗细用 `height=`（非 `width=`），且按数值升序 `ascending=True` 才会让最高排最上方；④ `plt.pie` 必须先 `groupby`/计数传数字（不可传原始文本列），`labels=` 用 `.tolist()` 动态对齐防错位与红线；⑤ `src/day13_charts.py` 已补 `assert len == 304` 与 `os.path.exists` 校验，**待补末尾 3 句带数字业务结论注释**。
+   - **Day 13–14 Matplotlib 核心概念与防坑（已合并归类进 `notes/cheatsheet.md` 第 8 节）**：① `import matplotlib.pyplot as plt` 里 `plt` 是整个画图工具箱，画布 4 步 `savefig` 必须写在 `show()` 前并接 `plt.close()`（Day 14 闭卷已答对）；② `plt.barh` 粗细用 `height=`，且 **`ascending=True`（升序）** 才会让最高排最上方（Day 14 口述未拼出 `height=` 且误说“降序”，留 Day 15 终检）；③ `plt.pie` 必须先 `groupby` 传数字、`labels=` 动态取 `.tolist()`（Day 14 闭卷纠偏“手写列表不需 `.tolist()`”）；④ 多子图 `fig, axes = plt.subplots(...)` 中 `axes` 是格子数组（不可直接 `axes.savefig`），子图设标题用 `ax.set_title`、加图例用 `axes[i].legend(...)`；⑤ 箱线图 `boxplot` 须传**分组原始数值序列列表**（不可先 `groupby` 算 `count` 或传文本列），本机 Matplotlib `3.11.2` 必须写 **`tick_labels=`**；⑥ `src/day13_charts.py` 末尾 3 句结论已补齐（提醒 `hour=9` 为早 9 点且补“下一步优先排查”）；`src/day14_charts2.py` 已改用 `'median'` 跑出真实中位数（`HW2.0=1.88s`），仅末尾第 72–73 行注释尚待随手改为 `min_ttc` 与 `1.88s`。
 
-### 核心防坑跨周复测表（Pandas / Python / SQL 必背结构，总表 ≤ 15 条，当前 12 条）
+### 核心防坑跨周复测表（Pandas / Python / SQL 必背结构，总表 ≤ 15 条，当前 13 条）
 
 > **执行协议**：短期连续 2 天过关后**不立即彻底遗忘**，而是自动排入 `+7 天` 与 `+14 天` 开局 2 分钟抽查；两次跨周均一次答对/写对才正式移出。
 
@@ -119,7 +119,8 @@
 | 连续窗口 `rolling(2)` 须在**按时间升序的全量表**算（不可在筛后/乱序子表算） | 11-30 | `[ ]` 1/2（11-30 黑盒通过） | `[ ]` 12-07 | `[ ]` 12-14 | 新录入追踪 |
 | `pd.cut(..., include_lowest=True)`（含边界 0）+ `.dt.day_of_week` + `groupby(..., as_index=False)` | 12-02 | `[x]` 12-03 口答+实操通过 | `[ ]` 12-09 | `[ ]` 12-16 | 跨周回测中 |
 | `merge` 防行暴涨：`.str.strip().str.upper()` + 维表按主键去重 + `how='left'` + `assert len` | 12-02 | `[x]` 12-03 口答+实操通过 | `[ ]` 12-09 | `[ ]` 12-16 | 跨周回测中 |
-| Matplotlib 防白图与 `barh`/`pie` 坑（`savefig` 先于 `show`/`close`；`barh` 用 `height=`；`pie` 先聚合传数字+`.tolist()`） | 12-03 | `[ ]` 1/2（12-03 实操通过） | `[ ]` 12-10 | `[ ]` 12-17 | 新录入追踪（待 Day 14 抽检） |
+| Matplotlib 防白图与 `barh`/`pie` 坑（`savefig` 先于 `show`/`close`；`barh` 用 `height=` + `ascending=True` 升序；`pie` 先聚合传数字+`.tolist()`） | 12-03 | `[ ]` 1.5/2（12-04 答对白图/pie，待补 `height=` 与升序口述） | `[ ]` 12-10 | `[ ]` 12-17 | 短期追查中（Day 15 终检） |
+| Matplotlib 多子图 `subplots`（`ax.set_` 与 `ax.legend`）+ 箱线图 `boxplot` 传原始分组序列 & `tick_labels=` + `'median'`/`'mean'` 口径 | 12-04 | `[ ]` 1/2（12-04 实操改通） | `[ ]` 12-11 | `[ ]` 12-18 | 新录入追踪（待 Day 15 抽检） |
 
 ### 专项记忆追踪：Linux 高频命令 5 轮间隔强化计划（基于间隔重复 + 主动回忆）
 
@@ -137,19 +138,7 @@
 
 ## 5. 每日学习打卡日志（热区：仅保留近 3 天）
 
-> 历史归档：Day 0–Day 10 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
-
-### Day 11（2026-11-30｜阶段一｜M5 进阶清洗与变形 043–046 + 方法与排期升级）
-- **今日学习内容**：
-  - 完成 **尚硅谷《Python数据分析》第 043–046 集**（多格式文件读写与 `index=False`/`encoding='utf-8-sig'` 防坑、缺失值删填 `dropna`/`fillna`/Pandas 3.x 新写法 `.ffill()`/`.bfill()`、重复值 `duplicated`/`drop_duplicates(subset=..., keep='last')`、安全类型转换 `pd.to_numeric(..., errors='coerce')`/`pd.to_datetime()`，以及宽长表变形 `pivot_table`/`melt`/`explode`），并沉淀至 [notes/cheatsheet.md](notes/cheatsheet.md) 第 4 节；
-  - 对照 GitHub 5 个高星学习方法仓库完成方法论体检与升级（引入脚手架分级撤除/每周无拆解黑盒挑战、记忆二分+跨周复测、3 秒类型口述、脚本 `assert`+3 句业务结论、75% 推进线与双周外部校准），同步更新规划书、交接单、`GEMINI.md` 及 `ai-study-tracker` / `study-coach` 技能；并针对 12/10 开题答辩、12/16 结课论文与 3–5 天突发停学微调 12 月–1 月排期（留出 5 天机动缓冲）。
-- **实操产出**：
-  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day11_clean.py`（→ `out/day11_clean_frames.csv`）、`src\day11_drill.py`（→ `out/day11_fleet_clean.csv`）与端到端清洗管线 `src\day11_pipeline.py`（读 `data/road_test_raw.txt` + 缺失路径兜底 → 导出 `out/day11_road_clean.csv` 与 `out/day11_high_risk.csv`）；并用 `cp` 备份出 `data/road_test_backup.txt`；
-  - **完成第 1 次 30 分钟无拆解黑盒挑战**（[src/blackbox1_adas.py](src/blackbox1_adas.py)，240 行真实感脏数据 `data/blackbox1_adas_log.csv` → `240→225→208` 干净行与 `32` 条 NOA 高危帧，零 Warning、3 条 `assert` 静默通过、导出 `out/blackbox1_clean.csv` 与 `out/blackbox1_high_risk.csv`）。
-- **抽查与掌握度**：
-  - 实操通过（1/2，待 Day 12 终检进跨周表）：`df[...]` 多条件外层括号、`isin([...])`、`sort_values`/`reset_index(drop=True)` 接返回值、`.any()`/`.all()` + `df.loc[布尔, 列]`、`to_numeric(errors='coerce')`、`ffill()`、`pivot_table`、`to_csv(..., index=False, encoding='utf-8-sig')`。
-  - 待复核/新暴露习惯点：Linux `cp`/`grep` 与 `describe()` 口径尚未做闭卷终检（留 Day 12 开局必查）；`day11_pipeline.py` 尚缺 `assert` 硬校验、规范 `return` 与 3 句业务结论，且在 `dropna(subset=['min_ttc'])` 之前算了 `speed` 均值（轻微清洗顺序误差），变量 `dg_df` 缩写偏模糊。
-- **明日精确第一步**：开局 2 分钟闭卷终检 **`cp`、`grep`** + **`describe()` 离散度口径与跨周表待终检项** → 3 句大白话前置建模 → 推进 **尚硅谷第 047–052 集（`groupby` 分组聚合与多表 `merge/concat`，目标 12/03 前看完）** + 当日微步（脚本末尾带 `assert` + 3 句业务结论）。
+> 历史归档：Day 0–Day 11 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
 
 ### Day 12（2026-12-02｜阶段一｜M5 Pandas 047–052 收官 + `concat`/`merge` 补齐 + 黑盒第 2 战）
 - **今日学习内容**：
@@ -177,6 +166,19 @@
   - 已稳固/过关：`isin`、`sort_values` 接返回值与 `.any()`/`.all()` 终检入跨周（`12-06`）；`pd.cut(..., include_lowest=True)` 与 `merge` 防暴涨入跨周（`12-09`）；`groupby(..., as_index=False)`、`barh` 升序排列、`plt.xticks` 整点刻度与 `bar_label`。
   - 待复核/新暴露习惯点：`plt.pie` 初轮直接传入文本列触发 `TypeError`（按一轮阻力提示自行用 `groupby` 改通）、`labels=` 硬编码与 `Series` 静态红线（改用 `.tolist()` 消除）；开局闭卷曾短暂出现 `.sum().any()` 与 `df_clean['weather'] = df_clean[...]` 误写（已当场纠偏）；`src/day13_charts.py` 末尾尚待补 **3 句带数字业务结论注释**。
 - **明日精确第一步**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `.tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释** → 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空全部新视频）→ 先更新 `notes/cheatsheet.md` 再敲画图微步。
+
+### Day 14（2026-12-04｜阶段一｜M5 Matplotlib 057–060 提前收官与多子图看板实战）
+- **今日学习内容**：
+  - 完成开局闭卷抽查（答对 Matplotlib 4 步生命周期与 `savefig` 先于 `show`、`pie` 先聚合传数字；纠偏 `['HW2.0', 'HW3.0']` 已是列表无需 `.tolist()`、`height=` 拼写与 `ascending=True` 为“升序”），为 [src/day13_charts.py](src/day13_charts.py) 折线图加上 `zip`+`plt.text` 白底标数字并补齐末尾 3 句量化业务结论注释；
+  - 用 3 句大白话前置建模后，提前 1 天看完 **尚硅谷《Python数据分析》第 057–060 集**（散点图 `scatter`、箱线图 `boxplot`、直方图 `hist` 与多子图 `subplots`），**抢在 `12/05` 死线前清空阶段一全部新视频**；
+  - 将折线图逐点标数字模板及 057–060 集全部新图表按业务用途归类合并进 [notes/cheatsheet.md](notes/cheatsheet.md) 第 8 节（含本机 Matplotlib `3.11.2` `boxplot` 必用 `tick_labels=` 提示与 7 条实战避坑检查表）。
+- **实操产出**：
+  - 编写并跑通 [src/day14_charts2.py](src/day14_charts2.py)（基于 `out/blackbox2_clean.csv` 304 行，`assert len == 304` 与 `os.path.exists` 校验零报错零警告通过），自动生成 2 张图：`out/day14_adas_dashboard.png`（1 行 3 列拼版看板：车速直方图 + 接管/未接管散点图 + `min_ttc` 箱线图）与 `out/day14_hw_boxplot.png`（4 组硬件版本 `min_ttc` 箱线图）；
+  - 修复 `'mean'`/`'median'` 口径并跑出真实中位数（`HW2.0=1.88s`、`HW3.0=2.83s`、`HW4.0=2.72s`、`未知=3.20s`）。
+- **抽查与掌握度**：
+  - 已稳固/过关：3 秒类型口述（`g1` 为 `Series`）、`hist` 与 `boxplot` 选图判断、`plt.subplots(1, 3)` 拆包 `fig, axes`、`axes[i].set_title`/`set_xlabel`/`set_ylabel`、`axes[1].legend(fontsize=8, ncol=2)`、`boxplot` 多组列表与 `tick_labels=`。
+  - 待复核/新暴露习惯点：`plt.barh` 参数 `height=` 与 `ascending=True`（升序）口述待 Day 15 终检；实操暴露 4 处核心误区（已当场排通）：对 `axes` 数组误调 `savefig`/`close`、子图里误用全局 `plt.legend()`、误把 `groupby count` 或文本列 `hw_version` 传入 `boxplot`、以及 `'mean'` 误标为中位数与 `min_ttc` 误称为“TTC 数量”（`src/day14_charts2.py` 第 72–73 行注释待随手改 `min_ttc` 与 `1.88s`）。
+- **明日精确第一步**：开局 2 分钟终检 **`plt.barh(..., height=)` + `ascending=True`（升序）**，并抽检 **`subplots` 子图 `set_`/`.legend()`、`boxplot` 传原始分组序列 + `tick_labels=`、`'median'` vs `'mean'`** → 改好 [src/day14_charts2.py](src/day14_charts2.py) 第 72–73 行 `min_ttc` 与 `1.88s` 并把近期代码 `git push` 上 GitHub → 备好 M5 结项公开汽车/二手车 CSV（为 `12/06` Linux 第 5 轮毕业考 + Pandas 首批 `+7` 天回测热身）。
 
 <!-- 后续每天按以下模板由 AI 追加：
 ### Day X（YYYY-MM-DD｜阶段X）

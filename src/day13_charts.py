@@ -21,6 +21,11 @@ plt.ylabel('接管率(%)')
 x = summary1['hour'] # x轴数据
 y = summary1['接管率'] # y轴数据
 plt.plot(x,y,marker='o', label='接管率', color='r',linewidth=2) # 绘制折线图
+plt.ylim(0, y.max() + 6 ) # 设置y轴范围
+for xi, yi in zip(x, y):
+    plt.text(xi, yi + 0.8, f'{yi:.1f}%', ha='center', va='bottom', fontsize=9,
+             bbox=dict(facecolor='white', edgecolor='none', alpha=0.85, pad=1)
+            )
 plt.xticks(x)
 plt.grid(True, linestyle='--', alpha=0.5) # 添加网格线
 plt.legend() # 显示图例
@@ -63,3 +68,9 @@ plt.close()
 
 for path in ['out/day13_hour_trend.png', 'out/day13_brand_rate.png', 'out/day13_hw_pie.png']:
     assert os.path.exists(path), f"图表文件未生成：{path}"
+
+
+
+#比亚迪品牌的接管率最高，足足有49.1%，而华为问界的接管率只有0%
+#第九个小时的接管率最高，有28.6%，第21个小时的接管率最低，有10%
+#HW2.0版本占比最高，有31.9%，HW4.0最低，有12.8%

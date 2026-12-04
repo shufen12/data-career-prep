@@ -139,3 +139,16 @@
   - 已稳固/毕业：`header=None` vs `header=0` 与 `names=`/`sep=` 配合（连续 2 天实操过关，正式毕业）；`~isna()`、`nlargest(2, '数值列')[展示列]`、`loc`/`iloc`/`at`/`iat` 切片、`.round(2)`、`rolling(3).mean()`、`echo >>`、`head -n`、`mv`、`rm`；`describe()` 标准差占均值比例 + 极差口径答对（1/2）。
   - 待复核/未通过项：Linux 无提示下遗忘 **`cp`** 与 **`grep`**（Day 11 开局追查）；`df[...]` 多条件/布尔筛选外层括号（第 2、3 套均有漏套 `df[...]` 复发）、`.sum()` 括号、`sort_values`（非 `sort_index`）及赋值接返回值；`.any()`/`.all()` 与有意义变量命名习惯（避免 `a`/`b`）。
 - **明日精确第一步**：开局 2 分钟追查 **`cp`、`grep`** + 抽查 **`df[...]` 过滤外层括号、`sort_values` 接返回值、`.any()`/`.all()` 与 `describe()` 口径（终检）** → 3 句大白话前置建模 → 开看 **尚硅谷《Python数据分析》第 043 集起（`DataFrame` 进阶清洗与分组聚合，至 052 集收尾）** + 每日 20–30 分钟 A 组微步业务练手。
+
+
+### Day 11（2026-11-30｜阶段一｜M5 进阶清洗与变形 043–046 + 方法与排期升级）
+- **今日学习内容**：
+  - 完成 **尚硅谷《Python数据分析》第 043–046 集**（多格式文件读写与 `index=False`/`encoding='utf-8-sig'` 防坑、缺失值删填 `dropna`/`fillna`/Pandas 3.x 新写法 `.ffill()`/`.bfill()`、重复值 `duplicated`/`drop_duplicates(subset=..., keep='last')`、安全类型转换 `pd.to_numeric(..., errors='coerce')`/`pd.to_datetime()`，以及宽长表变形 `pivot_table`/`melt`/`explode`），并沉淀至 [notes/cheatsheet.md](notes/cheatsheet.md) 第 4 节；
+  - 对照 GitHub 5 个高星学习方法仓库完成方法论体检与升级（引入脚手架分级撤除/每周无拆解黑盒挑战、记忆二分+跨周复测、3 秒类型口述、脚本 `assert`+3 句业务结论、75% 推进线与双周外部校准），同步更新规划书、交接单、`GEMINI.md` 及 `ai-study-tracker` / `study-coach` 技能；并针对 12/10 开题答辩、12/16 结课论文与 3–5 天突发停学微调 12 月–1 月排期（留出 5 天机动缓冲）。
+- **实操产出**：
+  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day11_clean.py`（→ `out/day11_clean_frames.csv`）、`src\day11_drill.py`（→ `out/day11_fleet_clean.csv`）与端到端清洗管线 `src\day11_pipeline.py`（读 `data/road_test_raw.txt` + 缺失路径兜底 → 导出 `out/day11_road_clean.csv` 与 `out/day11_high_risk.csv`）；并用 `cp` 备份出 `data/road_test_backup.txt`；
+  - **完成第 1 次 30 分钟无拆解黑盒挑战**（[src/blackbox1_adas.py](src/blackbox1_adas.py)，240 行真实感脏数据 `data/blackbox1_adas_log.csv` → `240→225→208` 干净行与 `32` 条 NOA 高危帧，零 Warning、3 条 `assert` 静默通过、导出 `out/blackbox1_clean.csv` 与 `out/blackbox1_high_risk.csv`）。
+- **抽查与掌握度**：
+  - 实操通过（1/2，待 Day 12 终检进跨周表）：`df[...]` 多条件外层括号、`isin([...])`、`sort_values`/`reset_index(drop=True)` 接返回值、`.any()`/`.all()` + `df.loc[布尔, 列]`、`to_numeric(errors='coerce')`、`ffill()`、`pivot_table`、`to_csv(..., index=False, encoding='utf-8-sig')`。
+  - 待复核/新暴露习惯点：Linux `cp`/`grep` 与 `describe()` 口径尚未做闭卷终检（留 Day 12 开局必查）；`day11_pipeline.py` 尚缺 `assert` 硬校验、规范 `return` 与 3 句业务结论，且在 `dropna(subset=['min_ttc'])` 之前算了 `speed` 均值（轻微清洗顺序误差），变量 `dg_df` 缩写偏模糊。
+- **明日精确第一步**：开局 2 分钟闭卷终检 **`cp`、`grep`** + **`describe()` 离散度口径与跨周表待终检项** → 3 句大白话前置建模 → 推进 **尚硅谷第 047–052 集（`groupby` 分组聚合与多表 `merge/concat`，目标 12/03 前看完）** + 当日微步（脚本末尾带 `assert` + 3 句业务结论）。
