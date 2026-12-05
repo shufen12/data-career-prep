@@ -28,7 +28,7 @@ axes[1].scatter(g2['speed_kmh'],g2['min_ttc'],alpha=0.8,s=20,label='接管',c='r
 axes[1].set_title('接管与未接管关系')
 axes[1].set_xlabel('km/h')
 axes[1].set_ylabel('TTC')
-axes[1].legend(loc='upper right', fontsize=8, ncol=2, framealpha=0.8)
+axes[1].legend(loc='upper right', fontsize=8, ncol=2, framealpha=0.8) # 图例
 
 #绘制箱线图
 
@@ -69,5 +69,5 @@ print(df.groupby('hw_version',as_index=False).agg(
 
 
 #大部分的速度基本都处于0到60之间
-#大部分接管的碰撞时间都处于0到1之间，只有个别异常值，而未接管的最小碰撞时间通常都大于1
-#HW2.0版本的碰撞时间中位数最小，为1.88下一步应该尝试升级HW2.0版本
+#大部分接管的min_ttc都处于0到1之间，只有个别异常值，而未接管的最小碰撞时间通常都大于1
+#HW2.0版本的碰撞时间中位数最小，为1.88s下一步应该尝试升级HW2.0版本

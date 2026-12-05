@@ -130,6 +130,11 @@
 2. 查主键重复：对比 `len(df)` 与 `df['主键列'].nunique()`。
 3. 查缺失分布：`df.isna().sum()`。
 4. 查物理极值：转数字后立刻看 `df.describe()`（盯死 `min`/`max`，抓负车速、超高极值、负 TTC）。
+5. **终端防折叠全列显示**（列多被显示成 `...` 时，写在 `import pandas as pd` 下方）：
+   ```python
+   pd.set_option('display.max_columns', None)   # 显示全部列，不打省略号 ...
+   pd.set_option('display.width', 1000)         # 放宽行宽，防止一行拆成好几段换行
+   ```
 
 ### 第 3 步：按固定 5 小步顺序清洗（严禁颠倒）
 1. **按主键去重**：`df = df.drop_duplicates(subset=['frame_id'], keep='last')`（绝不漏 `subset`）。
