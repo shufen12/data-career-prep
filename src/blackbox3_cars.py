@@ -67,4 +67,4 @@ print(summary3)
 
 #自动挡的售价均值比手动挡高一百万左右，价格中位数高五十五万左右，中位数和平均值差别很大的原因可能是有些二手车的售价很贵，抬高了平均值
 #车龄为4-6年的车源数量最多，为6211，而价格中位数最高的车龄为0-3年
-#这次统计的车源里面前五的品牌分别是：Maruti、Hyundai、Honda、Mashindra、Toyota
+#这次统计的车源里面前五的品牌分别是：Maruti、Hyundai、Honda、Mahindra、Toyota

@@ -152,3 +152,30 @@
   - 实操通过（1/2，待 Day 12 终检进跨周表）：`df[...]` 多条件外层括号、`isin([...])`、`sort_values`/`reset_index(drop=True)` 接返回值、`.any()`/`.all()` + `df.loc[布尔, 列]`、`to_numeric(errors='coerce')`、`ffill()`、`pivot_table`、`to_csv(..., index=False, encoding='utf-8-sig')`。
   - 待复核/新暴露习惯点：Linux `cp`/`grep` 与 `describe()` 口径尚未做闭卷终检（留 Day 12 开局必查）；`day11_pipeline.py` 尚缺 `assert` 硬校验、规范 `return` 与 3 句业务结论，且在 `dropna(subset=['min_ttc'])` 之前算了 `speed` 均值（轻微清洗顺序误差），变量 `dg_df` 缩写偏模糊。
 - **明日精确第一步**：开局 2 分钟闭卷终检 **`cp`、`grep`** + **`describe()` 离散度口径与跨周表待终检项** → 3 句大白话前置建模 → 推进 **尚硅谷第 047–052 集（`groupby` 分组聚合与多表 `merge/concat`，目标 12/03 前看完）** + 当日微步（脚本末尾带 `assert` + 3 句业务结论）。
+
+### Day 12（2026-12-02｜阶段一｜M5 Pandas 047–052 收官 + `concat`/`merge` 补齐 + 黑盒第 2 战）
+- **今日学习内容**：
+  - 完成 **尚硅谷《Python数据分析》第 047–052 集**（`pd.cut` / `pd.qcut` 数据分箱、`pd.to_datetime` & `.dt` 时间提取与 `resample`、`groupby` 多指标命名聚合）；发现该集未覆盖多表合并后，由 AI 现场大白话补齐 **`pd.concat` 与 `pd.merge`**（`left_on`/`right_on`、`inner` vs `left`、防行暴涨原理）；
+  - 确立并固化 **“练前先更新 `cheatsheet.md`”** 习惯至 [GEMINI.md](GEMINI.md)、本交接单及全球通用技能 `study-coach` / `ai-study-tracker`；同步在 [notes/cheatsheet.md](notes/cheatsheet.md) 新增第 6 节（分箱/时间/分组/合并）与第 7 节（智驾评测业务指标白话字典：`接管率`、`min_ttc`、`AEB`）。
+- **实操产出**：
+  - **A 组微步（分箱+时间+`groupby`）**：`C:\Users\ShuFen\学习初级数据\src\day12_groupby.py`（读 `data/day12_takeover_log.csv` 60 行，按天气×车速分箱聚合接管次数与平均 TTC，完成 `assert` + 3 句量化业务结论）；
+  - **A 组双表微步（`concat`+`merge`）**：`C:\Users\ShuFen\学习初级数据\src\day12_merge.py`（拼接 `day12_frames_p1/p2.csv` + 左连接 `day12_car_meta.csv`，验证 `inner` 丢行 vs `left` 保主表、`fillna('未知')`、`assert` + 结论）；
+  - **B 组收官综合题（车企二手车两城周报）**：`C:\Users\ShuFen\学习初级数据\src\day12_cars_report.py`（拼接沪深 25 行表 → 去重去 `'err'` 保住 `0` 公里新车 `23` 行 → 按 `model_code` 去重维表后左连接 → 里程分箱+`.dt.day_of_week` 周末对比 + 3 条 `assert` + 量化结论）；
+  - **第 2 次 45 分钟无拆解黑盒挑战**：`C:\Users\ShuFen\学习初级数据\src\blackbox2_fleet.py`（处理 316 行双月智驾脏 CSV `blackbox2_oct/nov.csv` + `blackbox2_car_meta.csv` → 排掉 `car_id` 大小写空格、负数/`>150` 速度、负 TTC、非法日期、维表重复 → 3 条 `assert` 卡门导出 `out/blackbox2_clean.csv` 304 行 → 定位 `HW2.0 高速` 56% 接管率及 10→11 月接管率从 23% 降至 14% 趋势）。
+- **抽查与掌握度**：
+  - 已稳固/过关：Linux `cp` & `grep`（闭卷通过，待 12-06 第 5 轮毕业考）；`df[...]` 外层套壳；`describe()` `std/mean` 核心口径；`pd.to_numeric(..., errors='coerce')` 与先去异常再填均值顺序（黑盒用 `.where()` 一次写对）；`concat`/`merge`/`groupby` 核心写法。
+  - 待复核/新暴露习惯点：早间闭卷曾短暂复发 `sort_values` 漏赋值、`isin` 未用与 `.any()`/`.all()` 混淆（虽在日间 4 份脚本均实操写对，留 Day 13 开局 2 分钟闭卷终检）；实操新暴露 `pd.cut(..., include_lowest=True)`（`> 0` 误杀 `0` 公里新车）、单列 `.dropna()` 删不掉整行、`merge` 前须先对字符串主键 `.str.strip().str.upper()`、维表按主键去重、`assert` 放 `to_csv` 前及看表写结论防漏看单行（`HW3.0 高速` 32%）。
+- **明日精确第一步**：开局 2 分钟闭卷终检 **`.any()` vs `.all()`、`sort_values(...).reset_index(drop=True)` 接返回值、`isin` 写法** + 抽检 **`pd.cut(..., include_lowest=True)`、`merge` 防暴涨与 `.str.strip().str.upper()`** → 3 句大白话前置建模 → 开看 **尚硅谷 Matplotlib 第 053–060 集**（学完先追加 `cheatsheet.md` 再敲画图微步，目标 `12/05` 前清空全部新视频）。
+
+### Day 13（2026-12-03｜阶段一｜M5 Matplotlib 053–056 起步与 3 张智驾图表落盘）
+- **今日学习内容**：
+  - 完成开局 2 分钟闭卷终检（`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()`/`.all()` 与 `pd.cut`/`merge` 防暴涨口答），纠偏后全部入跨周回测；
+  - 用 3 句大白话前置建模 Matplotlib，观看 **尚硅谷《Python数据分析》第 053–056 集**（折线图 `plot`、竖向柱状图 `bar`、横向条形图 `barh`、饼图 `pie` 及中文乱码/负号方块修复）；
+  - 练前将 Matplotlib 第 8 节模板写入并后续扩写为完整详版至 [notes/cheatsheet.md](notes/cheatsheet.md)（含画布 4 步生命周期、4 种图逐参数模板与 5 条避坑检查表）。
+- **实操产出**：
+  - 完成第 1 类选图判断（3/3 对）与闭卷排雷（纠偏 `pyplot` 是画图工具箱而非折线图、`barh` 用 `height=` 与 `savefig` 先于 `show`）；
+  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day13_charts.py`（基于 `out/blackbox2_clean.csv` 304 行，零报错生成 3 张高清图：`out/day13_hour_trend.png` 时段接管率折线图、`out/day13_brand_rate.png` 品牌接管率横向条形图、`out/day13_hw_pie.png` 硬件版本样本占比饼图），并通过 `assert len == 304` 与 `os.path.exists` 校验。
+- **抽查与掌握度**：
+  - 已稳固/过关：`isin`、`sort_values` 接返回值与 `.any()`/`.all()` 终检入跨周（`12-06`）；`pd.cut(..., include_lowest=True)` 与 `merge` 防暴涨入跨周（`12-09`）；`groupby(..., as_index=False)`、`barh` 升序排列、`plt.xticks` 整点刻度与 `bar_label`。
+  - 待复核/新暴露习惯点：`plt.pie` 初轮直接传入文本列触发 `TypeError`（按一轮阻力提示自行用 `groupby` 改通）、`labels=` 硬编码与 `Series` 静态红线（改用 `.tolist()` 消除）；开局闭卷曾短暂出现 `.sum().any()` 与 `df_clean['weather'] = df_clean[...]` 误写（已当场纠偏）；`src/day13_charts.py` 末尾尚待补 **3 句带数字业务结论注释**。
+- **明日精确第一步**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `.tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释** → 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空全部新视频）→ 先更新 `notes/cheatsheet.md` 再敲画图微步。

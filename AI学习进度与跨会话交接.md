@@ -3,7 +3,7 @@
 > **文件用途**：本文件是跨会话连续学习的**唯一进度事实源**。每次学习结束时由 AI 更新；以后新开任何对话，AI 读取本文件即可无缝接上之前所有天的学习内容、薄弱点和代码路径。
 > **学习主目录**：`C:\Users\ShuFen\学习初级数据`
 > **配套总规划书**：`C:\Users\ShuFen\学习初级数据\转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-04
+> **最后更新时间**：2026-12-06
 
 ---
 
@@ -37,7 +37,7 @@
 
 - **背景**：桂林航天工业学院（二本）车辆工程 2027 届本科生，不考研，**毕业前确认 100% 无法实习**，目标上海 / 深圳 8k+ 数据/智驾评测岗（双线并行：车企智驾数据评测 + 通用/车企数据分析）。
 - **起点**：已装好 Python + VS Code 并跑通过代码；Python 语法半熟但无工程经验（不懂 `pip`/第三方库/文件读写）；没用过 Excel 透视、没敲过命令行、零 SQL 基础；**车辆专业课基本还给老师，项目绝不依赖深奥车辆动力学或 MATLAB**；英语弱（高中三四十分），但**有稳定科学上网环境**（可顺畅打开 GitHub）。
-- **学业冲突已排清（2026-11-30 微调）**：11 月底 1 门考试 + **12/10 开题答辩** + **12/16 交《现代汽车动力匹配技术》结课论文**（期间每日自学维持 2–3h，`12/06–12/10` 弹性 1–2h）→ **12/17–02/04 整块 5h/天（含显式 5 天机动缓冲：12 月底 2 天 + 1 月底 3 天，抗 3–5 天突发停学）** → 02/05–02/13 春节只刷 SQL → 2 月居家低强度毕设并行 → 3–5 月高强度毕设 + 春招。
+- **学业冲突已排清（2026-12-05 微调）**：11 月底 1 门考试已过；**12/05 开题报告已获老师通关**，仅剩 1–2 天做 PPT 与熟稿（拆分进 `12/06–12/09`，期间转行学习不停档维持 `1.5–2h/天`，**12/10 答辩日**弹性 0–0.5h 保底）；**12/11–12/16** 维持 `2–3h/天` 穿插完成并于 **12/16 交《现代汽车动力匹配技术》结课论文** → **12/17–02/04 整块 5h/天（靠开题提前通关，12 月底缓冲池由 2 天扩容至 5 天 + 1 月底 3 天，总机动缓冲扩至最高 8 天）** → 02/05–02/13 春节只刷 SQL → 2 月居家低强度毕设并行 → 3–5 月高强度毕设 + 春招。
 - **风格要求**：客观严谨、直击本质、禁止鸡汤美化，严格使用规划书第三节指定的免费中文资料。
 
 ---
@@ -46,31 +46,48 @@
 
 | 项 | 当前状态 |
 |---|---|
-| **当前所在阶段** | 阶段一：低负载打底期（11/22 – 12/16） |
-| **累计已完成学习天数** | **14 天**（已完成 Day 1–Day 14，M1–M4 已通关；M5 全部新视频 Pandas 022–052 + `concat`/`merge` + Matplotlib 053–060 已**提前 1 天清空**，12/05–12/12 避让开题答辩并完成 `clean_cars.py` + 首次 25 分钟脱 AI 外部校准） |
-| **下一次对话的精确起点** | **Day 15（2026-12-05）｜M5 轻装过渡 & 公开汽车数据选型**：开局 2 分钟终检 **`plt.barh(..., height=)` + `ascending=True`（升序）**，并抽检 **`subplots` 子图 `set_`/`.legend()`、`boxplot` 传原始分组序列 + `tick_labels=`、`'median'` vs `'mean'`** → 改好 [src/day14_charts2.py](src/day14_charts2.py#L72-L73) 末尾 `1.88s` 与 `min_ttc` 并把近期代码 `git push` 上 GitHub → 提前备好 M5 结项公开汽车/二手车 CSV（也可做 1 次短黑盒/为 `12/06` Linux 第 5 轮毕业考及 Pandas `+7` 天回测热身） |
+| **当前所在阶段** | 阶段一：低负载打底期（11/22 – 12/16｜12/05 开题通关已提速微调） |
+| **累计已完成学习天数** | **16 天**（已完成 Day 1–Day 16，M1–M4 与 **Linux 5 轮强化** 已正式毕业；完成 `12-06` 首批 6 项 Pandas `+7` 回测、Day 15 遗留终检与 W2 复盘；已整理跑通 `src/clean_cars.py` 并产出第 1 张高清图 `out/cars_brand_top5.png`） |
+| **下一次对话的精确起点** | **Day 17（2026-12-07｜周一｜1.5–2h，拆分做 PPT/初稿演练）｜Pandas 第 7–9 项 `+7` 回测 + 补齐第 2/3 张高清图并推 GitHub**：开局闭卷快测 `12-07` 到期的 3 项 Pandas `+7` 回测（`pd.to_numeric`+清洗顺序 / 多列 `assert .all().all()`+空值通行证 / 连续窗口 `rolling(2)` 须按时间升序全量算）并顺带抽回 `12-06` 小回弹点（`header=0` 换列名、`describe` 极差 `max-min`、`boxplot(..., tick_labels=)` 与 `assert df.duplicated().sum() == 0`） → 给 `clean_cars.py` 第 1 张图补 `ax.set_xlim(0, 5600)` 与 `bbox_inches='tight'`，再续写第 2 张（变速箱/车龄分布图）、第 3 张（价格/车龄箱线图或对比图）高清分析图 → 统一 `git commit` + `git push` 上 GitHub |
 | **本地学习主目录** | `C:\Users\ShuFen\学习初级数据`（已建好） |
 | **GitHub 仓库 URL** | `https://github.com/shufen12/data-career-prep` |
 | **已累计刷 SQL 题数** | 0 题 |
 
 ---
 
-## 3. 全程里程碑勾选清单（已按 11-30 微调对齐 12/10 答辩、12/16 论文与 5 天缓冲）
+## 3. 全程里程碑勾选清单（2026-12-05 开题通关微调：主排期骨架不变，M5/M6 提前，12 月底缓冲扩至 5 天）
 
-### 阶段一：低负载打底期（11/22 – 12/16，每日 2–3h，12/06–12/10 弹性 1–2h）
+### 阶段一：低负载打底期（11/22 – 12/16，12/06–12/09 每日 1.5–2h 拆分做 PPT；12/11–12/16 每日 2–3h 穿插结课论文）
 - [x] **M1（11/22–11/30）**：黑马 Python 第 8 章（文件操作）+ 第 9 章（异常/模块/包/pip），跑通 `pip install pandas matplotlib`
 - [x] **M2（11/22–11/30）**：GeekHour 30 分钟 Linux 命令行 + 安装 Git，盲敲 10 条常用命令
 - [x] **M3（11/22–11/30）**：GeekHour 一小时 Git（`BV1HM411377j`）+ 注册 GitHub + 首次 `push` 3 次提交
 - [x] **M4（12/01–12/02｜11-24 提前完成）**：调研 11 份去重真实 JD（A 组 4 份 + B 组 7 份），完成高频技能词统计与市场校准
-- [ ] **M5（11/24–12/12）**：`12/05` 前清空尚硅谷 Pandas（022–052 集）+ Matplotlib（053–060 集）全部新视频；`12/06–12/12` 避让 12/10 开题答辩并完成 `clean_cars.py` + 3 张高清图推 GitHub + 首次 25 分钟脱 AI 外部校准
-- [ ] **M6 前半（12/13–12/16｜穿插结课论文）**：浏览器通关 SQL 之母（`sqlmother.yupi.icu` 全部 30+ 关），同步于 12/16 提交《现代汽车动力匹配技术》结课论文
+- [ ] **M5（11/24–12/08｜原 12/12，提前 4 天）**：已于 `12/04` 清空尚硅谷 Pandas（022–052 集）+ Matplotlib（053–060 集）全部新视频；`12/06–12/08` 完成 Linux 第 5 轮毕业考、Pandas `+7` 回测、`clean_cars.py` + 3 张高清图推 GitHub 与首次 25 分钟脱 AI 外部校准
+- [ ] **M6 前半（12/08–12/11｜原 12/16，提前 5 天）**：浏览器通关 SQL 之母（`sqlmother.yupi.icu` 全部 30+ 关），避让 12/10 答辩日
+- [ ] **M6 收官前置（12/12–12/16｜每日 2–3h 穿插结课论文）**：提前开看戴师兄 SQL 进阶（`JOIN` + 窗口函数）+ 用 Python `sqlite3` 建 `cars.db` + 启动每日 45 分钟 SQL 刷题，同步于 **12/16** 提交《现代汽车动力匹配技术》结课论文（若论文临时挤压，可无痛退回原 12/17–12/21 窗口，零延期风险）
 
-### 阶段二：整块加速期（12/17 – 12/31，每日 5h｜含 2 天机动缓冲池 #1）
-- [ ] **M6 收官（12/17–12/21）**：戴师兄 SQL（含 `JOIN` 与窗口函数）+ Python `sqlite3` 重写查询 + 启动每日 45 分钟 SQL 刷题
-- [ ] **M7（12/22–12/29）**：保持每日 45 分钟 SQL 刷题 + 封板**副项目《汽车市场多维数据清洗与 SQL 诊断报告》** + 简历 v0.5 BOSS 测回复率
-- [ ] **缓冲池 #1（12/30–12/31，2 天）**：吸收 12 月下旬突发停学（未用完自动结转至 1 月）
+### 阶段二：整块加速期（12/17 – 12/31，每日 5h｜机动缓冲池 #1 由 2 天扩容至 5 天）
+- [ ] **M6 最终收官（12/17–12/18，2 天 × 5h｜原 5 天）**：完成戴师兄 SQL 大厂真题/窗口函数收尾、`sqlite3` 重写查询验收与 Matplotlib `+14` 天毕业考
+- [ ] **M7（12/19–12/26，8 天 × 5h｜提前 3 天开跑）**：保持每日 45 分钟 SQL 刷题 + 封板**副项目《汽车市场多维数据清洗与 SQL 诊断报告》** + 简历 v0.5 BOSS 测回复率
+- [ ] **缓冲池 #1（12/27–12/31，5 天｜由原 2 天扩容）**：吸收 12 月下旬突发停学/返修；未用完时可拿 2 天做简历 v0.5 复盘与 SQL 短板强化，或提前下载解压 `nuScenes v1.0-mini` 与装通 `nuscenes-devkit` 为 1 月除坑（其余结转至 1 月）
 
-### 阶段三：王牌项目攻坚期（01/01 – 02/04，每日 5h｜含 3 天机动缓冲池 #2，合计 5 天缓冲）
+#### 近期日级执行微调表（12/06 – 12/18｜开题通关版，完成后清理）
+| 日期（星期） | 学业并行 | 建议时长 | 到期必测复盘（10–25 分钟） | 当日主线任务 |
+|---|---|---|---|---|
+| **12/06（日）✅** | 拆分做 PPT | 1.5–2h | Linux 第 5 轮毕业考 + Pandas 首批 6 项 `+7` 回测 + Day 15 3 点终检 + W2 复盘 | `blackbox3_cars.py` 整理为 `src/clean_cars.py`（修拼写/补校验）+ 写出第 1 张高清图 `out/cars_brand_top5.png` |
+| **12/07（一）** | 拆分做 PPT/初稿演练 | 1.5–2h | Pandas 第 7–9 项 `+7` 回测 | 补齐 `clean_cars.py` 第 2、3 张高清图 + 脚本两件套，统一 `git push` 上 GitHub |
+| **12/08（二）** | PPT 终稿与掐表熟稿 | 1.5–2h | — | 首次 **25 分钟脱 AI 外部校准** → **M5 通关**；轻启 **SQL 之母第 1–10 关** |
+| **12/09（三）** | 答辩前最后一遍过稿 | 1.5h | Pandas 第 10–11 项 `+7` 回测 | **SQL 之母第 11–22 关**（聚合/`GROUP BY`/`HAVING`），基础语法记入 `cheatsheet.md` |
+| **12/10（四）** | **开题答辩日** | 0–0.5h | *答辩绝对优先，可整天停学*（第 12 项 Matplotlib `+7` 顺延 1 天至 12/11） | 休整；若有余力随手刷 3–5 关 SQL 之母 |
+| **12/11（五）** | 启动结课论文 | 2–3h | 合并完成 Matplotlib 第 12–13 项 `+7` 回测 | **通关 SQL 之母全部 30+ 关**（子查询与多表 `JOIN`），**M6 前半提前 5 天通关** |
+| **12/12（六）** | 推进结课论文 | 2–3h | — | 提前开看 **戴师兄 SQL 进阶**前半段（`JOIN` 原理与防暴涨）+ `sqlite3` 把 `car_clean.csv` 写入 `cars.db` |
+| **12/13（日）** | 推进结课论文 | 2–3h | Pandas 首批 6 项 **`+14` 毕业考** + W3 复盘 | 戴师兄 SQL（子查询 + 窗口函数 `ROW_NUMBER`/`OVER`）+ `sqlite3` 写 2–3 条窗口查询 |
+| **12/14（一）** | 推进结课论文 | 2–3h | Pandas 第 7–9 项 **`+14` 毕业考** | 戴师兄 SQL 刷题章节收尾 + 启动 **每日 45 分钟 SQL 刷题**（SQLZOO/牛客） |
+| **12/15（二）** | 论文定稿排版 | 2–3h | — | 用纯 SQL（`sqlite3`）重写 M5 二手车全量统计与 Top-N 排名 + 45 分钟 SQL 刷题 |
+| **12/16（三）** | **交结课论文** | 2h | Pandas 第 10–11 项 **`+14` 毕业考** | 按时交稿；45 分钟 SQL 刷题 + 自检 SQL 手写清单 |
+| **12/17–12/18** | 无学业干扰 | 5h/天 | Matplotlib 第 12–13 项 **`+14` 毕业考** | **M6 最终收官**（大厂真题窗口函数强化 + 完整验收），**12/19 提前开干 M7 副项目** |
+
+### 阶段三：王牌项目攻坚期（01/01 – 02/04，每日 5h｜含 3 天机动缓冲池 #2，两阶段合计最高 8 天缓冲）
 - [ ] **M8（01/01–01/06，6 天）**：吃透 nuScenes 5 张表结构，装通 `nuscenes-devkit` + 下载 `v1.0-mini`，导出 400+ 帧基础表
 - [ ] **M9（01/07–01/13，7 天）**：完成车速/加速度运动学特征提取 + 周边目标统计 + 数据质检模块（顺带 3–4h 补齐第一层智驾业务常识）
 - [ ] **M10（01/14–01/19，6 天）**：完成 Corner Case 场景挖掘规则 + SQLite 3 张表入库 + 5 条业务查询 SQL
@@ -93,14 +110,13 @@
 > - **备查词典区（不进复测，随时翻 `notes/cheatsheet.md`）**：低频参数顺序与维修命令（如 `git remote set-url`、`pivot_table` 全参数、`to_json` 的 `orient` 等），忘写不算记忆失败。
 
 ### 当前待短期过关 / 跨周追踪项
-1. **命令行细节（Day 3 暴露 → 11-29 第 4 轮遗忘 2 词 → Day 12 闭卷追查通过）**：Day 12 开局无提示闭卷写出 **`cp`**（仅手误多打 `data` 前缀）与 **`grep`**，10 条常用命令主干已补全，正式进入 **12-06 第 5 轮真实数据实战毕业考** 最终验收。
-2. **变量命名规范 & Git 同步提醒**：继续保持不用内置名与单字母命名（Day 12 `df_meta` 一度拼成 `df_meat` 已随手修正）；记得定期将本地 `src/` 与 `data/` 更新 `git commit` + `git push` 至 GitHub。
-3. **`describe()` 离散度判读口径（Day 8 暴露 → Day 10 通过 1/2 → Day 12 答对核心比例）**：Day 12 独立答对“看 `std` 占 `mean` 多少”，顺带盯紧配合看**极差 `max - min`**，已排入 `12-06` +7 天跨周回测。
+1. **命令行细节（✅ 12-06 第 5 轮正式毕业）**：Day 16 在 `Git Bash` 探查真实 `data/cardekho_used_cars.csv`（1.4MB），`pwd / cd / head -n 5 / tail -n 3 / grep / cp / rm / cd ..` 一次全通；首轮 `ls` 漏 `-la` 后补敲 `ls -lh` 验证通过，Linux 5 轮强化正式毕业。
+2. **变量命名规范 & Git 同步提醒**：继续保持不用内置名与单字母命名；明天 Day 17 补完第 2、3 张图后统一 `git commit` + `git push` 至 GitHub（目前本地 `M`/`U` 文件待一并推送）。
+3. **`describe()` 离散度口径（12-06 回测主干过关 → 12-13 `+14` 毕业考）**：Day 16 独立答对“看 `std` 占 `mean` 多少”，仍须养成同步盯**极差 `max - min`** 的习惯，排入 `12-13` `+14` 天毕业考。
 4. **DataFrame / 分箱 / 合并 / 画图核心必背结构复发点**：
-   - **`df[...]` 外层套壳**：Day 12 闭卷写对且全天 4 份脚本均一次写对，短期正式过关，进 `12-06` +7 天回测；
-   - **`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()` vs `.all()`**：Day 13 开局闭卷初轮曾暴露 3 处失误（左值误赋给单列 `df_clean['weather']`、升序误写 `ascending=False`、布尔聚合误加 `.sum().any()`），当场纠偏后 20 秒重敲核心结构过关（留 `df_bad` 延续与 `Ture` 拼写小手滑），正式进 `12-06` +7 天回测（重点盯防勿加 `.sum()`）；
-   - **`pd.cut(..., include_lowest=True)` 与 `merge` 防行暴涨**：Day 13 口头复核主干通过（纠偏“只给维表按 `car_id` 去重、主表不去重”及 `assert` 相等用 `==`），进 `12-09` +7 天回测；
-   - **Day 13–14 Matplotlib 核心概念与防坑（已合并归类进 `notes/cheatsheet.md` 第 8 节）**：① `import matplotlib.pyplot as plt` 里 `plt` 是整个画图工具箱，画布 4 步 `savefig` 必须写在 `show()` 前并接 `plt.close()`（Day 14 闭卷已答对）；② `plt.barh` 粗细用 `height=`，且 **`ascending=True`（升序）** 才会让最高排最上方（Day 14 口述未拼出 `height=` 且误说“降序”，留 Day 15 终检）；③ `plt.pie` 必须先 `groupby` 传数字、`labels=` 动态取 `.tolist()`（Day 14 闭卷纠偏“手写列表不需 `.tolist()`”）；④ 多子图 `fig, axes = plt.subplots(...)` 中 `axes` 是格子数组（不可直接 `axes.savefig`），子图设标题用 `ax.set_title`、加图例用 `axes[i].legend(...)`；⑤ 箱线图 `boxplot` 须传**分组原始数值序列列表**（不可先 `groupby` 算 `count` 或传文本列），本机 Matplotlib `3.11.2` 必须写 **`tick_labels=`**；⑥ `src/day13_charts.py` 末尾 3 句结论已补齐（提醒 `hour=9` 为早 9 点且补“下一步优先排查”）；`src/day14_charts2.py` 已改用 `'median'` 跑出真实中位数（`HW2.0=1.88s`），仅末尾第 72–73 行注释尚待随手改为 `min_ttc` 与 `1.88s`。
+   - **`df[...]` 外层套壳 & `isin` & `assert` 校验**：Day 16 `+7` 回测暴露 4 个小手滑（复合条件漏右括号 `)`、`< =` 多空格、`<` 漏 `=`、`df_cars.isin` 误调在整表而非列上、`assert df.duplicated()` 缺 `.sum() == 0`、`assert (...).all() == 0` 误写及 `== 1` 冗余），经一轮阻力提示均已当场改通并在 `clean_cars.py` 跑通，进入 `12-13` `+14` 天毕业考重点盯防；
+   - **`pd.cut(..., include_lowest=True)` 与 `merge` 防行暴涨**：进 `12-09` `+7` 天回测；
+   - **Day 15–16 Matplotlib 细节**：`subplots` `ax.set_`、`barh` `ascending=True` + `height=` 已在 `clean_cars.py` 一次写对；闭卷曾暴露 `set_xlabel` 误代 `tick_labels=` 与拼写 `tick_lables`，留 Day 17 10 秒快抽 `boxplot([序列1, 序列2], tick_labels=[...])` 一行成型后定格 `12-11` `+7` 回测。
 
 ### 核心防坑跨周复测表（Pandas / Python / SQL 必背结构，总表 ≤ 15 条，当前 13 条）
 
@@ -108,19 +124,19 @@
 
 | 必背结构 / 易错心智模型 | 暴露日 | 短期过关（+1/+3） | +7 天回测 | +14 天毕业考 | 状态 |
 |---|---|---|---|---|---|
-| `df[(条件1) & (条件2)]` 外层套 `df[...]` + 括号 | 11-29 | `[x]` 12-02 通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
-| `df['列'].isin(['A','B'])` 列级列表匹配 | 11-29 | `[x]` 12-03 闭卷+实操通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
-| Pandas 3.x 改表接返回值（`sort_values`/`reset_index`/`drop_duplicates`） | 11-27 | `[x]` 12-03 纠偏后通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
-| 布尔聚合 `.any()` vs `.all()` 与 `df.loc[布尔Series, 列]` | 11-29 | `[x]` 12-03 纠偏`.sum()`后通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中（盯勿加`.sum()`） |
-| `describe()` 离散度口径（`std/mean` 比例 + 极差 `max-min`） | 11-26 | `[x]` 12-02 主干通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中（补极差） |
-| `read_csv` 中 `header=None` vs `header=0` 与 `names=` 配合 | 11-25 | `[x]` 11-29 通过 | `[ ]` 12-06 | `[ ]` 12-13 | 跨周回测中 |
+| `df[(条件1) & (条件2)]` 外层套 `df[...]` + 括号 | 11-29 | `[x]` 12-02 通过 | `[x]` 12-06 纠偏通过（漏右括号/`<=`空格） | `[ ]` 12-13 | +14 盯括号与边界 |
+| `df['列'].isin(['A','B'])` 列级列表匹配 | 11-29 | `[x]` 12-03 闭卷+实操通过 | `[x]` 12-06 纠偏通过（初轮调在整表） | `[ ]` 12-13 | +14 盯列级调用 |
+| Pandas 3.x 改表接返回值（`sort_values`/`reset_index`/`drop_duplicates`） | 11-27 | `[x]` 12-03 纠偏后通过 | `[x]` 12-06 **一次通过** | `[ ]` 12-13 | 冲刺毕业考 |
+| 布尔聚合 `.any()` vs `.all()` 与 `df.loc[布尔Series, 列]` | 11-29 | `[x]` 12-03 纠偏`.sum()`后通过 | `[x]` 12-06 **一次通过**（实操纠偏`==0`） | `[ ]` 12-13 | 冲刺毕业考（省`==1`） |
+| `describe()` 离散度口径（`std/mean` 比例 + 极差 `max-min`） | 11-26 | `[x]` 12-02 主干通过 | `[x]` 12-06 主干通过（补极差） | `[ ]` 12-13 | +14 盯极差 |
+| `read_csv` 中 `header=None` vs `header=0` 与 `names=` 配合 | 11-25 | `[x]` 11-29 通过 | `[x]` 12-06 `header=None`通过（补`header=0`） | `[ ]` 12-13 | +14 盯`header=0` |
 | `pd.to_numeric(..., errors='coerce')` + 清洗顺序（先去重/去异常再算均值填充） | 11-30 | `[x]` 12-02 黑盒通过 | `[ ]` 12-07 | `[ ]` 12-14 | 跨周回测中 |
 | 多列 `assert` 用 `.all().all()`（不可写 `.sum().all()`）与空值通行证 `isna() \| (...)` | 11-30 | `[ ]` 1/2（11-30 黑盒通过） | `[ ]` 12-07 | `[ ]` 12-14 | 新录入追踪 |
 | 连续窗口 `rolling(2)` 须在**按时间升序的全量表**算（不可在筛后/乱序子表算） | 11-30 | `[ ]` 1/2（11-30 黑盒通过） | `[ ]` 12-07 | `[ ]` 12-14 | 新录入追踪 |
 | `pd.cut(..., include_lowest=True)`（含边界 0）+ `.dt.day_of_week` + `groupby(..., as_index=False)` | 12-02 | `[x]` 12-03 口答+实操通过 | `[ ]` 12-09 | `[ ]` 12-16 | 跨周回测中 |
 | `merge` 防行暴涨：`.str.strip().str.upper()` + 维表按主键去重 + `how='left'` + `assert len` | 12-02 | `[x]` 12-03 口答+实操通过 | `[ ]` 12-09 | `[ ]` 12-16 | 跨周回测中 |
-| Matplotlib 防白图与 `barh`/`pie` 坑（`savefig` 先于 `show`/`close`；`barh` 用 `height=` + `ascending=True` 升序；`pie` 先聚合传数字+`.tolist()`） | 12-03 | `[ ]` 1.5/2（12-04 答对白图/pie，待补 `height=` 与升序口述） | `[ ]` 12-10 | `[ ]` 12-17 | 短期追查中（Day 15 终检） |
-| Matplotlib 多子图 `subplots`（`ax.set_` 与 `ax.legend`）+ 箱线图 `boxplot` 传原始分组序列 & `tick_labels=` + `'median'`/`'mean'` 口径 | 12-04 | `[ ]` 1/2（12-04 实操改通） | `[ ]` 12-11 | `[ ]` 12-18 | 新录入追踪（待 Day 15 抽检） |
+| Matplotlib 防白图与 `barh`/`pie` 坑（`savefig` 先于 `show`/`close`；`barh` 用 `height=` + `ascending=True` 升序；`pie` 先聚合传数字+`.tolist()`） | 12-03 | `[x]` 12-05 闭卷通过 | `[ ]` 12-10 | `[ ]` 12-17 | 跨周回测中 |
+| Matplotlib 多子图 `subplots`（`ax.set_` 与 `ax.legend`）+ 箱线图 `boxplot` 传原始分组序列 & `tick_labels=` + `'median'`/`'mean'` 口径 | 12-04 | `[ ]` 1.5/2（12-06 `set_`与原始形态过关，实操`clean_cars`全对；Day 17 补抽`boxplot`一行成型） | `[ ]` 12-11 | `[ ]` 12-18 | 短期追查中 |
 
 ### 专项记忆追踪：Linux 高频命令 5 轮间隔强化计划（基于间隔重复 + 主动回忆）
 
@@ -132,40 +148,13 @@
 | **第 2 轮** | 2026-11-23（+1 天） | +1 天 | 聊天框**闭卷盲写 5–6 条**：主攻第 1 轮暴露细节 + 随机抽 5 条 | 必考 `echo "内容" >> 文件`、`head -n` 相对路径、`mv` 改名、`rm -r` | `[x]` **2026-11-23 已完成**（`echo` 方向、`-n 3`、`data/` 全对；仅追加误用 `>` 而非 `>>`、手误多打 `txtx`，第 3 轮重点追查 `>>`） |
 | **第 3 轮** | 2026-11-25（+3 天） | +3 天 | **场景串联闭卷**：只给中文需求，一口气写出 6–8 行连贯操作 | 建目录 → 写/追加文件 → 复制改名 → `grep`/`head` 查内容 → 退出删目录 | `[x]` **2026-11-25 已完成**（`mkdir`/`cd`/`>` vs `>>`/`-n 1`/`rm -r` 均跑通；曾忘 `echo`/`head`/`grep`，且"复制"误用 `clone`/`mv` 而非 `cp`，列为第 4 轮必考） |
 | **第 4 轮** | 2026-11-29（+7 天） | +7 天 | **终端实操混考**：在 `Git Bash` 无提示真敲，混搭 `python` 与 `git` | 切进子目录再退回、用命令行跑脚本、用 `cat/head` 验证输出 | `[x]` **2026-11-29 已完成**（`echo >>`/`head -n`/`mv`/`rm`/`cd ..`/`python`/`git status` 全通；仅遗忘 `cp` 与 `grep`，列为 Day 11 追查） |
-| **第 5 轮** | 2026-12-06（+14 天） | +14 天 | **真实数据实战（毕业考）**：在 Pandas 阶段直接用命令行看汽车 CSV | 零提示用 `ls -la`、`head -n 5`、`tail`、`grep`、`pwd`、`cd`、`cp` 探查真实数据 | `[ ]` 待执行（连续零失误则正式毕业） |
+| **第 5 轮** | 2026-12-06（+14 天） | +14 天 | **真实数据实战（毕业考）**：在 Pandas 阶段直接用命令行看汽车 CSV | 零提示用 `ls -la`、`head -n 5`、`tail`、`grep`、`pwd`、`cd`、`cp` 探查真实数据 | `[x]` **2026-12-06 正式毕业**（在 `Git Bash` 探查 1.4MB `cardekho_used_cars.csv`，`pwd/cd/head -n/tail -n/grep/cp/rm/cd ..` 一次全通；首轮 `ls` 漏 `-la`，补敲 `ls -lh` 达标收官） |
 
 ---
 
 ## 5. 每日学习打卡日志（热区：仅保留近 3 天）
 
-> 历史归档：Day 0–Day 11 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
-
-### Day 12（2026-12-02｜阶段一｜M5 Pandas 047–052 收官 + `concat`/`merge` 补齐 + 黑盒第 2 战）
-- **今日学习内容**：
-  - 完成 **尚硅谷《Python数据分析》第 047–052 集**（`pd.cut` / `pd.qcut` 数据分箱、`pd.to_datetime` & `.dt` 时间提取与 `resample`、`groupby` 多指标命名聚合）；发现该集未覆盖多表合并后，由 AI 现场大白话补齐 **`pd.concat` 与 `pd.merge`**（`left_on`/`right_on`、`inner` vs `left`、防行暴涨原理）；
-  - 确立并固化 **“练前先更新 `cheatsheet.md`”** 习惯至 [GEMINI.md](GEMINI.md)、本交接单及全球通用技能 `study-coach` / `ai-study-tracker`；同步在 [notes/cheatsheet.md](notes/cheatsheet.md) 新增第 6 节（分箱/时间/分组/合并）与第 7 节（智驾评测业务指标白话字典：`接管率`、`min_ttc`、`AEB`）。
-- **实操产出**：
-  - **A 组微步（分箱+时间+`groupby`）**：`C:\Users\ShuFen\学习初级数据\src\day12_groupby.py`（读 `data/day12_takeover_log.csv` 60 行，按天气×车速分箱聚合接管次数与平均 TTC，完成 `assert` + 3 句量化业务结论）；
-  - **A 组双表微步（`concat`+`merge`）**：`C:\Users\ShuFen\学习初级数据\src\day12_merge.py`（拼接 `day12_frames_p1/p2.csv` + 左连接 `day12_car_meta.csv`，验证 `inner` 丢行 vs `left` 保主表、`fillna('未知')`、`assert` + 结论）；
-  - **B 组收官综合题（车企二手车两城周报）**：`C:\Users\ShuFen\学习初级数据\src\day12_cars_report.py`（拼接沪深 25 行表 → 去重去 `'err'` 保住 `0` 公里新车 `23` 行 → 按 `model_code` 去重维表后左连接 → 里程分箱+`.dt.day_of_week` 周末对比 + 3 条 `assert` + 量化结论）；
-  - **第 2 次 45 分钟无拆解黑盒挑战**：`C:\Users\ShuFen\学习初级数据\src\blackbox2_fleet.py`（处理 316 行双月智驾脏 CSV `blackbox2_oct/nov.csv` + `blackbox2_car_meta.csv` → 排掉 `car_id` 大小写空格、负数/`>150` 速度、负 TTC、非法日期、维表重复 → 3 条 `assert` 卡门导出 `out/blackbox2_clean.csv` 304 行 → 定位 `HW2.0 高速` 56% 接管率及 10→11 月接管率从 23% 降至 14% 趋势）。
-- **抽查与掌握度**：
-  - 已稳固/过关：Linux `cp` & `grep`（闭卷通过，待 12-06 第 5 轮毕业考）；`df[...]` 外层套壳；`describe()` `std/mean` 核心口径；`pd.to_numeric(..., errors='coerce')` 与先去异常再填均值顺序（黑盒用 `.where()` 一次写对）；`concat`/`merge`/`groupby` 核心写法。
-  - 待复核/新暴露习惯点：早间闭卷曾短暂复发 `sort_values` 漏赋值、`isin` 未用与 `.any()`/`.all()` 混淆（虽在日间 4 份脚本均实操写对，留 Day 13 开局 2 分钟闭卷终检）；实操新暴露 `pd.cut(..., include_lowest=True)`（`> 0` 误杀 `0` 公里新车）、单列 `.dropna()` 删不掉整行、`merge` 前须先对字符串主键 `.str.strip().str.upper()`、维表按主键去重、`assert` 放 `to_csv` 前及看表写结论防漏看单行（`HW3.0 高速` 32%）。
-- **明日精确第一步**：开局 2 分钟闭卷终检 **`.any()` vs `.all()`、`sort_values(...).reset_index(drop=True)` 接返回值、`isin` 写法** + 抽检 **`pd.cut(..., include_lowest=True)`、`merge` 防暴涨与 `.str.strip().str.upper()`** → 3 句大白话前置建模 → 开看 **尚硅谷 Matplotlib 第 053–060 集**（学完先追加 `cheatsheet.md` 再敲画图微步，目标 `12/05` 前清空全部新视频）。
-
-### Day 13（2026-12-03｜阶段一｜M5 Matplotlib 053–056 起步与 3 张智驾图表落盘）
-- **今日学习内容**：
-  - 完成开局 2 分钟闭卷终检（`isin`、`sort_values(...).reset_index(drop=True)` 接返回值、`.any()`/`.all()` 与 `pd.cut`/`merge` 防暴涨口答），纠偏后全部入跨周回测；
-  - 用 3 句大白话前置建模 Matplotlib，观看 **尚硅谷《Python数据分析》第 053–056 集**（折线图 `plot`、竖向柱状图 `bar`、横向条形图 `barh`、饼图 `pie` 及中文乱码/负号方块修复）；
-  - 练前将 Matplotlib 第 8 节模板写入并后续扩写为完整详版至 [notes/cheatsheet.md](notes/cheatsheet.md)（含画布 4 步生命周期、4 种图逐参数模板与 5 条避坑检查表）。
-- **实操产出**：
-  - 完成第 1 类选图判断（3/3 对）与闭卷排雷（纠偏 `pyplot` 是画图工具箱而非折线图、`barh` 用 `height=` 与 `savefig` 先于 `show`）；
-  - 编写并跑通 `C:\Users\ShuFen\学习初级数据\src\day13_charts.py`（基于 `out/blackbox2_clean.csv` 304 行，零报错生成 3 张高清图：`out/day13_hour_trend.png` 时段接管率折线图、`out/day13_brand_rate.png` 品牌接管率横向条形图、`out/day13_hw_pie.png` 硬件版本样本占比饼图），并通过 `assert len == 304` 与 `os.path.exists` 校验。
-- **抽查与掌握度**：
-  - 已稳固/过关：`isin`、`sort_values` 接返回值与 `.any()`/`.all()` 终检入跨周（`12-06`）；`pd.cut(..., include_lowest=True)` 与 `merge` 防暴涨入跨周（`12-09`）；`groupby(..., as_index=False)`、`barh` 升序排列、`plt.xticks` 整点刻度与 `bar_label`。
-  - 待复核/新暴露习惯点：`plt.pie` 初轮直接传入文本列触发 `TypeError`（按一轮阻力提示自行用 `groupby` 改通）、`labels=` 硬编码与 `Series` 静态红线（改用 `.tolist()` 消除）；开局闭卷曾短暂出现 `.sum().any()` 与 `df_clean['weather'] = df_clean[...]` 误写（已当场纠偏）；`src/day13_charts.py` 末尾尚待补 **3 句带数字业务结论注释**。
-- **明日精确第一步**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `.tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释** → 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空全部新视频）→ 先更新 `notes/cheatsheet.md` 再敲画图微步。
+> 历史归档：Day 0–Day 13 打卡记录已归档至 [notes/study_archive.md](notes/study_archive.md)，日常开新对话默认不读取。
 
 ### Day 14（2026-12-04｜阶段一｜M5 Matplotlib 057–060 提前收官与多子图看板实战）
 - **今日学习内容**：
@@ -179,6 +168,32 @@
   - 已稳固/过关：3 秒类型口述（`g1` 为 `Series`）、`hist` 与 `boxplot` 选图判断、`plt.subplots` 拆包与 `axes[r, c].set_title`/`set_xlabel`/`set_ylabel`/`set_xlim`/`bar_label`/`legend`、`boxplot` 传原始分组序列列表与 `'median'` 口径。
   - 待复核/新暴露习惯点：晚间加练再次抓出 3 处细节隐患（均已当场改通）——闭卷写 `tick_label` 漏 `s`（应为 `tick_labels=`）与未拼全 `ascending=`/`height=`、2×2 子图里误调全局 `plt.xlim`/`plt.bar_label`/`plt.axis('equal')` 串格挤扁右下角箱线图、以及 `summary1.sort_values(...)` 删掉 `inplace=True` 后短暂漏写左值赋值（碰巧被字母序掩盖）；另 `src/day14_charts2.py` 第 72–73 行注释待随手改 `min_ttc` 与 `1.88s`。
 - **明日精确第一步**：开局 2 分钟终检 **`plt.barh(..., height=)` + `ascending=True`（升序）**，并抽检 **`subplots` 子图 `set_`/`.legend()`/`set_xlim`、`boxplot` 传原始分组序列 + `tick_labels=`、`sort_values` 接返回值与 `'median'` vs `'mean'`** → 改好 [src/day14_charts2.py](src/day14_charts2.py) 第 72–73 行 `min_ttc` 与 `1.88s` 并把近期代码 `git push` 上 GitHub → 备好 M5 结项公开汽车/二手车 CSV（为 `12/06` Linux 第 5 轮毕业考 + Pandas 首批 `+7` 天回测热身）。
+
+### Day 15（2026-12-05｜阶段一｜M5 扫尾推送 + 公开二手车黑盒第 3 战）
+- **今日学习内容**：
+  - 完成开局 2 分钟闭卷复核（一次写对 `summary = summary.sort_values('rate', ascending=True)` 与 `ax.barh(..., height=0.6)` 通过终检进 `12-10` 跨周回测；答对 `axes[i,j]` 与 `tick_labels=`，补齐子图 `set_` 前缀与 `boxplot` 传原始分组数值序列列表原理）；
+  - 搞懂无唯一主键表如何通过先 `drop(columns=['Unnamed: 0'])` 再 `df.drop_duplicates()` 去重、`duplicated().sum() == 0` 校验、`df.info()` 已全是数字列时跳过 `pd.to_numeric`、`'count'` 不跳过重复数字（区别于 `'nunique'`）、`pd.cut(..., float('inf'), include_lowest=True)` 与 `pd.set_option` 防列折叠/千分位 `'{:,.2f}'`（并已补记进 [notes/cheatsheet.md](notes/cheatsheet.md) 第 5 节）。
+- **实操产出**：
+  - 改完 [src/day14_charts2.py](src/day14_charts2.py#L72-L73) 末尾 `min_ttc` 与 `1.88s` 注释；选定并下载 GitHub 公开 1.5 万行二手车数据集 [data/cardekho_used_cars.csv](data/cardekho_used_cars.csv)（15,411 行、14 列）；
+  - **独立完成第 3 次 30 分钟无拆解黑盒挑战**：编写并跑通 [src/blackbox3_cars.py](src/blackbox3_cars.py)（删 `Unnamed: 0` → 去重 `167` 条 `15411→15244` → 保住 `0` 年新车并踢掉 `km_driven > 600000`/`seats < 2` 得 `15233` 行 → 2 条 `assert` 卡门导出 `out/car_clean.csv` → 完成 Top 5 品牌、手动 vs 自动挡均值/中位数对比、车龄分箱聚合与 3 句带数字结论）；
+  - 完成本地 Git 提交（commit `49f2b1a day15:：继续黑盒挑战`）。
+- **抽查与掌握度**：
+  - 已稳固/过关：`barh` 用 `height=` + `ascending=True`（终检过关入跨周）；`df.drop(columns=...)` + `drop_duplicates()`；`pd.cut(..., float('inf'), include_lowest=True)` 与 `observed=False`；`groupby` 命名聚合 `'count'`/`'median'`/`'mean'`；保住 `0` 年边界不误杀。
+  - 待复核/新暴露习惯点：黑盒初稿暴露 4 处细节——`nlargest` 误传 `str` 列且看串 `seller_type`、`assert` 中把 `duplicated()` 误写为 `drop_duplicates()`、结论读七位数大数字时少看一个 `0`（`105万 vs 50万` 初看成 `十万/五万`，已自行改准为 `一百万/五十五万`）、以及 `brand_top5` 初漏 `print` 并在第 70 行留有 `Mashindra` 拼写小手误；`subplots` `set_` 前缀与 `boxplot` 传原始序列留 Day 16 终确认。
+- **明日精确第一步**：（已按 12/05 开题通关微调）开局执行 **Linux 第 5 轮毕业考**（在 `Git Bash` 探查 `data/cardekho_used_cars.csv`）+ **12-06 首批 6 项 Pandas `+7` 天跨周回测** + Day 15 3 点终检（`subplots` `set_` / `boxplot` 原始序列 / `duplicated()`）+ 3 分钟更新 W2 周度指标 → 将 `blackbox3_cars.py` 整理为 `src/clean_cars.py`（修 `Mashindra` 拼写）并产出第 1 张高清图（当日总计控制在 1.5–2h，拆分兼顾开题 PPT）。
+
+### Day 16（2026-12-06｜阶段一｜Linux 毕业 + 首批 +7 回测 + `clean_cars.py` 第 1 张图）
+- **今日学习内容**：
+  - **Linux 第 5 轮毕业考通关**：在 `Git Bash` 零提示使用 `pwd`、`cd`、`head -n 5`、`tail -n 3`、`grep 'Porsche'`、`cp`、`rm`、`cd ..` 探查 1.4MB 真实二手车表 `data/cardekho_used_cars.csv` 全部零报错跑通（首轮 `ls` 漏 `-la` 后补敲 `ls -lh` 确认大小后正式毕业）；
+  - **12-06 首批 6 项 Pandas `+7` 回测与 Day 15 遗留终检**：完成全部 6 项 `+7` 回测（`sort_values` 接返回值、`.all()` 一次通过；`describe()` 与 `read_csv header=None` 主干通过，补全极差 `max - min` 与换列名 `header=0`；复合筛选括号/`<=`空格及列级 `.isin` 纠偏通过），并梳理清 `assert df.duplicated().sum() == 0`、`ax.set_`、`boxplot` 传原始分组列表原理；
+  - 结算 W2 周度 4 项效果跟踪指标。
+- **实操产出**：
+  - 将 [src/blackbox3_cars.py](src/blackbox3_cars.py) 整理升级为工程版 [src/clean_cars.py](src/clean_cars.py)（更新顶部真实模块说明、新增 `.all()` 业务范围 `assert` 校验、修复第 44–45 行初版 `.all() == 0` 触发的 `AssertionError`、补齐 `brand_top5.reset_index(drop=True)`）；
+  - 编写跑通第 1 张高清图：面向对象 `fig, ax = plt.subplots(figsize=(8, 5))` 绘制并保存 **`out/cars_brand_top5.png`**（`dpi=300`、`ascending=True`、`height=0.5`、`fontsize=10`、`ax.set_` 标题与坐标轴、`os.path.exists` 校验），零报错跑通全脚本（`15411 → 15244 → 15233` 行）。
+- **抽查与掌握度**：
+  - 已稳固/过关：Linux 常用 10 词毕业；Pandas 3.x 改表接返回值；`.all()` 校验与防 `.sum()` 漏检；`ax.set_` 前缀、`barh` 升序排列 + `height=`、`savefig` 先于 `close()`。
+  - 待复核/新暴露习惯点：闭卷抽查暴露复合条件漏右括号与 `< =` 多空格、整表调 `.isin`、`assert df.duplicated()` 漏 `.sum() == 0`、`set_xlabel` 误代 `tick_labels=` 且拼成 `tick_lables`；实操 `clean_cars.py` 曾写 `.all() == 0`（经一轮方向提示自行用 `print`/原理改通，曾写 `==1` 已顺手省去）；第 1 张图尚可顺手补 `ax.set_xlim(0, 5600)` 与 `bbox_inches='tight'` 留白。
+- **明日精确第一步**：开局 2 分钟闭卷快测 **`12-07` 到期的 3 项 Pandas `+7` 回测**（`pd.to_numeric`+清洗顺序 / 多列 `assert .all().all()`+空值通行证 / 连续窗口 `rolling(2)` 须按时间升序全量算）+ 10 秒快抽 **`boxplot([序列1, 序列2], tick_labels=[...])`** 与 `header=0` → 在 [src/clean_cars.py](src/clean_cars.py) 补上第 1 张图 `set_xlim(0, 5600)`/`bbox_inches='tight'` 并继续画出**第 2、3 张高清分析图**（变速箱/车龄对比图 & 车价箱线图） → 统一 `git commit` + `git push` 上 GitHub（当日维持 1.5–2h 兼顾 PPT）。
 
 <!-- 后续每天按以下模板由 AI 追加：
 ### Day X（YYYY-MM-DD｜阶段X）
@@ -196,5 +211,5 @@
 
 | 周次（起止日期） | ① 黑盒独立完成度<br>（目标 ≥60%→80%） | ② 7 天回测一次通过率<br>（目标 ≥75%） | ③ 校验+结论完整率<br>（目标 100%） | ④ 主线推进比<br>（目标 ≥60%） | 试验项复盘结论（保留 / 微调 / 弃用） |
 |---|---|---|---|---|---|
-| **W2（11/30–12/06）** | 2 次黑盒均完成（第 1 次独立 ~50%；第 2 次独立骨架 ~65%，复盘补齐大小写/负 TTC 后 100% 跑通） | 待测（12/06 首次跨周抽） | 100%（2/2 黑盒达标） | 进行中（Day 11–12 已提前清空 Pandas 043–052 + merge/concat） | 待周日复盘（黑盒已连炸出 `0` 边界、单列 `dropna` 与字符脏键等真实盲区） |
+| **W2（11/30–12/06）** | 3 次黑盒均完成（第 1 次 ~50% → 第 2 次 ~65% → 第 3 次 1.5 万行真表独立跑通主骨架 ~75%，自行纠偏大数字读数与 `duplicated()` 校验） | **33%–50%**（`12-06` 首批 6 项回测：2/6 完全一次通过；2 项主干对缺半句；2 项复合条件/整表`.isin` 经提示改对，暴露括号与细节参数回弹） | **100%**（3/3 黑盒 + Day 16 `clean_cars.py` 均含硬 `assert` 与 3 句量化结论） | **超前 4 天**（提前于 `12/04` 清空 Pandas 043–052 + `merge` + Matplotlib 053–060 全视频，M5 提前至 `12/08` 收官） | **全部保留并微调**：① 记忆二分+`cheatsheet` 有效降焦虑；② 黑盒 3 战迁移提升明显；③ `+7` 一次通过率未达 75% 红线，复合条件括号、`.isin` 列调用、`header=0` 与 `tick_labels=` 须进 `12-13` `+14` 毕业考二次钉死 |
 | **W3（12/07–12/13）** | 待测 | 待测 | 待测 | 待测 | 待 12/13 复盘（含 M5 末首次 25 分钟脱 AI 外部校准） |

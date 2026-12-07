@@ -134,6 +134,7 @@
    ```python
    pd.set_option('display.max_columns', None)   # 显示全部列，不打省略号 ...
    pd.set_option('display.width', 1000)         # 放宽行宽，防止一行拆成好几段换行
+   pd.set_option('display.float_format', '{:,.2f}'.format)  # 普通小数+千分位逗号，防百万级大数漏看 0
    ```
 
 ### 第 3 步：按固定 5 小步顺序清洗（严禁颠倒）
