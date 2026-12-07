@@ -82,7 +82,53 @@ ax.bar_label(barh,fmt='%d',color='#000000',fontsize=10,padding=3)
 ax.set_title('二手车车源数量 Top 5 品牌分布',fontsize=15)
 ax.set_xlabel('样本数')
 ax.set_ylabel('品牌')
+ax.set_xlim(0, 5600)
 
-plt.savefig('out/cars_brand_top5.png',dpi=300)
+plt.savefig('out/cars_brand_top5.png',dpi=300,bbox_inches='tight') # 保存图片,防止图片标题被裁切
 plt.close()
 assert os.path.exists('out/cars_brand_top5.png')
+
+#2.箱型图
+
+manual_price = df[df['transmission_type']=='Manual']
+auto_price = df[df['transmission_type']=='Automatic']
+
+fig, ax = plt.subplots(1,2,figsize=(12, 5))
+ax[0].boxplot([manual_price['selling_price']/10000,auto_price['selling_price']/10000],tick_labels=['手动挡','自动挡'],widths=0.5)
+ax[0].set_title('自动挡和手动挡二手车售价对比(含极端豪车)',fontsize=12)
+ax[0].set_ylabel('售价（万卢比）')
+
+ax[1].boxplot([manual_price['selling_price']/10000,auto_price['selling_price']/10000],tick_labels=['手动挡','自动挡'],widths=0.5)
+ax[1].set_title('自动挡和手动挡二手车售价对比(聚焦0-450万区间)',fontsize=12)
+ax[1].set_ylabel('售价（万卢比）')
+ax[1].set_ylim(0, 450)
+
+plt.tight_layout()
+plt.savefig('out/cars_transmission_type_boxplot.png',dpi=300,bbox_inches='tight')
+plt.close()
+assert os.path.exists('out/cars_transmission_type_boxplot.png')
+
+
+fig, axes = plt.subplots(1,2,figsize=(12, 5))
+fig.suptitle('各车龄的二手车数量和价格对比')
+bar1 = axes[0].bar(summary3['车龄大小'],summary3['车源数'],color='#FFA500',width=0.5)
+axes[0].bar_label(bar1,fmt='%d',color='#000000',fontsize=10,padding=3)
+axes[0].set_ylim(0, summary3['车源数'].max() * 1.15)
+axes[0].set_title('各车龄的二手车数量',fontsize=15)
+axes[0].set_xlabel('车龄')
+axes[0].set_ylabel('数量')
+axes[0].grid(axis='y',linestyle='--', alpha=0.5)
+
+summary3['价格中位数'] = summary3['价格中位数']/10000
+bar2 = axes[1].bar(summary3['车龄大小'],summary3['价格中位数'],color='r',width=0.5)
+axes[1].bar_label(bar2,fmt='%.1f',color='#000000',fontsize=10,padding=3)
+axes[1].set_ylim(0, summary3['价格中位数'].max() * 1.15)
+axes[1].set_title('各车龄的二手车价格中位数',fontsize=15)
+axes[1].set_xlabel('车龄')
+axes[1].set_ylabel('价格（万卢比）')
+axes[1].grid(axis='y',linestyle='--', alpha=0.5)
+plt.tight_layout()
+plt.savefig('out/cars_age_analysis.png',dpi=300,bbox_inches='tight')
+plt.close()
+
+assert os.path.exists('out/cars_age_analysis.png')
