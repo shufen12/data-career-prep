@@ -1,0 +1,8 @@
+car_id,hw_version,sensor_suite,city
+ c01 ,HW2.0,Pure_Vision,Shanghai
+C02,HW2.0,Pure_Vision,Shanghai
+ c02,HW2.0,Pure_Vision,Shanghai
+c03,HW3.0,LiDAR_Fusion,Shenzhen
+C04 ,HW3.0,LiDAR_Fusion,Shenzhen
+c05,HW4.0,LiDAR_Fusion,Shanghai
+C06,HW4.0,LiDAR_Fusion,Shanghai

@@ -158,6 +158,11 @@ assert (df_clean[['min_ttc', 'speed_kmh']] >= 0).all().all(), "存在负值脏�
 - **整体分布**：`describe()`（极差 `max-min` + `std` 占 `mean` 比例）。
 - **重点/高危筛选**：`df_clean[(条件1) & (条件2)]` → 按业务危险度 `sort_values` → `head(5)`（必盯终端 `Warning` 与 `len()` 防空表）。
 - **时序连续事件**：**必须在按时间/帧序升序的全量表 `df_clean` 上**跑 `rolling()`，严禁在筛后或乱序子表上算。
+- **多车分车滑窗（`groupby` + `rolling`）**：先按 `['car_id', 'timestamp']` 升序排好并重置索引，再用 `.reset_index(level=0, drop=True)` 剥掉多出来的分组索引贴回原表：
+  ```python
+  df = df.sort_values(['car_id', 'timestamp'], ascending=True).reset_index(drop=True)
+  df['roll3_speed'] = df.groupby('car_id')['ego_speed'].rolling(3).mean().reset_index(level=0, drop=True)
+  ```
 - **分组对比**：`pivot_table` / `groupby` 按业务维度交叉定位问题源头。
 
 ### 第 6 步：写 3 句带数字的人话结论（交付前对表核对 5 秒防看串行）
