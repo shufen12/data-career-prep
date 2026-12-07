@@ -179,3 +179,16 @@
   - 已稳固/过关：`isin`、`sort_values` 接返回值与 `.any()`/`.all()` 终检入跨周（`12-06`）；`pd.cut(..., include_lowest=True)` 与 `merge` 防暴涨入跨周（`12-09`）；`groupby(..., as_index=False)`、`barh` 升序排列、`plt.xticks` 整点刻度与 `bar_label`。
   - 待复核/新暴露习惯点：`plt.pie` 初轮直接传入文本列触发 `TypeError`（按一轮阻力提示自行用 `groupby` 改通）、`labels=` 硬编码与 `Series` 静态红线（改用 `.tolist()` 消除）；开局闭卷曾短暂出现 `.sum().any()` 与 `df_clean['weather'] = df_clean[...]` 误写（已当场纠偏）；`src/day13_charts.py` 末尾尚待补 **3 句带数字业务结论注释**。
 - **明日精确第一步**：开局 2 分钟闭卷抽查 **Matplotlib 4 步生命周期、`plt.barh(..., height=)` + `ascending=True`、`plt.pie` 先聚合传数字 + `.tolist()`** → 顺手补齐 `src/day13_charts.py` 末尾 **3 句业务结论注释** → 3 句大白话前置建模 → 看完 **尚硅谷 Matplotlib 第 057–060 集**（散点图/箱线图/子图与案例，抢在 `12/05` 前清空全部新视频）→ 先更新 `notes/cheatsheet.md` 再敲画图微步。
+
+### Day 14（2026-12-04｜阶段一｜M5 Matplotlib 057–060 提前收官与多子图看板实战）
+- **今日学习内容**：
+  - 完成开局闭卷抽查（答对 Matplotlib 4 步生命周期与 `savefig` 先于 `show`、`pie` 先聚合传数字；纠偏 `['HW2.0', 'HW3.0']` 已是列表无需 `.tolist()`、`height=` 拼写与 `ascending=True` 为“升序”），为 [src/day13_charts.py](src/day13_charts.py) 折线图加上 `zip`+`plt.text` 白底标数字并补齐末尾 3 句量化业务结论注释；
+  - 用 3 句大白话前置建模后，提前 1 天看完 **尚硅谷《Python数据分析》第 057–060 集**（散点图 `scatter`、箱线图 `boxplot`、直方图 `hist` 与多子图 `subplots`），**抢在 `12/05` 死线前清空阶段一全部新视频**；
+  - 将折线图逐点标数字模板及 057–060 集全部新图表按业务用途归类合并进 [notes/cheatsheet.md](notes/cheatsheet.md) 第 8 节（含本机 Matplotlib `3.11.2` `boxplot` 必用 `tick_labels=` 提示与 7 条实战避坑检查表）。
+- **实操产出**：
+  - 编写并跑通 [src/day14_charts2.py](src/day14_charts2.py)（基于 `out/blackbox2_clean.csv` 304 行，`assert len == 304` 与 `os.path.exists` 校验零报错零警告通过），自动生成 2 张图：`out/day14_adas_dashboard.png`（1 行 3 列拼版看板：车速直方图 + 接管/未接管散点图 + `min_ttc` 箱线图）与 `out/day14_hw_boxplot.png`（4 组硬件版本 `min_ttc` 箱线图），并修复 `'mean'`/`'median'` 口径跑出真实中位数（`HW2.0=1.88s`、`HW3.0=2.83s`、`HW4.0=2.72s`、`未知=3.20s`）；
+  - **晚间画图针对性加练**：完成 4 行闭卷拼写盲写，并用全新数据集 [out/blackbox1_clean.csv](out/blackbox1_clean.csv)（208 行）编写跑通 [src/day14_drill_charts.py](src/day14_drill_charts.py)，生成 2×2 四宫格智驾传感器看板 `out/day14_drill_board.png`（`barh` AEB 触发率排名 + `pie` 天气分布 + 分组 `scatter` + `cam`/`lidar` `min_ttc` 箱线图），零警告通过 `assert` 与中位数核对（`NIO=12.5%`、`晴天=37.5%`、`cam=1.94s` vs `lidar=2.95s`）。
+- **抽查与掌握度**：
+  - 已稳固/过关：3 秒类型口述（`g1` 为 `Series`）、`hist` 与 `boxplot` 选图判断、`plt.subplots` 拆包与 `axes[r, c].set_title`/`set_xlabel`/`set_ylabel`/`set_xlim`/`bar_label`/`legend`、`boxplot` 传原始分组序列列表与 `'median'` 口径。
+  - 待复核/新暴露习惯点：晚间加练再次抓出 3 处细节隐患（均已当场改通）——闭卷写 `tick_label` 漏 `s`（应为 `tick_labels=`）与未拼全 `ascending=`/`height=`、2×2 子图里误调全局 `plt.xlim`/`plt.bar_label`/`plt.axis('equal')` 串格挤扁右下角箱线图、以及 `summary1.sort_values(...)` 删掉 `inplace=True` 后短暂漏写左值赋值（碰巧被字母序掩盖）；另 `src/day14_charts2.py` 第 72–73 行注释待随手改 `min_ttc` 与 `1.88s`。
+- **明日精确第一步**：开局 2 分钟终检 **`plt.barh(..., height=)` + `ascending=True`（升序）**，并抽检 **`subplots` 子图 `set_`/`.legend()`/`set_xlim`、`boxplot` 传原始分组序列 + `tick_labels=`、`sort_values` 接返回值与 `'median'` vs `'mean'`** → 改好 [src/day14_charts2.py](src/day14_charts2.py) 第 72–73 行 `min_ttc` 与 `1.88s` 并把近期代码 `git push` 上 GitHub → 备好 M5 结项公开汽车/二手车 CSV（为 `12/06` Linux 第 5 轮毕业考 + Pandas 首批 `+7` 天回测热身）。
