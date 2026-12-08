@@ -469,3 +469,30 @@ plt.close()                             # 关掉当前画纸释放内存（脚�
 5. **传给画图函数报 KeyError** → `groupby` 时忘了写 `as_index=False`，分组列跑去当索引了。
 6. **箱线图报 `unexpected keyword argument 'labels'`** → 本机 Matplotlib 3.11+ 必须改写 `tick_labels=`。
 7. **子图写 `axes[0].title(...)` 报错** → 子图对象必须用 `set_title(...)`、`set_xlabel(...)`、`set_ylabel(...)`。
+
+---
+
+## 9. SQL 基础查询与筛选（Day 18｜SQL 之母第 1–10 关）
+
+> **核心直觉**：SQL 关键字大小写不敏感（习惯写大写方便阅读），语句末尾通常带分号 `;`。**书写顺序**固定为：`SELECT → FROM → WHERE → ORDER BY → LIMIT`。
+
+### 9.1 Pandas ↔ SQL 一秒对照表（零基础迁移）
+| 你想干什么 | Pandas 写法 | SQL 写法 |
+|---|---|---|
+| 看整张表 | `df` | `SELECT * FROM student;` |
+| 只选几列 + 改名 | `df[['name', 'score']]` | `SELECT name, score AS 分数 FROM student;` |
+| 按条件筛行 | `df[df['age'] == 18]` | `SELECT * FROM student WHERE age = 18;`（**单等号 `=`**） |
+| 复合条件 | `(条件1) & (条件2)` / `\|` | `WHERE 条件1 AND 条件2` / `OR`（多条件混用加括号） |
+| 列表匹配 | `df['city'].isin(['A', 'B'])` | `WHERE city IN ('A', 'B')` |
+| 区间筛选 | `(x >= 60) & (x <= 80)` | `WHERE score BETWEEN 60 AND 80`（**含两端**） |
+| 判空 / 非空 | `df['col'].isna()` / `.notna()` | `WHERE col IS NULL` / `WHERE col IS NOT NULL` |
+| 模糊匹配 | `.str.contains('王')` | `WHERE name LIKE '%王%'`（`%` 任意多字，`_` 恰好 1 字） |
+| 去重 | `df['class'].drop_duplicates()` | `SELECT DISTINCT class FROM student;` |
+| 排序 | `.sort_values('score', ascending=False)` | `ORDER BY score DESC`（升序 `ASC` 可省略，降序 `DESC`） |
+| 取前 N 条 | `.head(5)` | `LIMIT 5`（跳过前 3 条取 5 条：`LIMIT 5 OFFSET 3`） |
+
+### 9.2 SQL 第 1 批高频防坑（新手必踩 4 个点）
+1. **判等用单等号 `=`**：SQL 里没有 `==`！写 `WHERE name = '张三'`，字符串统一用**单引号 `'...'`**。
+2. **判空严禁写 `= NULL`**：空值只能写 `IS NULL` 或 `IS NOT NULL`（写 `= NULL` 永远查不到结果）。
+3. **子句顺序不能乱**：`WHERE` 一定在 `FROM` 后面、`ORDER BY` 前面，`LIMIT` 永远垫底。
+4. **`AND` 优先级高于 `OR`**：同时出现 `AND` 和 `OR` 时，务必给 `OR` 的条件套上小括号 `(...)`。

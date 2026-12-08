@@ -192,3 +192,16 @@
   - 已稳固/过关：3 秒类型口述（`g1` 为 `Series`）、`hist` 与 `boxplot` 选图判断、`plt.subplots` 拆包与 `axes[r, c].set_title`/`set_xlabel`/`set_ylabel`/`set_xlim`/`bar_label`/`legend`、`boxplot` 传原始分组序列列表与 `'median'` 口径。
   - 待复核/新暴露习惯点：晚间加练再次抓出 3 处细节隐患（均已当场改通）——闭卷写 `tick_label` 漏 `s`（应为 `tick_labels=`）与未拼全 `ascending=`/`height=`、2×2 子图里误调全局 `plt.xlim`/`plt.bar_label`/`plt.axis('equal')` 串格挤扁右下角箱线图、以及 `summary1.sort_values(...)` 删掉 `inplace=True` 后短暂漏写左值赋值（碰巧被字母序掩盖）；另 `src/day14_charts2.py` 第 72–73 行注释待随手改 `min_ttc` 与 `1.88s`。
 - **明日精确第一步**：开局 2 分钟终检 **`plt.barh(..., height=)` + `ascending=True`（升序）**，并抽检 **`subplots` 子图 `set_`/`.legend()`/`set_xlim`、`boxplot` 传原始分组序列 + `tick_labels=`、`sort_values` 接返回值与 `'median'` vs `'mean'`** → 改好 [src/day14_charts2.py](src/day14_charts2.py) 第 72–73 行 `min_ttc` 与 `1.88s` 并把近期代码 `git push` 上 GitHub → 备好 M5 结项公开汽车/二手车 CSV（为 `12/06` Linux 第 5 轮毕业考 + Pandas 首批 `+7` 天回测热身）。
+
+### Day 15（2026-12-05｜阶段一｜M5 扫尾推送 + 公开二手车黑盒第 3 战）
+- **今日学习内容**：
+  - 完成开局 2 分钟闭卷复核（一次写对 `summary = summary.sort_values('rate', ascending=True)` 与 `ax.barh(..., height=0.6)` 通过终检进 `12-10` 跨周回测；答对 `axes[i,j]` 与 `tick_labels=`，补齐子图 `set_` 前缀与 `boxplot` 传原始分组数值序列列表原理）；
+  - 搞懂无唯一主键表如何通过先 `drop(columns=['Unnamed: 0'])` 再 `df.drop_duplicates()` 去重、`duplicated().sum() == 0` 校验、`df.info()` 已全是数字列时跳过 `pd.to_numeric`、`'count'` 不跳过重复数字（区别于 `'nunique'`）、`pd.cut(..., float('inf'), include_lowest=True)` 与 `pd.set_option` 防列折叠/千分位 `'{:,.2f}'`（并已补记进 [notes/cheatsheet.md](notes/cheatsheet.md) 第 5 节）。
+- **实操产出**：
+  - 改完 [src/day14_charts2.py](src/day14_charts2.py#L72-L73) 末尾 `min_ttc` 与 `1.88s` 注释；选定并下载 GitHub 公开 1.5 万行二手车数据集 [data/cardekho_used_cars.csv](data/cardekho_used_cars.csv)（15,411 行、14 列）；
+  - **独立完成第 3 次 30 分钟无拆解黑盒挑战**：编写并跑通 [src/blackbox3_cars.py](src/blackbox3_cars.py)（删 `Unnamed: 0` → 去重 `167` 条 `15411→15244` → 保住 `0` 年新车并踢掉 `km_driven > 600000`/`seats < 2` 得 `15233` 行 → 2 条 `assert` 卡门导出 `out/car_clean.csv` → 完成 Top 5 品牌、手动 vs 自动挡均值/中位数对比、车龄分箱聚合与 3 句带数字结论）；
+  - 完成本地 Git 提交（commit `49f2b1a day15:：继续黑盒挑战`）。
+- **抽查与掌握度**：
+  - 已稳固/过关：`barh` 用 `height=` + `ascending=True`（终检过关入跨周）；`df.drop(columns=...)` + `drop_duplicates()`；`pd.cut(..., float('inf'), include_lowest=True)` 与 `observed=False`；`groupby` 命名聚合 `'count'`/`'median'`/`'mean'`；保住 `0` 年边界不误杀。
+  - 待复核/新暴露习惯点：黑盒初稿暴露 4 处细节——`nlargest` 误传 `str` 列且看串 `seller_type`、`assert` 中把 `duplicated()` 误写为 `drop_duplicates()`、结论读七位数大数字时少看一个 `0`（`105万 vs 50万` 初看成 `十万/五万`，已自行改准为 `一百万/五十五万`）、以及 `brand_top5` 初漏 `print` 并在第 70 行留有 `Mashindra` 拼写小手误；`subplots` `set_` 前缀与 `boxplot` 传原始序列留 Day 16 终确认。
+- **明日精确第一步**：（已按 12/05 开题通关微调）开局执行 **Linux 第 5 轮毕业考**（在 `Git Bash` 探查 `data/cardekho_used_cars.csv`）+ **12-06 首批 6 项 Pandas `+7` 天跨周回测** + Day 15 3 点终检（`subplots` `set_` / `boxplot` 原始序列 / `duplicated()`）+ 3 分钟更新 W2 周度指标 → 将 `blackbox3_cars.py` 整理为 `src/clean_cars.py`（修 `Mashindra` 拼写）并产出第 1 张高清图（当日总计控制在 1.5–2h，拆分兼顾开题 PPT）。
