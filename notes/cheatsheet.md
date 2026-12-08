@@ -496,3 +496,23 @@ plt.close()                             # 关掉当前画纸释放内存（脚�
 2. **判空严禁写 `= NULL`**：空值只能写 `IS NULL` 或 `IS NOT NULL`（写 `= NULL` 永远查不到结果）。
 3. **子句顺序不能乱**：`WHERE` 一定在 `FROM` 后面、`ORDER BY` 前面，`LIMIT` 永远垫底。
 4. **`AND` 优先级高于 `OR`**：同时出现 `AND` 和 `OR` 时，务必给 `OR` 的条件套上小括号 `(...)`。
+
+### 9.3 SQL 聚合、分组与条件分支（Day 18 加餐｜SQL 之母第 11–22 关）
+
+> **完整书写顺序（死背一条）**：`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`  
+> **底层执行顺序（面试高频）**：`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`
+
+| 你想干什么 | Pandas 写法 | SQL 写法 |
+|---|---|---|
+| 算行数 / 非空数 / 去重数 | `len(df)` / `.count()` / `.nunique()` | `COUNT(*)` / `COUNT(col)` / `COUNT(DISTINCT col)` |
+| 求和 / 均值 / 最值 | `.sum()` / `.mean()` / `.max()` / `.min()` | `SUM(col)` / `AVG(col)` / `MAX(col)` / `MIN(col)` |
+| 分组聚合 | `df.groupby('weather').agg(...)` | `SELECT weather, AVG(ego_speed) FROM road_frames GROUP BY weather;` |
+| 先筛行再分组 | 先 `df[条件]` 再 `.groupby()` | `WHERE 原始行条件` 写在 `GROUP BY` 前面 |
+| 分组后再筛组 | 先 `.groupby()` 再 `summary[条件]` | `HAVING 聚合条件` 写在 `GROUP BY` 后面（如 `HAVING COUNT(*) >= 10`） |
+| 条件打标签（类似 `pd.cut`） | `pd.cut(...)` / `np.where(...)` | `CASE WHEN speed < 40 THEN '低速' WHEN speed <= 80 THEN '中速' ELSE '高速' END AS 档位` |
+
+- **第 2 批必防 4 大硬坑（笔面试高频）**：
+  1. **`WHERE` vs `HAVING`**：`WHERE` 在分组**前**筛原始行，**严禁**在 `WHERE` 里写 `COUNT/SUM/AVG` 等聚合函数；`HAVING` 在分组**后**筛统计结果，专门用来写 `HAVING AVG(score) > 80`。
+  2. **`COUNT(*)` vs `COUNT(列名)`**：`COUNT(*)` 数总行数（**含 `NULL`**）；`COUNT(列名)` 只数该列**非空**的行数（自动跳过 `NULL`）；`AVG/SUM` 也默认跳过 `NULL`。
+  3. **`SELECT` 列的合法性铁律**：一旦写了 `GROUP BY 列A`，`SELECT` 后面**只能放两种东西**：① 出现在 `GROUP BY` 里的列（如 `列A`）；② 包在聚合函数里的列（如 `AVG(列B)`）。绝不能把没分组也没聚合的散列直接塞进 `SELECT`。
+  4. **`CASE WHEN` 别忘 `END`**：每个 `CASE WHEN ... THEN ... ELSE ...` 结尾必须有 **`END`**，否则直接报语法错。
