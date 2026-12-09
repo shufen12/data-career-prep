@@ -205,3 +205,16 @@
   - 已稳固/过关：`barh` 用 `height=` + `ascending=True`（终检过关入跨周）；`df.drop(columns=...)` + `drop_duplicates()`；`pd.cut(..., float('inf'), include_lowest=True)` 与 `observed=False`；`groupby` 命名聚合 `'count'`/`'median'`/`'mean'`；保住 `0` 年边界不误杀。
   - 待复核/新暴露习惯点：黑盒初稿暴露 4 处细节——`nlargest` 误传 `str` 列且看串 `seller_type`、`assert` 中把 `duplicated()` 误写为 `drop_duplicates()`、结论读七位数大数字时少看一个 `0`（`105万 vs 50万` 初看成 `十万/五万`，已自行改准为 `一百万/五十五万`）、以及 `brand_top5` 初漏 `print` 并在第 70 行留有 `Mashindra` 拼写小手误；`subplots` `set_` 前缀与 `boxplot` 传原始序列留 Day 16 终确认。
 - **明日精确第一步**：（已按 12/05 开题通关微调）开局执行 **Linux 第 5 轮毕业考**（在 `Git Bash` 探查 `data/cardekho_used_cars.csv`）+ **12-06 首批 6 项 Pandas `+7` 天跨周回测** + Day 15 3 点终检（`subplots` `set_` / `boxplot` 原始序列 / `duplicated()`）+ 3 分钟更新 W2 周度指标 → 将 `blackbox3_cars.py` 整理为 `src/clean_cars.py`（修 `Mashindra` 拼写）并产出第 1 张高清图（当日总计控制在 1.5–2h，拆分兼顾开题 PPT）。
+
+### Day 16（2026-12-06｜阶段一｜Linux 毕业 + 首批 +7 回测 + `clean_cars.py` 第 1 张图）
+- **今日学习内容**：
+  - **Linux 第 5 轮毕业考通关**：在 `Git Bash` 零提示使用 `pwd`、`cd`、`head -n 5`、`tail -n 3`、`grep 'Porsche'`、`cp`、`rm`、`cd ..` 探查 1.4MB 真实二手车表 `data/cardekho_used_cars.csv` 全部零报错跑通（首轮 `ls` 漏 `-la` 后补敲 `ls -lh` 确认大小后正式毕业）；
+  - **12-06 首批 6 项 Pandas `+7` 回测与 Day 15 遗留终检**：完成全部 6 项 `+7` 回测（`sort_values` 接返回值、`.all()` 一次通过；`describe()` 与 `read_csv header=None` 主干通过，补全极差 `max - min` 与换列名 `header=0`；复合筛选括号/`<=`空格及列级 `.isin` 纠偏通过），并梳理清 `assert df.duplicated().sum() == 0`、`ax.set_`、`boxplot` 传原始分组列表原理；
+  - 结算 W2 周度 4 项效果跟踪指标。
+- **实操产出**：
+  - 将 [src/blackbox3_cars.py](src/blackbox3_cars.py) 整理升级为工程版 [src/clean_cars.py](src/clean_cars.py)（更新顶部真实模块说明、新增 `.all()` 业务范围 `assert` 校验、修复第 44–45 行初版 `.all() == 0` 触发的 `AssertionError`、补齐 `brand_top5.reset_index(drop=True)`）；
+  - 编写跑通第 1 张高清图：面向对象 `fig, ax = plt.subplots(figsize=(8, 5))` 绘制并保存 **`out/cars_brand_top5.png`**（`dpi=300`、`ascending=True`、`height=0.5`、`fontsize=10`、`ax.set_` 标题与坐标轴、`os.path.exists` 校验），零报错跑通全脚本（`15411 → 15244 → 15233` 行）。
+- **抽查与掌握度**：
+  - 已稳固/过关：Linux 常用 10 词毕业；Pandas 3.x 改表接返回值；`.all()` 校验与防 `.sum()` 漏检；`ax.set_` 前缀、`barh` 升序排列 + `height=`、`savefig` 先于 `close()`。
+  - 待复核/新暴露习惯点：闭卷抽查暴露复合条件漏右括号与 `< =` 多空格、整表调 `.isin`、`assert df.duplicated()` 漏 `.sum() == 0`、`set_xlabel` 误代 `tick_labels=` 且拼成 `tick_lables`；实操 `clean_cars.py` 曾写 `.all() == 0`（经一轮方向提示自行用 `print`/原理改通，曾写 `==1` 已顺手省去）；第 1 张图尚可顺手补 `ax.set_xlim(0, 5600)` 与 `bbox_inches='tight'` 留白。
+- **明日精确第一步**：开局 2 分钟闭卷快测 **`12-07` 到期的 3 项 Pandas `+7` 回测**（`pd.to_numeric`+清洗顺序 / 多列 `assert .all().all()`+空值通行证 / 连续窗口 `rolling(2)` 须按时间升序全量算）+ 10 秒快抽 **`boxplot([序列1, 序列2], tick_labels=[...])`** 与 `header=0` → 在 [src/clean_cars.py](src/clean_cars.py) 补上第 1 张图 `set_xlim(0, 5600)`/`bbox_inches='tight'` 并继续画出**第 2、3 张高清分析图**（变速箱/车龄对比图 & 车价箱线图） → 统一 `git commit` + `git push` 上 GitHub（当日维持 1.5–2h 兼顾 PPT）。
