@@ -472,17 +472,22 @@ plt.close()                             # 关掉当前画纸释放内存（脚�
 
 ---
 
-## 9. SQL 基础查询与筛选（Day 18｜SQL 之母第 1–10 关）
+## 9. SQL 全景速查手册（Day 18–Day 19｜SQL 之母全通关版）
 
-> **核心直觉**：SQL 关键字大小写不敏感（习惯写大写方便阅读），语句末尾通常带分号 `;`。**书写顺序**固定为：`SELECT → FROM → WHERE → ORDER BY → LIMIT`。
+> **快速导航**：[9.1 单表基础](#91-单表基础查询与筛选) ｜ [9.2 聚合分组与条件分支](#92-聚合分组与条件分支) ｜ [9.3 多表连接与拼表](#93-多表连接join与竖向拼表union) ｜ [9.4 子查询与 SELECT 1](#94-子查询4-种套娃用法--何时写-select-1) ｜ [9.5 窗口函数](#95-窗口函数入门row_number--lag--lead) ｜ [9.6 报错排雷总表](#96-sql-作用域与报错排雷速查表8-条)  
+> **书写顺序（死背一条）**：`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`  
+> **底层执行顺序（解释一切报错）**：`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`（所以 `WHERE` 里**看不见** `SELECT` 刚算的别名/聚合/窗口号，而 `ORDER BY` **看得见**！）
 
-### 9.1 Pandas ↔ SQL 一秒对照表（零基础迁移）
+---
+
+### 9.1 单表基础查询与筛选
+
 | 你想干什么 | Pandas 写法 | SQL 写法 |
 |---|---|---|
 | 看整张表 | `df` | `SELECT * FROM student;` |
 | 只选几列 + 改名 | `df[['name', 'score']]` | `SELECT name, score AS 分数 FROM student;` |
 | 按条件筛行 | `df[df['age'] == 18]` | `SELECT * FROM student WHERE age = 18;`（**单等号 `=`**） |
-| 复合条件 | `(条件1) & (条件2)` / `\|` | `WHERE 条件1 AND 条件2` / `OR`（多条件混用加括号） |
+| 复合条件 | `(条件1) & (条件2)` / `\|` | `WHERE 条件1 AND 条件2` / `OR`（混用给 `OR` 加括号） |
 | 列表匹配 | `df['city'].isin(['A', 'B'])` | `WHERE city IN ('A', 'B')` |
 | 区间筛选 | `(x >= 60) & (x <= 80)` | `WHERE score BETWEEN 60 AND 80`（**含两端**） |
 | 判空 / 非空 | `df['col'].isna()` / `.notna()` | `WHERE col IS NULL` / `WHERE col IS NOT NULL` |
@@ -491,16 +496,15 @@ plt.close()                             # 关掉当前画纸释放内存（脚�
 | 排序 | `.sort_values('score', ascending=False)` | `ORDER BY score DESC`（升序 `ASC` 可省略，降序 `DESC`） |
 | 取前 N 条 | `.head(5)` | `LIMIT 5`（跳过前 3 条取 5 条：`LIMIT 5 OFFSET 3`） |
 
-### 9.2 SQL 第 1 批高频防坑（新手必踩 4 个点）
-1. **判等用单等号 `=`**：SQL 里没有 `==`！写 `WHERE name = '张三'`，字符串统一用**单引号 `'...'`**。
-2. **判空严禁写 `= NULL`**：空值只能写 `IS NULL` 或 `IS NOT NULL`（写 `= NULL` 永远查不到结果）。
-3. **子句顺序不能乱**：`WHERE` 一定在 `FROM` 后面、`ORDER BY` 前面，`LIMIT` 永远垫底。
-4. **`AND` 优先级高于 `OR`**：同时出现 `AND` 和 `OR` 时，务必给 `OR` 的条件套上小括号 `(...)`。
+- **单表必防 4 个点**：
+  1. **判等用单等号 `=`**：SQL 里没有 `==`；字符串统一用**单引号 `'...'`**。
+  2. **判空严禁写 `= NULL`**：只能写 `IS NULL` 或 `IS NOT NULL`。
+  3. **`AND` 优先级高于 `OR`**：同时出现时务必给 `OR` 套括号 `WHERE (a = 1 OR a = 2) AND b > 0`。
+  4. **`WHERE` 多个条件用 `AND`/`OR` 连接**：绝不能像 `SELECT` 那样用逗号 `,` 隔开。
 
-### 9.3 SQL 聚合、分组与条件分支（Day 18 加餐｜SQL 之母第 11–22 关）
+---
 
-> **完整书写顺序（死背一条）**：`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`  
-> **底层执行顺序（面试高频）**：`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`
+### 9.2 聚合、分组与条件分支
 
 | 你想干什么 | Pandas 写法 | SQL 写法 |
 |---|---|---|
@@ -511,8 +515,193 @@ plt.close()                             # 关掉当前画纸释放内存（脚�
 | 分组后再筛组 | 先 `.groupby()` 再 `summary[条件]` | `HAVING 聚合条件` 写在 `GROUP BY` 后面（如 `HAVING COUNT(*) >= 10`） |
 | 条件打标签（类似 `pd.cut`） | `pd.cut(...)` / `np.where(...)` | `CASE WHEN speed < 40 THEN '低速' WHEN speed <= 80 THEN '中速' ELSE '高速' END AS 档位` |
 
-- **第 2 批必防 4 大硬坑（笔面试高频）**：
-  1. **`WHERE` vs `HAVING`**：`WHERE` 在分组**前**筛原始行，**严禁**在 `WHERE` 里写 `COUNT/SUM/AVG` 等聚合函数；`HAVING` 在分组**后**筛统计结果，专门用来写 `HAVING AVG(score) > 80`。
-  2. **`COUNT(*)` vs `COUNT(列名)`**：`COUNT(*)` 数总行数（**含 `NULL`**）；`COUNT(列名)` 只数该列**非空**的行数（自动跳过 `NULL`）；`AVG/SUM` 也默认跳过 `NULL`。
-  3. **`SELECT` 列的合法性铁律**：一旦写了 `GROUP BY 列A`，`SELECT` 后面**只能放两种东西**：① 出现在 `GROUP BY` 里的列（如 `列A`）；② 包在聚合函数里的列（如 `AVG(列B)`）。绝不能把没分组也没聚合的散列直接塞进 `SELECT`。
-  4. **`CASE WHEN` 别忘 `END`**：每个 `CASE WHEN ... THEN ... ELSE ...` 结尾必须有 **`END`**，否则直接报语法错。
+- **聚合必防 4 大硬坑**：
+  1. **`WHERE` vs `HAVING`**：`WHERE` 在分组**前**筛原始行（**严禁**写 `COUNT/SUM/AVG`）；`HAVING` 在分组**后**筛统计结果（专门写 `HAVING AVG(score) > 80`）。
+  2. **`COUNT(*)` vs `COUNT(列名)`**：`COUNT(*)` 与 `COUNT(1)` 数总行数（**含 `NULL`**）；`COUNT(列名)` 只数该列**非空**行数；`AVG/SUM` 也默认跳过 `NULL`。
+  3. **`SELECT` 列的合法性铁律**：写了 `GROUP BY 列A` 后，`SELECT` 里**只能放两种东西**：① `GROUP BY` 里出现过的列；② 套了聚合函数的列（如 `AVG(列B)`）。
+  4. **`CASE WHEN` 放 `SELECT` 且别忘 `END`**：每个 `CASE WHEN ... THEN ... ELSE ... END` 是生成新列，写在 `SELECT` 列表里（别忘前面加逗号）。
+
+---
+
+### 9.3 多表连接（`JOIN`）与竖向拼表（`UNION`）
+
+> **核心直觉**：`JOIN` 就是 Pandas 的 `pd.merge`（横着把多张表拼宽）；`UNION` 就是 `pd.concat`（竖着把多张表拼长）。
+
+| 你想干什么 | Pandas 写法 | SQL 写法 |
+|---|---|---|
+| 内连接（两边都有才留） | `pd.merge(a, b, on='id', how='inner')` | `FROM a INNER JOIN b ON a.id = b.id` |
+| 左连接（左表全留，右表配不上填 `NULL`） | `pd.merge(a, b, on='id', how='left')` | `FROM a LEFT JOIN b ON a.id = b.id` |
+| 竖着拼表（保留全部 / 去重） | `pd.concat([df1, df2])` | `SELECT ... UNION ALL SELECT ...`（去重用 `UNION`） |
+
+#### 具体小例子看懂 `INNER JOIN` vs `LEFT JOIN`
+左表 `students` 有 3 人：`张三(1班)`、`李四(2班)`、`王五(9班)`；右表 `classes` 只有 2 个班：`1班=一班`、`2班=二班`（没有 9 班）：
+```sql
+SELECT a.name, a.class_id, b.class_name
+FROM students AS a
+LEFT JOIN classes AS b
+  ON a.class_id = b.class_id;
+```
+- **`LEFT JOIN`**：左表 3 人全保留，王五的 `b.class_name` 填 **`NULL`**（共 3 行）。
+- **`INNER JOIN`**：王五在右表找不到 `9班`，整行直接被丢掉（只剩张三、李四 2 行）。
+
+#### `JOIN` 必防 4 大硬坑（含脏维表防行暴涨实战）
+1. **同名列必带表前缀**：两张表都有 `car_id` 时，`SELECT` 和 `ON` 里必须写成 **`a.car_id`**、**`b.car_id`**，否则报列歧义错。
+2. **`LEFT JOIN` 的右表过滤别乱放 `WHERE`**：
+   - ❌ 错写法：`LEFT JOIN classes AS b ON a.class_id = b.class_id WHERE b.class_name = '一班'` → 会把 `NULL` 行全删掉，**悄悄退化成 `INNER JOIN`**。
+   - ✅ 对写法：只拼右表部分行时，把条件写进 `ON`（`ON a.class_id = b.class_id AND b.class_name = '一班'`）。
+3. **右表主键不唯一会导致行数暴涨**：SQL 的 `LEFT JOIN` **不会自动去重**！连表前先跑体检 SQL 查右表有没有重复键：
+   ```sql
+   SELECT car_id, COUNT(*) AS cnt
+   FROM raw_car_cfg
+   GROUP BY car_id
+   HAVING COUNT(*) > 1;
+   ```
+4. **面对未清洗的脏维表，用子查询就地洗净去重再 `LEFT JOIN`**：
+   ```sql
+   FROM road_frames AS a
+   LEFT JOIN (
+       SELECT DISTINCT UPPER(TRIM(car_id)) AS car_id, hw_version, city
+       FROM raw_car_cfg
+   ) AS b
+     ON a.car_id = b.car_id
+   ```
+   *(若同一 `car_id` 其他列值冲突导致 `DISTINCT` 压不掉，则改用 `ROW_NUMBER() OVER (PARTITION BY ...)` 取 `rn = 1` 再连。)*
+
+#### `UNION ALL` vs `UNION`（竖着上下叠表）
+```sql
+SELECT order_id, amount FROM orders_nov
+UNION ALL
+SELECT order_id, amount FROM orders_dec;
+```
+- **`UNION ALL`**：直接上下拼接，**不去重、速度快（工程优先用它）**；`UNION` 会顺带全表去重（两段列数须相同）。
+
+---
+
+### 9.4 子查询（4 种套娃用法 + 何时写 `SELECT 1`）
+
+> **核心直觉**：子查询就是把小括号里的 `(SELECT ...)` 当成**一个数值、一份名单、一个真假开关，或者一张临时表**，塞进外层 SQL 里接着用。
+
+假设有员工表 `employees(emp_id, name, dept_id, salary)`、部门表 `departments(dept_id, dept_name)`、奖金表 `bonus(emp_id, amount)`：
+
+#### 用法 1：标量子查询（吐出 **1 个单值**，放在 `WHERE` 比较）
+```sql
+-- 找出工资高于全公司平均工资的员工（对应 Pandas: df[df['salary'] > df['salary'].mean()]）
+SELECT name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+```
+> **不能写 `SELECT 1`**：外层需要拿具体的“平均工资”作比较。
+
+#### 用法 2：`IN` 列表子查询（吐出 **1 列名单**，放在 `WHERE ... IN`）
+```sql
+-- 找出所有研发部员工（对应 Pandas: df[df['dept_id'].isin(rd_ids)]）
+SELECT name, dept_id
+FROM employees
+WHERE dept_id IN (
+    SELECT dept_id
+    FROM departments
+    WHERE dept_name = '研发部'
+);
+```
+> **两条硬规定**：① 里外两列必须是同一种编号（`dept_id IN (SELECT dept_id ...)`，绝不能外面写 `dept_id` 里面写 `SELECT dept_name`）；② **不能写 `SELECT 1`**。
+
+#### 用法 3：`EXISTS` / `NOT EXISTS`（只问“有或没有”，**`SELECT 1` 唯一主场**）
+```sql
+-- 找出“从来没领过奖金”的员工
+SELECT e.emp_id, e.name
+FROM employees AS e
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM bonus AS b
+    WHERE b.emp_id = e.emp_id
+);
+```
+- **运行逻辑**：从 `employees` 拿第 1 个人，代入子查询查 `bonus` 里有没有 `b.emp_id = e.emp_id`——找到 ≥1 行就亮绿灯（`EXISTS` 真、`NOT EXISTS` 假），找到 0 行则相反。
+- **为什么写 `SELECT 1`**：`EXISTS` 只关心“有没有查到行”，不取任何列的值，写 `1` 纯粹是语法占位符。
+
+#### 用法 4：派生表子查询 `FROM (...) AS t`（把上一步结果当成**一张临时表**再筛）
+```sql
+SELECT t.dept_id, t.avg_sal
+FROM (
+    SELECT dept_id, AVG(salary) AS avg_sal
+    FROM employees
+    GROUP BY dept_id
+) AS t
+WHERE t.avg_sal > 15000;
+```
+> **两条硬规定**：① 括号外**必须起别名**（如 `AS t`）；② 外层想用哪些列，内层 `SELECT` 就必须吐出哪些列（**不能写 `SELECT 1`**）。
+
+---
+
+### 9.5 窗口函数入门（`ROW_NUMBER` / `LAG` / `LEAD`）
+
+> **核心对比（一秒区分 `GROUP BY` 和窗口函数）**：
+> - `GROUP BY dept_id` 会把同部门的多个人**压扁成 1 行**（个人明细丢失）；
+> - `函数() OVER (PARTITION BY dept_id ORDER BY ...)` **保留原来的每一行明细**，只是划进同一“虚拟小房间”算完后，在最右边**多加一列**！
+
+#### 具体例子 1：分组取 Top-N 黄金两步法（`ROW_NUMBER()` + `FROM (...) AS t`）
+**需求**：找出**每个部门工资最高的前 2 名员工**。
+```sql
+SELECT t.dept_id, t.name, t.salary, t.rn
+FROM (
+    -- 第 1 步（内层）：按部门分区、工资降序编号，造出带名次的临时表 t
+    SELECT dept_id,
+           name,
+           salary,
+           ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn
+    FROM employees
+    WHERE salary IS NOT NULL   -- ⚠️ 必须先在内层去空再排号！
+) AS t
+-- 第 2 步（外层）：只留每组前 2 名
+WHERE t.rn <= 2;
+```
+- **内层临时表 `t` 长这样**：
+  | dept_id | name | salary | rn |
+  |---|---|---|---|
+  | 1 | 张三 | 20000 | **1** |
+  | 1 | 李四 | 18000 | **2** |
+  | 1 | 王五 | 12000 | 3（外层被筛掉） |
+  | 2 | 赵六 | 16000 | **1** |
+  | 2 | 钱七 | 15000 | **2** |
+- **三个排名的微调区别（并列第一时）**：两人 `20000`，一人 `18000`：
+  - `ROW_NUMBER()`：`1, 2, 3`（强行分先后，严格要 N 条时最常用）
+  - `RANK()`：`1, 1, 3`（并列占名次，跳过第 2 名）
+  - `DENSE_RANK()`：`1, 1, 2`（并列占名次，后面紧接第 2 名）
+- **核心选型边界：`ORDER BY ... LIMIT N` vs `ROW_NUMBER()`**：
+  - **全局只要前 N 名**（如“上海急减速总排名前 10”）：直接用 **`ORDER BY ... LIMIT 10`**（少套一层、最快最清晰）。
+  - **每组各自取前 N 名**（如“**每个城市**各取前 2 名”）：`LIMIT` 办不到，必须用 **`ROW_NUMBER() OVER (PARTITION BY 分组列 ...)` + 外层 `WHERE rn <= N`**。
+
+#### 具体例子 2：同组内看上/下一行（`LAG` 与 `LEAD`）
+**需求**：看每个学生每次月考与上/下一次成绩对照（对应 Pandas `groupby('student_id')` + `.shift(1)`/`.shift(-1)`）。
+```sql
+SELECT student_id,
+       exam_month,
+       score,
+       LAG(score, 1)  OVER (PARTITION BY student_id ORDER BY exam_month ASC) AS prev_score,
+       LEAD(score, 1) OVER (PARTITION BY student_id ORDER BY exam_month ASC) AS next_score
+FROM exam_records;
+```
+| student_id | exam_month | score | prev_score | next_score |
+|---|---|---|---|---|
+| S01 | 2026-09 | 80 | **`NULL`**（第 1 次没前人） | 85 |
+| S01 | 2026-10 | 85 | 80 | 92 |
+| S01 | 2026-11 | 92 | 85 | **`NULL`**（末次没后人） |
+| S02 | 2026-09 | 70 | **`NULL`**（`PARTITION BY` 防跨人/跨车串行！） | 75 |
+| S02 | 2026-10 | 75 | 70 | **`NULL`** |
+
+---
+
+### 9.6 SQL 作用域与报错排雷速查表（8 条）
+
+写完报错或查出 0 行，按顺序对照下面 8 条一秒定位：
+
+| 报错现象 / 踩坑表现 | 真正原因 | 正确改法 |
+|---|---|---|
+| 同层刚写了 `AS prev_speed`，下一行写 `prev_speed - ego_speed` 报错 | 同一个 `SELECT` 里所有列**同时计算**，不能互引刚起的别名 | 内层只算 `prev_speed`，把差值放到**外层 `SELECT`** 去算 |
+| 在 `WHERE` 里直接用 `SELECT` 里的别名或 `ROW_NUMBER()` 报错 | SQL 先跑 `WHERE` 后跑 `SELECT`，此时别名和名次还没生出来 | 要么在 `WHERE` 写原始公式（如 `t.prev_speed - t.ego_speed > 20`），要么包一层 `FROM (...) AS t` |
+| 窗口升序排 Top-N，外层 `IS NOT NULL` 过滤后变成 **0 行** | SQLite 升序时 **`NULL` 排在最前面**，已经把 `rn = 1, 2` 抢走了 | **`IS NOT NULL` 必须放在算 `ROW_NUMBER()` 的内层 `WHERE` 里** |
+| 在 `FROM (...) AS t` 括号内写了 `where t.col`，或在括号外写了 `where a.col` | **括号内外作用域隔离**：括号内只认 `a/b`，出括号后只认 `t` | 括号内全用 `a.`/`b.`，括号外全用 `t.` |
+| `ORDER BY t.speed_drop DESC` 报找不到列 | `speed_drop` 是在最外层 `SELECT` 算的，内层 `t` 里根本没有它 | `ORDER BY` 直接写外层别名 **`ORDER BY speed_drop DESC`**（不加 `t.`） |
+| `WHERE car_id IN (SELECT city FROM car_cfg ...)` 查出 0 行 | `IN` 左右两边不是同一类编号，拿 `'C03'` 去 `'Shenzhen'` 里找 | 保持里外列一致：`car_id IN (SELECT car_id FROM car_cfg ...)` |
+| `LEFT JOIN` 连表后主表总行数莫名翻倍 | 右表连接键（如 `car_id`）没洗或有重复行 | 连表前先对右表子查询 `SELECT DISTINCT UPPER(TRIM(car_id)) ...` |
+| 混用 `SELECT` 散列与 `GROUP BY` 报错 | `GROUP BY` 把多行压成了 1 行，散列不知道取哪一行 | `SELECT` 里只能留 `GROUP BY` 列和套了聚合函数的列 |
