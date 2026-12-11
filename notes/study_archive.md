@@ -218,3 +218,16 @@
   - 已稳固/过关：Linux 常用 10 词毕业；Pandas 3.x 改表接返回值；`.all()` 校验与防 `.sum()` 漏检；`ax.set_` 前缀、`barh` 升序排列 + `height=`、`savefig` 先于 `close()`。
   - 待复核/新暴露习惯点：闭卷抽查暴露复合条件漏右括号与 `< =` 多空格、整表调 `.isin`、`assert df.duplicated()` 漏 `.sum() == 0`、`set_xlabel` 误代 `tick_labels=` 且拼成 `tick_lables`；实操 `clean_cars.py` 曾写 `.all() == 0`（经一轮方向提示自行用 `print`/原理改通，曾写 `==1` 已顺手省去）；第 1 张图尚可顺手补 `ax.set_xlim(0, 5600)` 与 `bbox_inches='tight'` 留白。
 - **明日精确第一步**：开局 2 分钟闭卷快测 **`12-07` 到期的 3 项 Pandas `+7` 回测**（`pd.to_numeric`+清洗顺序 / 多列 `assert .all().all()`+空值通行证 / 连续窗口 `rolling(2)` 须按时间升序全量算）+ 10 秒快抽 **`boxplot([序列1, 序列2], tick_labels=[...])`** 与 `header=0` → 在 [src/clean_cars.py](src/clean_cars.py) 补上第 1 张图 `set_xlim(0, 5600)`/`bbox_inches='tight'` 并继续画出**第 2、3 张高清分析图**（变速箱/车龄对比图 & 车价箱线图） → 统一 `git commit` + `git push` 上 GitHub（当日维持 1.5–2h 兼顾 PPT）。
+
+### Day 17（2026-12-07｜阶段一｜12-07 +7 回测 + `clean_cars.py` 3 图完结 + 黑盒 #4 智驾全流程）
+- **今日学习内容**：
+  - 完成开局 `12-07` 到期 3 项 Pandas `+7` 回测（`rolling` 窗口与 `header=0` 一次过关；`pd.to_numeric` 赋值左值与多列 `assert` `.all().all()` 经一轮纠偏改通）及 `boxplot` 标签快抽（暴露 `tack_lables` 拼写后于当日两份代码实操均一次写对 `tick_labels=` 过关）；
+  - 新学多车分车滑窗组合写法 **`df.groupby('car_id')['ego_speed'].rolling(3).mean().reset_index(level=0, drop=True)`**（先按 `['car_id', 'timestamp']` 升序排，再剥掉 MultiIndex 第 0 层索引），并即时写入 [notes/cheatsheet.md](notes/cheatsheet.md#L160-L165)；
+  - 实战踩通 3 个工程可视化与边界要点：极端长尾离群值压扁箱线图时用 `1×2`（左全貌 + 右聚焦 `set_ylim(0, 450)`）兼顾真实性与可读性；多子图大图总标题用 `fig.suptitle()` 而非 `plt.title()`；`boxplot` 遇到合法 `NaN` 会画空箱，切片取列后须临时 `.dropna()`。
+- **实操产出**：
+  - 补全并跑通 [src/clean_cars.py](src/clean_cars.py)（零报错零警告，补第 1 张图 `set_xlim(0, 5600)`/`bbox_inches='tight'`，新增第 2 张 `out/cars_transmission_type_boxplot.png` 与第 3 张 `out/cars_age_analysis.png` 均标清“万卢比”与 `os.path.exists` 校验），完成 GitHub 推送（`b521a91`）；
+  - **独立完成第 4 次全流程智驾黑盒挑战（清洗 → 关联 → 滑窗/分箱 → 2 张图）**：针对 615 行脏路测表 [data/blackbox4_road_frames.csv](data/blackbox4_road_frames.csv) + 7 行配置表 [data/blackbox4_car_config.csv](data/blackbox4_car_config.csv) 编写跑通 [src/blackbox4_eval.py](src/blackbox4_eval.py)（清洗关联得 `586` 行导出 `out/blackbox4_clean.csv`，5 条硬 `assert` 全通，生成 `out/blackbox4_charts.png` 与 `out/blackbox4_bar_chart.png`，定位 `ramp + foggy` 最高接管率 `0.286` / 中位 `min_ttc=2.015s`、中速 `245` 帧及 `HW4.0` 接管率降至 `0.04`），并推送 GitHub（`2f06539`）。
+- **抽查与掌握度**：
+  - 已稳固/过关：`boxplot` 传原始序列 + `tick_labels=`（两次实操一次写对进 `12-11` `+7` 回测）；`merge` 维表去重 + `assert len` 防暴涨；`pd.cut(..., include_lowest=True)` + `observed=False`；`fig.suptitle()`、`tight_layout()`、`bbox_inches='tight'`；`groupby` + `rolling(3)` + `reset_index(level=0, drop=True)`。
+  - 待复核/新暴露习惯点：开局闭卷与黑盒初稿两次再现 `df = pd.to_numeric(df['col'], ...)` 覆盖整张表；黑盒初稿曾漏 `min_ttc.isna()` 空值通行证误删 79 条安全帧、`assert` 把合法范围接 `.sum() == 0` 触发 `AssertionError`、乱序表未按 `timestamp` 升序即 `drop_duplicates(keep='last')`、`.isin('rainy')` 传裸字符串且漏外框 `df[...]`、及改完数后结论曾留旧数字 `207`（复盘后均已亲手改准同步）；`blackbox4_eval.py` 末尾仍留 `g1`/`g2`/`g3` 临时命名习惯待收口。
+- **明日精确第一步**：开局直接执行 **25 分钟脱 AI 外部校准**（15 分钟无 AI 外部公开真题 + 10 分钟不看注释口述 `clean_cars.py` / `blackbox4_eval.py` 并接 3 道面试官追问），达标即勾选 **M5 通关** → 浏览器轻启 **SQL 之母（`sqlmother.yupi.icu`）第 1–10 关** 并把基础 SQL 语法写入 `notes/cheatsheet.md`（明日无到期回测，下次到期为 `12-09` 的 `pd.cut` 与 `merge`）。

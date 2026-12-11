@@ -14,14 +14,14 @@
 -- car_id, hw_version, city, frame_id, timestamp, prev_speed, ego_speed, speed_drop
 -- 其中 speed_drop = ROUND(prev_speed - ego_speed, 2)，按 speed_drop 降序取前 10 条。
 select
-    t.car_id,
-    t.hw_version,
-    t.city,
-    t.frame_id,
-    t.timestamp,
-    t.prev_speed,
-    t.ego_speed,
-    round(t.prev_speed - t.ego_speed, 2) as speed_drop
+t.car_id,
+t.hw_version,
+t.city,
+t.frame_id,
+t.timestamp,
+t.prev_speed,
+t.ego_speed,
+ROUND(t.prev_speed - t.ego_speed, 2) as speed_drop
 from (
     select
         a.car_id,
@@ -30,16 +30,19 @@ from (
         a.frame_id,
         a.timestamp,
         a.ego_speed,
-        lag(a.ego_speed) over (partition by a.car_id order by a.timestamp) as prev_speed
-    from road_frames as a
+        lag(ego_speed) over (partition by a.car_id order by a.timestamp) as prev_speed
+    from road_frames a
     left join (
-        select DISTINCT UPPER(TRIM(car_id)) AS car_id, hw_version, city
+        select
+            DISTINCT UPPER(TRIM(car_id)) as car_id,
+            hw_version,
+            city
         from raw_car_cfg
     ) as b
     on a.car_id = b.car_id
 ) as t
-where t.city = 'Shanghai'
-and (t.prev_speed - t.ego_speed) > 20
-and t.prev_speed IS NOT NULL
+where t.prev_speed is not null 
+and ROUND(t.prev_speed - t.ego_speed, 2) > 20
+and t.city = 'Shanghai'
 order by speed_drop desc
 limit 10;

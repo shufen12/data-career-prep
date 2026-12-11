@@ -705,3 +705,21 @@ FROM exam_records;
 | `WHERE car_id IN (SELECT city FROM car_cfg ...)` 查出 0 行 | `IN` 左右两边不是同一类编号，拿 `'C03'` 去 `'Shenzhen'` 里找 | 保持里外列一致：`car_id IN (SELECT car_id FROM car_cfg ...)` |
 | `LEFT JOIN` 连表后主表总行数莫名翻倍 | 右表连接键（如 `car_id`）没洗或有重复行 | 连表前先对右表子查询 `SELECT DISTINCT UPPER(TRIM(car_id)) ...` |
 | 混用 `SELECT` 散列与 `GROUP BY` 报错 | `GROUP BY` 把多行压成了 1 行，散列不知道取哪一行 | `SELECT` 里只能留 `GROUP BY` 列和套了聚合函数的列 |
+| `NOT IN (SELECT ...)` 查出 **0 行**（明明有未匹配数据） | 子查询结果里混进了哪怕 1 个 `NULL`，三值逻辑全变 `UNKNOWN` | 反向排除一律改用 **`NOT EXISTS (SELECT 1 FROM 副表 WHERE 副表键 = 主表键)`** |
+
+---
+
+### 9.7 复杂综合 SQL 五步拆解流水线（从内往外搭乐高法）
+
+> **铁律**：写多层综合 SQL **严禁从第 1 行硬写到最后 1 行**，也**不要先搭外层空壳再往里塞**（脑袋同时记 3 层别名必乱）。永远按数据流动顺序 **从内往外一层一层包壳 + 每写完一层就先跑一遍验证**！
+
+1. **定主角 & 洗脏维表**：先确认最终 1 行代表什么（放 `FROM` 当**左表/主表**）；如果配角表是脏表（空格/大小写/重复行），先单独写 3 行去重子查询 `(SELECT DISTINCT UPPER(TRIM(键)) AS 键, 所需列 FROM 脏表) AS b`（可先单独跑确认不重行）。
+2. **主连维表拼宽表**：`FROM 主表 AS a LEFT JOIN (干净维表) AS b ON a.键 = b.键`（只拼表，不掺杂无关过滤）。
+3. **贴行级过滤 (`WHERE` / `IN` / `NOT EXISTS`)**：把能在开窗/聚合前踢掉的行放进 `WHERE`（反向排除用 `WHERE NOT EXISTS (SELECT 1 FROM 副表 AS m WHERE m.键 = a.键)`；⚠️ 若接下来要算 `LAG` 连续帧，不可在开窗前按单帧属性如 `weather` 切片，只能按整车切）。
+4. **判断要不要“套壳 `AS t`”**：
+   - 只需普通汇总（`GROUP BY + HAVING`）→ **不套壳**，直接写完 `SELECT / ORDER BY / LIMIT` 交卷；
+   - 需要用**窗口函数结果**（`rn <= 3`、`prev_speed - ego_speed > 20`）再做过滤或二次计算 → 在当前层 `SELECT` 算出开窗列（可先单独跑通看列齐不齐），然后拿大括号整体包成 `FROM ( ... ) AS t`。
+5. **外层清空内存，只认 `t.` 收口**：出了 `) AS t`，忘掉里面所有 `a / b / m`；外层只干 4 件事：① `SELECT` 最终列 + 算差值/`CASE WHEN`；② `WHERE` 过滤开窗列（补 `t.prev_speed IS NOT NULL`）；③ `ORDER BY`（直接写外层别名，不乱加 `t.`）；④ `LIMIT N`。
+
+> **10 秒防乱口诀**：**先洗脏表 → 主连维表 → 贴 `WHERE`（含 `NOT EXISTS`）→ 开窗算列（先跑通！）→ 整体套壳 `AS t` → 外层只认 `t` 收口。**
+
