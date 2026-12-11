@@ -619,6 +619,25 @@ WHERE NOT EXISTS (
 - **运行逻辑**：从 `employees` 拿第 1 个人，代入子查询查 `bonus` 里有没有 `b.emp_id = e.emp_id`——找到 ≥1 行就亮绿灯（`EXISTS` 真、`NOT EXISTS` 假），找到 0 行则相反。
 - **为什么写 `SELECT 1`**：`EXISTS` 只关心“有没有查到行”，不取任何列的值，写 `1` 纯粹是语法占位符。
 
+#### 重点对比：`IN` / `NOT IN` vs `EXISTS` / `NOT EXISTS`（底层逻辑与致命 `NULL` 坑）
+
+| 维度 | `IN` / `NOT IN` | `EXISTS` / `NOT EXISTS` |
+|---|---|---|
+| **底层执行顺序** | **先算内层**吐出一整份单列名单，外层逐行拿去和名单做 `=` / `!=` 逐一比对 | **先取外层 1 行**代入内层“探路”，只要撞见**第 1 条**匹配记录就立刻短路停手 |
+| **匹配判断依据** | 靠具体列值比较（要求里外列类型与业务含义一致） | 只看子查询**返回 ≥1 行（真）还是 0 行（假）**，不关心具体值（故写 `SELECT 1`） |
+| **遇到 `NULL` 的表现** | `IN` 忽略 `NULL`；**`NOT IN` 只要名单里混进哪怕 1 个 `NULL`，整条查询直接全灭返回 0 行！** | **完全免疫 `NULL`**（副表里的 `NULL` 行匹配不到就自动跳过，不影响其他行判断） |
+| **多列/多条件关联** | 较别扭（标准 SQL 主要单列匹配） | **天然支持**（内层 `WHERE` 可随便加 `AND b.status = 'OK'` 等多条件） |
+
+- **拆穿 `NOT IN` 遇 `NULL` 全归零的底层原理（不是“漏掉空值后面的”，是全军覆没！）**：
+  - 假设 `bonus` 表查出的 `emp_id` 名单是 `('E01', NULL)`，外层来校验员工 `'E02'`：
+  - SQL 底层把 `emp_id NOT IN ('E01', NULL)` 展开成：**`emp_id != 'E01' AND emp_id != NULL`**；
+  - 代入 `'E02'`：`'E02' != 'E01'` 是 `TRUE`，但 `'E02' != NULL` 在 SQL 三值逻辑里永远是 **`UNKNOWN`（未知）**；
+  - `TRUE AND UNKNOWN = UNKNOWN`，而 `WHERE` 只放行 `TRUE` —— **不管 `NULL` 排第 1 个还是最后 1 个，所有外层行全都被挡在门外，结果直接 0 行！**
+  - 换成 `NOT EXISTS (SELECT 1 FROM bonus b WHERE b.emp_id = e.emp_id)`：代入 `'E02'`，跟 `'E01'` 不等、跟 `NULL` 算没匹配上 → 内层返回 **0 行** → `NOT EXISTS` 稳稳判 `TRUE` 放行 `'E02'`。
+- **实战选型铁律**：
+  1. **正向筛“在名单里”**：简单单列名单用 `IN` 直观简洁；多条件关联或副表极大时优先用 `EXISTS`。
+  2. **反向排除“不在名单里 / 没发生过”**：**一律优先用 `NOT EXISTS`（工程禁裸写 `NOT IN`）**；若万不得已用 `NOT IN`，内层必须硬加 `WHERE 键 IS NOT NULL`。
+
 #### 用法 4：派生表子查询 `FROM (...) AS t`（把上一步结果当成**一张临时表**再筛）
 ```sql
 SELECT t.dept_id, t.avg_sal
@@ -689,11 +708,33 @@ FROM exam_records;
 | S02 | 2026-09 | 70 | **`NULL`**（`PARTITION BY` 防跨人/跨车串行！） | 75 |
 | S02 | 2026-10 | 75 | 70 | **`NULL`** |
 
+#### 具体例子 3：窗口聚合（组内占比 / 累计求和 / 滑动窗口 `ROWS BETWEEN`）
+```sql
+SELECT brand,
+       name,
+       selling_price,
+       -- 1. 组内均值（不压扁行数，直接贴在每行右边，方便算“比同品牌均价贵多少”）
+       AVG(selling_price) OVER (PARTITION BY brand) AS brand_avg_price,
+       -- 2. 组内占比（⚠️ SQLite 整数相除会截断，分子乘 1.0 转浮点！）
+       ROUND(1.0 * selling_price / SUM(selling_price) OVER (PARTITION BY brand), 4) AS price_share,
+       -- 3. 滑动窗口（前 2 行到当前行，共 3 行滚动均值，对应 Pandas .rolling(3).mean()）
+       AVG(selling_price) OVER (
+           PARTITION BY brand
+           ORDER BY year ASC
+           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS rolling3_avg
+FROM used_cars;
+```
+- **窗口帧关键词备查**（`ROWS BETWEEN 起点 AND 终点`）：`UNBOUNDED PRECEDING`（从组内第 1 行开始，累计求和用）、`N PRECEDING`（往前 N 行）、`CURRENT ROW`（当前行）、`N FOLLOWING`（往后 N 行）。
+- **`1.0 * 分子 / 分母` 浮点除法原理（防占比归零）**：
+  - SQLite / PostgreSQL 里**整数 ÷ 整数 = 直接砍掉小数**（如 `3 / 10 = 0`、`5 / 2 = 2`）；乘除法从左往右算，只要**最前面分子乘 `1.0`** 升级成浮点数，右边分母就会自动提升为浮点数参与除法（所以后面分母无需再乘 `1.0`）。
+  - ⚠️ **绝不能反写成 `分子 / 分母 * 1.0`**（会先算完 `3 / 10 = 0`，再乘 `1.0` 仍为 `0.0`，救不回来！）；尽管 `AVG()` 返回值本身已是小数，但写除法一律前置 `1.0 *` 是最稳妥的工程习惯（等价于 `CAST(分子 AS REAL) / 分母`）。
+
 ---
 
-### 9.6 SQL 作用域与报错排雷速查表（8 条）
+### 9.6 SQL 作用域与报错排雷速查表（10 条）
 
-写完报错或查出 0 行，按顺序对照下面 8 条一秒定位：
+写完报错或查出 0 行，按顺序对照下面 10 条一秒定位：
 
 | 报错现象 / 踩坑表现 | 真正原因 | 正确改法 |
 |---|---|---|
@@ -706,6 +747,7 @@ FROM exam_records;
 | `LEFT JOIN` 连表后主表总行数莫名翻倍 | 右表连接键（如 `car_id`）没洗或有重复行 | 连表前先对右表子查询 `SELECT DISTINCT UPPER(TRIM(car_id)) ...` |
 | 混用 `SELECT` 散列与 `GROUP BY` 报错 | `GROUP BY` 把多行压成了 1 行，散列不知道取哪一行 | `SELECT` 里只能留 `GROUP BY` 列和套了聚合函数的列 |
 | `NOT IN (SELECT ...)` 查出 **0 行**（明明有未匹配数据） | 子查询结果里混进了哪怕 1 个 `NULL`，三值逻辑全变 `UNKNOWN` | 反向排除一律改用 **`NOT EXISTS (SELECT 1 FROM 副表 WHERE 副表键 = 主表键)`** |
+| 算占比 / 接管率相除结果全变 **`0`** 或小数被截断 | SQLite 整数 ÷ 整数直接砍小数（或误写成 `a / b * 1.0` 先除后乘） | 除法最前面加 `1.0 *`：**`1.0 * 分子 / 分母`**（只乘分子即可，顺序绝不可反） |
 
 ---
 
@@ -722,4 +764,58 @@ FROM exam_records;
 5. **外层清空内存，只认 `t.` 收口**：出了 `) AS t`，忘掉里面所有 `a / b / m`；外层只干 4 件事：① `SELECT` 最终列 + 算差值/`CASE WHEN`；② `WHERE` 过滤开窗列（补 `t.prev_speed IS NOT NULL`）；③ `ORDER BY`（直接写外层别名，不乱加 `t.`）；④ `LIMIT N`。
 
 > **10 秒防乱口诀**：**先洗脏表 → 主连维表 → 贴 `WHERE`（含 `NOT EXISTS`）→ 开窗算列（先跑通！）→ 整体套壳 `AS t` → 外层只认 `t` 收口。**
+
+---
+
+### 9.8 CTE 公用表表达式（`WITH`）与标准执行顺序定案（Day 21 进阶）
+
+#### 1. 标准 SQL 逻辑执行顺序（面试唯一权威版）
+```text
+FROM / JOIN  →  WHERE  →  GROUP BY  →  HAVING  →  SELECT（含窗口函数 OVER() 与 AS 别名）  →  DISTINCT  →  ORDER BY  →  LIMIT / OFFSET
+```
+- **铁律**：窗口函数 `OVER()` 发生在 `HAVING` 之后、`ORDER BY` / `LIMIT` 之前（与 `SELECT` 同阶段）。所以 `WHERE`/`HAVING` 绝不能用窗口别名，`ORDER BY` 可以直接用 `SELECT` 别名和窗口别名，`LIMIT` 永远在最后截断。
+
+#### 2. `WITH 临时表名 AS (...)`（CTE：终结套娃括号的神器）
+- **本质**：把派生表子查询 `FROM (...) AS t` 拆出来放到最顶部起个名字，像写 Python 变量 `step1 = ...` → `step2 = ...` 一样**从上往下写流水账**。
+```sql
+-- 写法对比：把多层套娃拆成 2 张命名临时表，从上往下直读
+WITH clean_cfg AS (
+    -- 第 1 步：先洗干净脏维表
+    SELECT DISTINCT UPPER(TRIM(car_id)) AS car_id, hw_version, city
+    FROM raw_car_cfg
+),
+speed_window AS (
+    -- 第 2 步：直接引用上面的 clean_cfg 拼表并开窗
+    SELECT f.car_id, c.hw_version, f.frame_id, f.ego_speed,
+           LAG(f.ego_speed, 1) OVER (PARTITION BY f.car_id ORDER BY f.frame_id ASC) AS prev_speed
+    FROM road_frames AS f
+    LEFT JOIN clean_cfg AS c ON f.car_id = c.car_id
+)
+-- 第 3 步：主查询直接 FROM speed_window 收口（零嵌套！）
+SELECT car_id, hw_version, frame_id,
+       ROUND(prev_speed - ego_speed, 2) AS speed_drop
+FROM speed_window
+WHERE prev_speed IS NOT NULL
+  AND prev_speed - ego_speed > 20
+ORDER BY speed_drop DESC
+LIMIT 10;
+```
+- **3 条语法铁律（最易手滑）**：
+  1. 整段 SQL 顶部**只写 1 个 `WITH`**，多个临时表之间用**英文逗号 `,`** 分隔（绝不能写第二个 `WITH`）；
+  2. **最后一个**临时表的 `)` 后面**不能加逗号**，直接紧跟主查询 `SELECT`；
+  3. CTE 临时表只在当前这一条 SQL（到分号 `;` 为止）里存活，跑完自动销毁，且可在下面被**反复引用多次**。
+
+#### 3. Python `sqlite3` 持久化建库与查库（告别 `:memory:` 内存库）
+- **核心区别**：`sqlite3.connect(":memory:")` 程序一关数据就没了；换成真实文件路径 `sqlite3.connect("out/cars.db")` 就会在硬盘生成永久 `.db` 数据库文件，以后随时直接连上去写 SQL。
+```python
+import sqlite3
+import pandas as pd
+
+df = pd.read_csv("out/car_clean.csv")
+conn = sqlite3.connect("out/cars.db")                                # 1. 连接/新建本地 .db 文件
+df.to_sql("used_cars", conn, if_exists="replace", index=False)       # 2. 写入表（重跑时覆盖，不写索引列）
+cnt = pd.read_sql_query("SELECT COUNT(*) AS n FROM used_cars", conn) # 3. 查回来做硬校验
+assert cnt["n"].iloc[0] == len(df), "入库行数与 CSV 不一致！"
+conn.close()                                                         # 4. 关闭连接释放文件锁
+```
 
