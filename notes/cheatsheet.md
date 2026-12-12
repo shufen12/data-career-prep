@@ -819,3 +819,38 @@ assert cnt["n"].iloc[0] == len(df), "入库行数与 CSV 不一致！"
 conn.close()                                                         # 4. 关闭连接释放文件锁
 ```
 
+#### 4. 大厂高频组合技：条件计数 + “先聚合再开窗算全局/累计占比”（Day 22 补充）
+- **条件计数（一行同时算总数 + 子类数 + 子类占比）**：用 `SUM(CASE WHEN 条件 THEN 1 ELSE 0 END)` 把满足条件的行变 `1`、不满足变 `0` 再求和，不用拆多张表 `JOIN`：
+```sql
+SELECT brand,
+       COUNT(*) AS car_cnt,
+       SUM(CASE WHEN transmission_type = 'Automatic' THEN 1 ELSE 0 END) AS auto_cnt,
+       ROUND(1.0 * SUM(CASE WHEN transmission_type = 'Automatic' THEN 1 ELSE 0 END) / COUNT(*), 4) AS auto_rate,
+       -- ⚠️ 条件均值严禁写 ELSE 0！缺省 ELSE 返回 NULL，AVG() 会自动跳过不计入分母；若写 0 会把分母撑大拉低均值
+       ROUND(AVG(CASE WHEN transmission_type = 'Automatic' THEN selling_price END), 0) AS auto_avg_price
+FROM used_cars
+GROUP BY brand;
+```
+- **空括号全局窗口 `OVER ()` 与累计占比**：`OVER ()` 括号里留空 = 把当前整张结果表当成 1 个大房间汇总；配合 `WITH` 先 `GROUP BY` 压成汇总表，再在主查询里算**市场份额**与**帕累托累计份额**：
+```sql
+WITH stat AS (
+    SELECT brand, COUNT(*) AS car_cnt
+    FROM used_cars
+    GROUP BY brand
+)
+SELECT brand,
+       car_cnt,
+       -- 全局份额：分母是全表所有品牌之和
+       ROUND(1.0 * car_cnt / SUM(car_cnt) OVER (), 4) AS market_share,
+       -- 累计份额：按车数从高到低，从第 1 行一路累加到当前行
+       ROUND(
+           1.0 * SUM(car_cnt) OVER (ORDER BY car_cnt DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+           / SUM(car_cnt) OVER (),
+           4
+       ) AS cum_share
+FROM stat
+ORDER BY car_cnt DESC;
+```
+> **注意**：`SUM(col) OVER (ORDER BY col DESC)` 在遇到两行 `col` 值相同时，默认按逻辑范围 `RANGE` 会把并列行一起打包累加；加上 **`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`** 就能严格按物理逐行累加，工程与面试里更稳妥。
+
+

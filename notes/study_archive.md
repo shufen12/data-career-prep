@@ -231,3 +231,109 @@
   - 已稳固/过关：`boxplot` 传原始序列 + `tick_labels=`（两次实操一次写对进 `12-11` `+7` 回测）；`merge` 维表去重 + `assert len` 防暴涨；`pd.cut(..., include_lowest=True)` + `observed=False`；`fig.suptitle()`、`tight_layout()`、`bbox_inches='tight'`；`groupby` + `rolling(3)` + `reset_index(level=0, drop=True)`。
   - 待复核/新暴露习惯点：开局闭卷与黑盒初稿两次再现 `df = pd.to_numeric(df['col'], ...)` 覆盖整张表；黑盒初稿曾漏 `min_ttc.isna()` 空值通行证误删 79 条安全帧、`assert` 把合法范围接 `.sum() == 0` 触发 `AssertionError`、乱序表未按 `timestamp` 升序即 `drop_duplicates(keep='last')`、`.isin('rainy')` 传裸字符串且漏外框 `df[...]`、及改完数后结论曾留旧数字 `207`（复盘后均已亲手改准同步）；`blackbox4_eval.py` 末尾仍留 `g1`/`g2`/`g3` 临时命名习惯待收口。
 - **明日精确第一步**：开局直接执行 **25 分钟脱 AI 外部校准**（15 分钟无 AI 外部公开真题 + 10 分钟不看注释口述 `clean_cars.py` / `blackbox4_eval.py` 并接 3 道面试官追问），达标即勾选 **M5 通关** → 浏览器轻启 **SQL 之母（`sqlmother.yupi.icu`）第 1–10 关** 并把基础 SQL 语法写入 `notes/cheatsheet.md`（明日无到期回测，下次到期为 `12-09` 的 `pd.cut` 与 `merge`）。
+
+
+### Day 18（2026-12-08｜阶段一｜首次脱 AI 外部校准达标 → M5 通关 + 推进 SQL 之母第 1–19 关至 `HAVING`）
+- **今日学习内容**：
+  - 完成开局 2 分钟闭卷快抽（列级赋值 `df['speed'] =` 与 `.isin([...])` 传列表过关；30 秒纠偏补全 `to_numeric` 下划线、外框 `df[...]`、`'min_ttc'` 引号与 `.isna()` 括号）；
+  - **首次 25 分钟脱 AI 外部校准达标（正式勾选 M5 通关 ✅）**：
+    - 上半场（16 分钟无 AI 外部公开真题，85/100）：针对 GitHub 开源 `pandas_exercises` 经典数据集 [data/chipotle.tsv](data/chipotle.tsv)（4622 行）独立编写并零报错跑通 [src/calib1_chipotle.py](src/calib1_chipotle.py)（完成 `sep='\t'` 读取、金额去 `$` 转浮点、`nunique()` 订单/菜品粒度、销量 Top 3、单价计算与筛选、总营收 `34500.16` 及订单汇总），事后自主订正 `notna()` / `>` / `.str.strip()` 并主动追问搞懂**无行主键交易流水表严禁整行去重**的业务本质；
+    - 下半场（10 分钟代码口述 + 面试 3 追问，80/100）：用大白话讲通 `blackbox4_eval.py` 全流程与 `clean_cars.py` 均值/中位数及左右双箱线图设计，并补齐 3 处面试深挖口径（先统一格式再去重 & 排序配 `keep='last'`、`min_ttc` 为空指无近距前车的畅通安全帧而非“没撞”、不分组滑窗会跨车串行）；
+  - **加速推进 M6（SQL 之母第 1–19 关至 `HAVING`）**：完成第 1–10 关单表查询（`SELECT`/`WHERE`/`ORDER BY`/`LIMIT OFFSET`）与晚间加餐第 11–19 关（聚合函数、`GROUP BY`、`HAVING`、`CASE WHEN`），全部语法及 Pandas 对照表已写入 [notes/cheatsheet.md](notes/cheatsheet.md#L475-L518)；主动深挖吃透 **`AND` 优先级高于 `OR`、`WHERE` vs `HAVING` 流水线执行顺序与性能差异、`GROUP BY id, name` 严格语法原理**；完成 4 道综合巩固题（找错排雷 + `COUNT` 三兄弟 + A 组智驾路测 + B 组二手车分箱）。
+- **实操产出**：
+  - 独立编写跑通外部校准脚本 [src/calib1_chipotle.py](src/calib1_chipotle.py)（数据源 [data/chipotle.tsv](data/chipotle.tsv)）；
+  - 浏览器一口气通关 `sqlmother.yupi.icu` **第 1–19 关**（覆盖单表查询、聚合、`GROUP BY`、`HAVING`）；
+  - 在 VS Code 新建并编写 [sql/day18_practice.sql](sql/day18_practice.sql)（2 条真实岗位全链路 SQL），并通过 Python `sqlite3` 在真实 `out/blackbox4_clean.csv` 与 `out/car_clean.csv` 上**零报错双查询跑通**（结果 `ramp+foggy=0.29` 与 `4-6年=6211辆` 与 Pandas 脚本严丝合缝）；
+  - 追加 [notes/cheatsheet.md](notes/cheatsheet.md#L475-L518) 第 9 节 SQL 基础与聚合分组速查。
+- **抽查与掌握度**：
+  - 已稳固/过关：Pandas 独立脱 AI 实战主骨架；SQL 单等号 `=`、`OR` 套括号、`BETWEEN`、`IS NOT NULL`、`GROUP BY` 多字段、`HAVING` 用原聚合函数、`ORDER BY DESC`、`LIMIT n OFFSET m`、`CASE WHEN ... THEN ... ELSE ... END` 内部结构；深度理解 `WHERE` vs `HAVING` 执行流水线、无主键流水表不去重原则与 `GROUP BY id, name` 原理。
+  - 待复核/新暴露习惯点：① Pandas 禁空列不可惯性套 `isna() |` 空值通行证（进 `12-14` `+14` 毕业考）；② SQL 初学暴露 `SELECT * DISTINCT` 混用、`= IS NULL`、`AS`/`CASE WHEN` 错放 `WHERE` 后面、`COUNT(*)` 初写 `SUM(*)`、`COUNT(DISTINCT col) AS` 别名错塞括号内、`SELECT` 多塞未分组的 `WHERE` 过滤列 `ego_speed` 与漏逗号（全部经阻力提示自行修通并真库跑通，进 `12-09` 开局 `+1` 短期追查）。
+- **明日精确第一步**：开局 2 分钟闭卷复核 **`12-09` 到期 2 项 Pandas `+7` 回测**（`pd.cut(..., include_lowest=True)` 与 `merge` 防行暴涨）+ **SQL 基础/聚合 `+1` 追查**（`COUNT` 三兄弟 / `IS NULL` / `WHERE` vs `HAVING` / `CASE WHEN` 放 `SELECT`） → 3 句大白话扫盲 SQL 多表 `JOIN` 与子查询并将语法写入 `notes/cheatsheet.md` → 浏览器推进 **SQL 之母第 20–30+ 关**（全力保障 12/10 答辩前最后一遍过稿，1.5h 轻松推）。
+
+
+### Day 19（2026-12-09｜阶段一｜SQL 之母全通关（M6 前半收官 ✅）+ 7 条真库 SQL 全链路打通）
+- **今日学习内容**：
+  - 完成开局 `12-09` 到期 2 项 Pandas `+7` 回测（`pd.cut(..., include_lowest=True)` 一次通过；`merge` 防行暴涨逻辑通过，补记 `assert len == len` 双等号）与 SQL 基础/聚合 `+1` 追查（`COUNT` 三兄弟、`IS NOT NULL`、`HAVING`、`CASE WHEN` 过关，厘清分组 `SELECT` 中 `COUNT(col)` 合法而裸列 `ego_speed` 非法）；
+  - 3 句大白话扫盲 SQL 多表 `JOIN`、子查询与 `UNION`，并在浏览器正式通关 **SQL 之母（`sqlmother.yupi.icu`）第 20–30+ 全部关卡**（涵盖 `EXISTS`、多表 `JOIN`、`LAG`/`LEAD` 开窗），**M6 前半提前 7 天正式通关 ✅**；
+  - 主动深挖并吃透 **5 个底层核心问题**：`EXISTS (SELECT 1 ...)` 占位原理与何时严禁写 `1`、右表未去重时 `LEFT JOIN` 会行数爆炸及 SQL 子查询就地去重法、`ORDER BY ... LIMIT N` vs `ROW_NUMBER()` 选型边界、`ROW_NUMBER()` 前置 `IS NOT NULL` 去空原理、以及**“什么时候必须用子查询 vs 什么时候用 `WHERE / HAVING / JOIN / LIMIT` 一层搞定”**；同步将第 9 节扩写重构为《SQL 全景速查手册》（含具体小表例子与 8 条排雷表）。
+- **实操产出**：
+  - 搭建 `sqlite3` 真实多表沙盒 [src/run_sql_day19.py](src/run_sql_day19.py)（加载 586 行 `road_frames`、6 行去重 `car_cfg`、原始脏表 `raw_car_cfg`、4 行维保记录 `car_maintenance` 及 15233 行 `used_cars`）；
+  - 在 VS Code 独立编写并零报错跑通 4 份真库 SQL 脚本共 7 条全链路查询：
+    1. [sql/day19_practice.sql](sql/day19_practice.sql)：多表 `LEFT JOIN` + `GROUP BY hw_version` 统计接管率（`HW4.0=0.0383` 与 Pandas 结果吻合）与 `ROW_NUMBER()` + `FROM (...) AS t` 取各类变速箱最贵前 2 款车；
+    2. [sql/day19_drill.sql](sql/day19_drill.sql)：标量+`IN` 子查询筛深圳高速帧、`NOT EXISTS (SELECT 1 ...)` 揪出未保养车辆 `C02`/`C04`、`LEFT JOIN` + `ROW_NUMBER()` 定位沪深两地 `min_ttc` 最低前 2 帧；
+    3. [sql/day19_boss.sql](sql/day19_boss.sql)：脏表 `raw_car_cfg` 去重子查询 + `LEFT JOIN` + `LAG()` 分车开窗 + 派生表过滤，挖掘上海车队车速骤降 Top 10（定位 `HW2.0` 占 7/10、`C02` 占 5/10）；
+    4. [sql/day19_extra.sql](sql/day19_extra.sql)：晚间加练 `WHERE` 固定筛（5 座+自动挡）+ `HAVING COUNT(*) >= 50 AND AVG(selling_price) > (SELECT AVG(selling_price) FROM used_cars)` 标量子查询，精确区分何时用/不用子查询（出 7 个品牌，Jaguar/BMW/Benz/Audi 居前）；
+  - 全面重构扩写 [notes/cheatsheet.md](notes/cheatsheet.md#L475-L707) 第 9 节《SQL 全景速查手册》（首轮已推 `52403f9`，晚间加练与打卡同步落盘）。
+- **抽查与掌握度**：
+  - 已稳固/过关：`pd.cut(..., include_lowest=True)`（+7 通过）；SQL `COUNT` 三兄弟/`HAVING`/`IS NOT NULL`/`CASE WHEN`；`EXISTS (SELECT 1)` vs 标量/`IN` 子查询边界；`ORDER BY ... LIMIT N` vs `ROW_NUMBER()` 分组 Top-N 边界；`PARTITION BY car_id` 防跨车串行；`WHERE`/`HAVING` 与标量子查询混搭选型。
+  - 待复核/新暴露习惯点：初轮实战暴露 6 处高频细节坑（均已阻力排通并记入 `cheatsheet.md` 9.6 节）：① `IN (SELECT city)` 列未与外层 `car_id` 对齐；② `FROM (...) AS t` 括号内外 `a`/`t` 作用域混用；③ `IS NOT NULL` 写在外层导致升序 `NULL` 抢走 `rn=1,2`；④ 同层 `SELECT` 互引刚起的 `prev_speed` 别名；⑤ 外层 `ORDER BY t.speed_drop` 误带内层表前缀 `t.`；⑥ 晚间加练在 `HAVING` 误拿裸列 `selling_price` 代替 `AVG(selling_price)` 与全表均价比较（另有 `avg_prine` 拼写及偶现 `WHERE` 逗号/双下划线笔误），全部进下次开局 `+1` 短期追查。
+- **明日精确第一步**：**12/10（周四）上午全力开题答辩，下午不开新课，专心复习巩固 Day 18–19 SQL**（第 12 项 Matplotlib `+7` 回测顺延至 `12-11` 与第 13 项合并）。下午开局先针对今天不熟练的 6 个点做 2 分钟闭卷快查（`IN` 列对齐、`(...) AS t` 内外 `a/t` 作用域、升序 `ROW_NUMBER` 前置 `IS NOT NULL`、同层 `SELECT` 禁互引新别名 & 外层 `ORDER BY` 不加 `t.`、`HAVING` 必套聚合函数、何时用/不用子查询），随后出 2–3 道针对薄弱点的真库强化练手题（**严格只新建空白练习文件，题目与全部表名/列名直接贴在聊天框**）加深印象！
+
+
+---
+
+## 归档快照（2026-12-12 学习系统 2.0 升级归档）
+
+> 说明：2026-12-12 升级至 2.0 Offer-ROI 提效版时，将 Day 20 热区日志、已完成的第一阶段执行微调表、以及结业交还 IDE/词典的 15 项复测表与 Linux 5 轮表归档至此，保持热层交接单 `< 15 KB`。
+
+### 阶段一已完成里程碑快照（M1–M5 & M6 前半）
+- [x] **M1（11/22–11/30）**：黑马 Python 第 8 章（文件操作）+ 第 9 章（异常/模块/包/pip），跑通 `pip install pandas matplotlib`
+- [x] **M2（11/22–11/30）**：GeekHour 30 分钟 Linux 命令行 + 安装 Git，盲敲 10 条常用命令
+- [x] **M3（11/22–11/30）**：GeekHour 一小时 Git（`BV1HM411377j`）+ 注册 GitHub + 首次 `push` 3 次提交
+- [x] **M4（12/01–12/02｜11-24 提前完成）**：调研 11 份去重真实 JD（A 组 4 份 + B 组 7 份），完成高频技能词统计与市场校准
+- [x] **M5（11/24–12/08｜原 12/12，提前 4 天正式通关 ✅）**：清空尚硅谷 Pandas（022–052 集）+ Matplotlib（053–060 集）全视频；完成 Linux 5 轮毕业考、4 次黑盒挑战、`clean_cars.py`（3 图）+ `blackbox4_eval.py`（2 图）推 GitHub，并于 `12/08` 达标通过首次 25 分钟脱 AI 外部校准（Chipotle 真题 85/100 + 代码口述追问 80/100）
+- [x] **M6 前半（12/08–12/09｜原 12/16，提前 7 天正式通关 ✅）**：浏览器通关 SQL 之母（`sqlmother.yupi.icu` 全部 30+ 关），并用 `sqlite3` 真库跑通 7 条涵盖 `LEFT JOIN`、子查询、`NOT EXISTS`、`HAVING` 标量比较与 `ROW_NUMBER`/`LAG` 的实战 SQL，完美避让 12/10 答辩日
+
+### 已完成日级执行微调表（12/06 – 12/12）
+| 日期（星期） | 学业并行 | 建议时长 | 到期必测复盘（10–25 分钟） | 当日主线任务 |
+|---|---|---|---|---|
+| **12/06（日）✅** | 拆分做 PPT | 1.5–2h | Linux 第 5 轮毕业考 + Pandas 首批 6 项 `+7` 回测 + Day 15 3 点终检 + W2 复盘 | `blackbox3_cars.py` 整理为 `src/clean_cars.py`（修拼写/补校验）+ 写出第 1 张高清图 `out/cars_brand_top5.png` |
+| **12/07（一）✅** | 拆分做 PPT/初稿演练 | 1.5–2h（充裕加练） | Pandas 第 7–9 项 `+7` 回测 + `boxplot` 快抽 | 补齐 `clean_cars.py` 3 张高清图并推 GitHub（`b521a91`）+ 额外独立完成第 4 次全流程智驾黑盒 `blackbox4_eval.py`（清洗+关联+分车滑窗+2 图）并推送（`2f06539`） |
+| **12/08（二）✅** | PPT 终稿与掐表熟稿 | 1.5–2h（充裕加餐） | —（开局 2 分钟复盘 Day 17 复发坑） | 首次 **25 分钟脱 AI 外部校准达标**（Chipotle 真题 85/100 + 代码口述 80/100）→ **M5 正式通关**；一口气推进 **SQL 之母第 1–19 关**（至 `HAVING`）+ 4 题实战验收（`sql/day18_practice.sql` 在 `sqlite3` 真数据跑通） |
+| **12/09（三）✅** | 答辩前最后一遍过稿 | 1.5h（充裕加练） | Pandas 第 10–11 项 `+7` 回测（通过）+ SQL 基础/聚合 `+1` 追查（过关） | **通关 SQL 之母全部 30+ 关（M6 前半提前 7 天收官 ✅）**；扩写《SQL 全景速查手册》[notes/cheatsheet.md](notes/cheatsheet.md#L475-L707) 并零报错跑通 `day19_practice` / `day19_drill` / `day19_boss` / `day19_extra` 共 7 条真库 SQL |
+| **12/10（四）✅** | **上午开题答辩** | 下午巩固 | *上午答辩优先*（第 12 项 Matplotlib `+7` 顺延至 12/11）+ 下午 SQL `+1` 薄弱点闭卷追查（通过） | **不开新课专注巩固 SQL**：零报错盲写跑通 [sql/day20_practice.sql](sql/day20_practice.sql)（3 题）+ [sql/day20_boss.sql](sql/day20_boss.sql)（6 合 1 综合题）；吃透 `IN` vs `EXISTS`/`NOT EXISTS` 底层原理与《复杂 SQL 五步拆解流水线》落盘 `cheatsheet.md` |
+| **12/11（五）✅** | 启动结课论文 | 2–3h | 合并完成 Matplotlib 第 12–13 项 `+7` 回测（主干/纠偏通过）+ SQL 薄弱点 `+1` 追查 | 看完 **戴师兄 SQL 进阶**核心 3 块（`JOIN`/子查询/窗口函数，跳过云库/Tableau）；厘清标准执行顺序与 `WITH`、`1.0 *` 浮点除法写入 `cheatsheet.md`；独立写出 `src/build_cars_db.py` 建好持久化 `out/cars.db`（15,233 行）并跑通 `sql/day21_cte_window.sql` 2 题 |
+| **12/12（六）✅** | 推进结课论文 | 2–3h | Day 21 SQL/建库薄弱点 `+1` 快抽（5/5 主干过关，盯 `assert ==`） | 看完 **戴师兄 SQL 进阶剩余两大刷题精华（`小试牛刀` + `不断提升`，M6 视频全部清空 ✅）** + 在 `out/cars.db` 独立跑通 [sql/day22_m7_preview.sql](sql/day22_m7_preview.sql) 3 条 M7 副项目预演综合 SQL（条件计数+帕累托累计份额+双 CTE 分组对比+自主假设验证辛普森悖论） |
+
+### 15 项跨周复测表归档快照（Pandas/Matplotlib 语法与拼写于 2026-12-12 结业交还 IDE Linter 与词典）
+| 必背结构 / 易错心智模型 | 暴露日 | 短期过关（+1/+3） | +7 天回测 | +14 天毕业考 / 2.0 处置 | 状态 |
+|---|---|---|---|---|---|
+| `df[(条件1) & (条件2)]` 外层套 `df[...]` + 括号 | 11-29 | `[x]` 12-02 通过 | `[x]` 12-06 纠偏通过 | 2.0 结业（交还 IDE 报错提示+真实项目高频复用） | 已归档 |
+| `df['列'].isin(['A','B'])` 列级列表匹配 | 11-29 | `[x]` 12-03 闭卷+实操通过 | `[x]` 12-06 纠偏通过 | 2.0 结业（交还 IDE+词典） | 已归档 |
+| Pandas 3.x 改表接返回值（`sort_values`/`reset_index`/`drop_duplicates`） | 11-27 | `[x]` 12-03 纠偏后通过 | `[x]` 12-06 一次通过 | 2.0 结业（主干已稳） | 已归档 |
+| 布尔聚合 `.any()` vs `.all()` 与 `df.loc[布尔Series, 列]` | 11-29 | `[x]` 12-03 纠偏后通过 | `[x]` 12-06 一次通过 | 2.0 结业 | 已归档 |
+| `describe()` 离散度口径（`std/mean` 比例 + 极差 `max-min`） | 11-26 | `[x]` 12-02 主干通过 | `[x]` 12-06 主干通过 | 2.0 结业（口述口径并入口袋卡） | 已归档 |
+| `read_csv` 中 `header=None` vs `header=0` 与 `names=` 配合 | 11-25 | `[x]` 11-29 通过 | `[x]` 12-06 `header=None`通过 | 2.0 结业（归入只读词典） | 已归档 |
+| `pd.to_numeric(..., errors='coerce')` + 清洗顺序 | 11-30 | `[x]` 12-02 黑盒通过 | `[x]` 12-07 纠偏通过 | 2.0 结业（核心清洗口径并入口袋卡） | 已归档 |
+| 多列 `assert` 用 `.all().all()` 与空值通行证 `isna() \| (...)` | 11-30 | `[x]` 12-07 补全 | `[x]` 12-07 纠偏通过 | 2.0 结业（归入口袋卡面试口述） | 已归档 |
+| 连续窗口 `rolling(2)` 须在按时间升序的全量表算 | 11-30 | `[x]` 12-07 补全 | `[x]` 12-07 一次通过 | 2.0 结业（口述口径并入口袋卡） | 已归档 |
+| `pd.cut(..., include_lowest=True)` + `.dt.day_of_week` + `groupby(..., as_index=False)` | 12-02 | `[x]` 12-03 通过 | `[x]` 12-09 一次通过 | 2.0 结业 | 已归档 |
+| `merge` 防行暴涨：`.str.strip().str.upper()` + 维表去重 + `how='left'` + `assert len` | 12-02 | `[x]` 12-03 通过 | `[x]` 12-09 逻辑通过 | 2.0 结业（`=`/`==` 交还 IDE Linter） | 已归档 |
+| Matplotlib 防白图与 `barh`/`pie` 坑（`savefig`/`height=`/`pie` 聚合） | 12-03 | `[x]` 12-05 闭卷通过 | `[x]` 12-11 主干通过 | 2.0 结业（拼写与参数交还 IDE+词典） | 已归档 |
+| Matplotlib 多子图 `subplots` + 箱线图 `boxplot` & `tick_labels=` | 12-04 | `[x]` 12-07 通过 | `[x]` 12-11 纠偏通过 | 2.0 结业（绿区 AI 提速+词典） | 已归档 |
+| SQL 基础单表查询（`SELECT [DISTINCT] ... WHERE ... IS NULL ... ORDER BY ... LIMIT`） | 12-08 | `[x]` 12-09 过关 | 并入每日 OJ 实战 | 2.0 起直接以每日限时 OJ 真题检验 | 升级 OJ 检验 |
+| SQL 聚合分组与条件分支（`COUNT` 三兄弟 + `WHERE/HAVING` + `GROUP BY` + `CASE WHEN`） | 12-08 | `[x]` 12-09 纠偏过关 | 并入致命坑 #1/#4 | 转入交接单 2.0 致命坑红线表持续盯防 | 转入致命坑表 |
+
+### Linux 高频命令 5 轮间隔强化毕业记录（2026-12-06 正式毕业）
+| 轮次 | 日期 | 状态 & 记忆记录 |
+|---|---|---|
+| **第 1 轮** | 2026-11-22 | `[x]` 已完成（`Git Bash` 3 关实操 + 10 题盲写） |
+| **第 2 轮** | 2026-11-23 | `[x]` 已完成（`echo >>`、`head -n`、`mv`、`rm -r`） |
+| **第 3 轮** | 2026-11-25 | `[x]` 已完成（场景串联闭卷） |
+| **第 4 轮** | 2026-11-29 | `[x]` 已完成（终端实操混考） |
+| **第 5 轮** | 2026-12-06 | `[x]` **2026-12-06 正式毕业**（`Git Bash` 探查 1.4MB `cardekho_used_cars.csv`，`pwd/cd/head/tail/grep/cp/rm/ls -lh` 全通） |
+
+### Day 20（2026-12-10｜阶段一｜答辩日 SQL 专项巩固 + 6 合 1 综合题 + 深度拆解方法论）
+- **今日学习内容**：
+  - 完成开局 2 分钟 Day 18–19 SQL 易错点闭卷复盘（准确找出 4 处排雷坑并答对升序 `ROW_NUMBER` 去空防占位及 `FROM (...) AS t` 作用域，当场纠偏“同层 `SELECT` 不可挪去 `WHERE` 而是重用原始聚合表达式”）；
+  - 在完全空白文件模式下针对薄弱点完成 4 条真库 SQL 强化实战（3 题专项 + 1 题 6 合 1 智驾车队巡检综合题），全部经阶梯式阻力排错独立改通并零报错验收；
+  - 主动深挖并彻底吃透两大核心难点：① **`IN` vs `EXISTS` / `NOT EXISTS` 底层执行流与 `NOT IN` 遇 `NULL` 全归零原理**；② **《复杂综合 SQL 五步拆解流水线》（从内往外搭乐高 + 增量运行调试法）**，并同步落盘写入 [notes/cheatsheet.md](notes/cheatsheet.md#L708-L725)（9.6 第 9 条 + 9.7 节）。
+- **实操产出**：
+  - 独立编写并零报错跑通 [sql/day20_practice.sql](sql/day20_practice.sql)（3 条查询：① `IN` 子查询 + `HAVING` 标量比较 + 同层差值，跑出 0 行后敏锐质疑反向验算确认真实边界；② `used_cars` `WHERE` vs `HAVING` 分工零多余子查询，输出 CNG/Petrol/Diesel 3 组；③ `LEFT JOIN` + 升序 `ROW_NUMBER` 内层去空定位各传感器最危险前 3 帧，`Pure_Vision` 前 3 帧全跌至 `0.30s`）；
+  - 独立编写并零报错跑通 6 合 1 综合题 [sql/day20_boss.sql](sql/day20_boss.sql)（`raw_car_cfg` 脏表去重子查询 + `LEFT JOIN` + `NOT EXISTS` 筛未维保车 + `LAG` 分车开窗 + 外层 `CASE WHEN` 风险分级，精确输出 8 行急刹记录且 `C02` 零重复暴涨）；
+  - **晚间加战零报错通关终极 Boss 题 [sql/day20_ultimate_boss.sql](sql/day20_ultimate_boss.sql)**（实战验证五步拆解法：脏表去重 + `LEFT JOIN` + 多条件 `EXISTS` + 标量子查询均速阈值 + 升序 `ROW_NUMBER` 内层去空 + 三段 `CASE WHEN`，一轮提示即自修“低速帧抢名次”将 1 行修正为精准 6 行：`HW2.0/HW3.0/HW4.0` 各前 2 帧）；
+  - 补充 [notes/cheatsheet.md](notes/cheatsheet.md#L708-L725)（`NOT IN` 遇 `NULL` 排雷 + 9.7 节复杂 SQL 五步拆解流水线）。
+- **抽查与掌握度**：
+  - 已稳固/过关：`IN` 里外列对齐、同层 `SELECT` 不互引新别名、`HAVING` 左边套聚合函数且不乱套 `ROUND`、`WHERE` vs `HAVING` 选型（不滥用多余子查询）、`ORDER BY` 不乱带表前缀、三段 `CASE WHEN` 分级、结果异常（0 行/1 行）时主动质疑核验的数据直觉、`IN` vs `EXISTS` 底层逻辑、以及**五步从内往外搭乐高法**（终极 Boss 首稿结构一次成型、内层 `IS NOT NULL` 一次放对、自行看终端报错修 `frames_id`）。
+  - 待复核/新暴露习惯点：① 两次 `GROUP BY` 查询初稿均漏把分组列放进 `SELECT`；② 终极 Boss 初稿把“车速高于均速”误放外层导致低速帧抢走 `ROW_NUMBER` 前 2 名（已 5 分钟自行移回内层改通，记住铁律：**凡是限定 Top-N 候选池的条件一律放内层 `WHERE`**）；③ 细节笔误（`car_cfgs`、`lag` 拼 `log`、`partition` 漏 `by`、`>` 漏等号、`.sql` 注释错用 Python `#` 而非 `--`）；④ 业务结论须严守统计分母口径（区分“Top 8 中的 75%”与“全部未维保车 75%”，不漏报并列对象）。
+- **明日精确第一步**：**Day 21（12/11 周五｜2–3h 穿插启动结课论文）**：开局 2 分钟闭卷复核 **合并到期的 Matplotlib 第 12–13 项 `+7` 回测**（`savefig` 顺序、`barh` `height=`/`ascending=True`、`pie` 先聚合+`.tolist()`、`subplots` `ax.set_`/`ax.legend`、`boxplot` 传原始序列+`tick_labels=`）+ **SQL 薄弱点快抽**（`GROUP BY` 必选分组列、升序 `ROW_NUMBER` 内层去空、`NOT IN` 遇 `NULL` 归零原因、五步自底向上拆解顺序） → 正式开看 **戴师兄 SQL 进阶**前半段（`JOIN` + 窗口函数/CTE `WITH`）并用 `sqlite3` 建持久化 `cars.db`（注：记得把 `day20_boss.sql` 末尾注释 `#` 改为 `--` 后统一 `git push` 存档）。
