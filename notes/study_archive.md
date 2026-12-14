@@ -337,3 +337,8 @@
   - 已稳固/过关：`IN` 里外列对齐、同层 `SELECT` 不互引新别名、`HAVING` 左边套聚合函数且不乱套 `ROUND`、`WHERE` vs `HAVING` 选型（不滥用多余子查询）、`ORDER BY` 不乱带表前缀、三段 `CASE WHEN` 分级、结果异常（0 行/1 行）时主动质疑核验的数据直觉、`IN` vs `EXISTS` 底层逻辑、以及**五步从内往外搭乐高法**（终极 Boss 首稿结构一次成型、内层 `IS NOT NULL` 一次放对、自行看终端报错修 `frames_id`）。
   - 待复核/新暴露习惯点：① 两次 `GROUP BY` 查询初稿均漏把分组列放进 `SELECT`；② 终极 Boss 初稿把“车速高于均速”误放外层导致低速帧抢走 `ROW_NUMBER` 前 2 名（已 5 分钟自行移回内层改通，记住铁律：**凡是限定 Top-N 候选池的条件一律放内层 `WHERE`**）；③ 细节笔误（`car_cfgs`、`lag` 拼 `log`、`partition` 漏 `by`、`>` 漏等号、`.sql` 注释错用 Python `#` 而非 `--`）；④ 业务结论须严守统计分母口径（区分“Top 8 中的 75%”与“全部未维保车 75%”，不漏报并列对象）。
 - **明日精确第一步**：**Day 21（12/11 周五｜2–3h 穿插启动结课论文）**：开局 2 分钟闭卷复核 **合并到期的 Matplotlib 第 12–13 项 `+7` 回测**（`savefig` 顺序、`barh` `height=`/`ascending=True`、`pie` 先聚合+`.tolist()`、`subplots` `ax.set_`/`ax.legend`、`boxplot` 传原始序列+`tick_labels=`）+ **SQL 薄弱点快抽**（`GROUP BY` 必选分组列、升序 `ROW_NUMBER` 内层去空、`NOT IN` 遇 `NULL` 归零原因、五步自底向上拆解顺序） → 正式开看 **戴师兄 SQL 进阶**前半段（`JOIN` + 窗口函数/CTE `WITH`）并用 `sqlite3` 建持久化 `cars.db`（注：记得把 `day20_boss.sql` 末尾注释 `#` 改为 `--` 后统一 `git push` 存档）。
+
+### Day 21（2026-12-11｜阶段一｜戴师兄 SQL 进阶核心 3 块 + 持久化 `cars.db` 建库 + `WITH` 窗口双题）
+- **今日内容**：完成开局 Matplotlib `+7` 合并回测与 Day 20 SQL 追查；看完戴师兄 SQL 进阶核心 3 块（跳过云库/Tableau）；吃透标准 SQL 执行顺序、`WITH` 3 铁律与 `1.0 *` 浮点提升并写入 `notes/cheatsheet.md`。
+- **实操产出**：跑通持久化建库 [src/build_cars_db.py](src/build_cars_db.py)（`out/cars.db` 15,233 行，带 `assert` 校验）及查库脚本 [src/run_cars_db.py](src/run_cars_db.py)；空白文件跑通 [sql/day21_cte_window.sql](sql/day21_cte_window.sql)（`ROW_NUMBER` vs `DENSE_RANK`、多段 `WITH` + 窗口聚合）；提交 Git `470c61f`。
+- **掌握与教训**：`WITH` 与窗口聚合稳固；暴露第 2 题结论未对表核对 5 秒导致看偏、“`GROUP BY` 漏列”与 `NOT IN` 机理待盯。
