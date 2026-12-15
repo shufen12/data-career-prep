@@ -54,11 +54,12 @@ SELECT f.*, c.hw_ver FROM frames f LEFT JOIN cfg c ON f.car_id = c.car_id;
 
 - **`PARTITION BY` 铁律**：全表统一排名**不写** `PARTITION BY`；仅“按类别各自内部排名”时写类别列，严禁放唯一主键（每组仅 1 行，排名恒为 1）。
 
-## 3. 当前 4 条结构级致命坑（提交前 5 秒自检）
+## 3. 当前 5 条结构级致命坑（提交前 5 秒自检）
 1. **`GROUP BY` 分组列漏进 `SELECT`**：中间 CTE 用 `GROUP BY a, b` 后，`SELECT` 必须带上 `a, b`，否则外层丢维度。
 2. **Top-N 候选池条件放错外层**：筛选条件（如车速 > 均速）及升序 `ROW_NUMBER` 的 `IS NOT NULL` **必须放内层 `WHERE`**，否则低速/空值抢占名次。
 3. **`NOT IN` 遇 `NULL` 全灭 0 行**：子查询只要含 1 个 `NULL`，`NOT IN` 整句返回空；一律改 `NOT EXISTS`（或显式去空）。
-4. **条件均值加 `ELSE 0` & 不核表写结论**：`AVG(CASE WHEN ... END)` 不写 `ELSE 0`；交付前对照结果表核对 5 秒，结论必须给精确区间/权重占比。
+4. **条件均值加 `ELSE 0` & 不核表写结论**：`AVG(CASE WHEN ... END)` 不写 `ELSE 0`；交付前对照结果表核对 5 秒（防看串行），结论必须给精确区间/权重占比且不脑补表外利润。
+5. **多表/CTE 粒度与 `LEFT JOIN` 补零边界**：事实配多维表平铺直连；不同口径各自查原表再 `JOIN`；`LEFT JOIN` 产生的 `NULL` 须在外层 `COALESCE(..., 0)`（计数/占比补 0，均价禁补 0）。
 
 ## 4. 清洗核心防线 & 面试口述核心口径
 - **清洗铁序**：先统一格式（`.str.strip().str.upper()`）再按时间升序 `sort_values` + `drop_duplicates(..., keep='last')`；先剔异常再算均值填充。
@@ -76,3 +77,20 @@ SELECT f.*, c.hw_ver FROM frames f LEFT JOIN cfg c ON f.car_id = c.car_id;
   2. **【克制归因+边界】**：严守**相关 ≠ 因果**；只给可能原因 + 点出混杂因子（品牌/车龄/样本量）及**下一步拆表验证口径**。
   3. **【可执行动作】**：写死**具体对象（渠道/车型/分层）+ 具体动作 + 为什么 ROI 高**，禁用“加强运营”式空话。
 - **交卷前 4 关秒检**：无模糊词｜极值带样本量｜分清事实与假设｜建议落到具体对象。
+
+## 6. SQL 审题防翻车与高频选型补丁（10 倍提效速查）
+- **首尾差 ≠ 相邻差（防 `LAG` 误用 + 列等列动态匹配）**：
+  - 求「入职至今 / 首尾总变化」**严禁**用 `LAG()`（`LAG` 只算相邻单步差），应拆成 2 份独立 CTE（初始态 + 当前态）按主键 `JOIN` 横向相减（未变动者自动得 `0`）。
+  - 每人日期不同时无需写死常量，联表后直接**列等列**匹配（如 `sa.from_date = em.hire_date`）；若存在首条记录晚于入职日的脏数据，兜底按 `from_date` 升序 `ROW_NUMBER() = 1`。
+- **自连接 5 大场景 vs 窗口函数选型红线**：
+  - **适用/必用自连接**：① 上下级指向（`e.mgr_id = m.emp_id`）；② 精准日历跨度留存（`DATEDIFF(b.dt, a.dt) = 1`，比 `LAG` 防断档）；③ MySQL 同表删重（`DELETE t1 FROM t t1 JOIN t t2 ON t1.k = t2.k AND t1.id > t2.id`）；④ 同组两两组合（`a.item < b.item` 防镜像）；⑤ 时间区间重叠（`a.start < b.end AND a.end > b.start`）。
+  - **优先窗口函数**：Top-N 排名、累计汇总、相邻行对比（自连接不等值易 $O(N^2)$ 膨胀）。
+- **`DELETE` 黑名单思维 & MySQL 两大引擎铁律**：
+  - `SELECT` 匹配 = 留下展示；**`DELETE` 匹配 = 拉进黑名单删除**，未命中行原封不动留在原表（`DELETE t1` 只删左表行指针，不动 `t2`）。
+  - **MySQL 同表删改禁令**：`DELETE/UPDATE` 子查询禁止直接扫描正在修改的同一张表，须改**自连接删除**或**外包一层临时表 `FROM (...) AS tmp`**。
+  - **CTE 无效排序**：中间 CTE/子查询里**不带 `LIMIT` 的 `ORDER BY` 毫无意义**（被优化器丢弃或白耗排序），`ORDER BY` 只放最外层、`LIMIT` 前或 `OVER()` 内。
+- **跨库拼接速查**：MySQL 优先 `CONCAT_WS(' ', a, b)`（自动跳 `NULL`，`CONCAT` 遇 `NULL` 全灭，MySQL 默认 `||` 是 `OR`）；SQLite 无 `CONCAT`，用 `a || ' ' || b`。
+- **多值字符串“包含”匹配**：逗号拼接列找“包含某项”禁写 `=`，通用用 `LIKE '%目标%'`；若需防 `course30` 前缀误伤，MySQL 无空格逗号串改用 `FIND_IN_SET('目标', col) > 0`（有空格先 `REPLACE` 去空格）。
+- **刷题 ROI 滤镜**：数分/智驾岗 90%+ 考复杂 `SELECT`；纯建表/索引/视图/外键 DDL 题扫过即跳，主攻**牛客《SQL 大厂面试真题》+ 力扣中国站 `SQL 50`**。
+- **`JOIN` vs `LEFT JOIN` & 窗口分母口径**：保全集/查缺口留 0 行用 `LEFT JOIN`（全集放左，右表先聚成 1:1 防 `COUNT(*)` 数出 1），只看交集用 `JOIN`；`LEFT JOIN` 若把右表条件误写进 `WHERE` 会退化为 `INNER JOIN`；窗口占比写在内层 CTE（连接前）算“全平台份额”，写在外层算“子集内部占比”。
+- **环比、首行基准与日期抽数**：相邻环比用 `LAG(col) OVER(PARTITION BY grp ORDER BY t)`；组内广播首行基准用 `FIRST_VALUE(col) OVER(PARTITION BY grp ORDER BY t)`（禁单行 `CASE WHEN` 当分母）；分组 Top-N 必查 4 要素（`PARTITION BY` / 主降序 / 同分次排序键 / 外层 `ORDER BY`）；MySQL 抽整数年月用 `YEAR(dt)` / `MONTH(dt)`，要 `'YYYY-MM'` 用 `DATE_FORMAT(dt, '%Y-%m')`。

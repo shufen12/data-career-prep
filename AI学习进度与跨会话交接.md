@@ -1,8 +1,8 @@
 # AI 数据岗学习进度与跨会话交接单（2.0 Offer-ROI 版）
 
 > **唯一进度事实源**｜**主目录**：`C:\Users\ShuFen\学习初级数据`｜**规划书**：`转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-14（Day 23 打卡｜补齐 W3 周度复盘）
-> **分层词典与归档**：高频速查见 [notes/pocket_cards.md](notes/pocket_cards.md)（≤120 行，当前 78 行）；代码刷题重刷调度见 [notes/mistake_log.md](notes/mistake_log.md)（零代码剧透｜R1 +3天→R2 +7天毕业）；[notes/cheatsheet.md](notes/cheatsheet.md)（857 行）已冻结为只读词典；Day 0–21 及阶段一结业旧表已归档至 [notes/study_archive.md](notes/study_archive.md)。
+> **最后更新时间**：2026-12-15 晚（Day 24 打卡｜2 题到期重测 AC + 牛客大厂 SQL40 AC + M7 SQL 6–7 通关｜论文基本定稿仅余查重）
+> **分层词典与归档**：高频速查见 [notes/pocket_cards.md](notes/pocket_cards.md)（≤120 行，当前 96 行）；代码刷题重刷调度见 [notes/mistake_log.md](notes/mistake_log.md)（零代码剧透｜R1 +3天→R2 +7天毕业）；[notes/cheatsheet.md](notes/cheatsheet.md)（857 行）已冻结为只读词典；Day 0–22 及阶段一结业旧表已归档至 [notes/study_archive.md](notes/study_archive.md)。
 
 ---
 
@@ -33,10 +33,10 @@
 | 项 | 当前状态 |
 |---|---|
 | **当前阶段** | 阶段一收尾（超前 5–7 天）→ 即将切入 2.0 加速期（12/17 起 5h/天） |
-| **累计学习天数** | **23 天**（M1–M5 通关；M6 SQL 视频全清空 ✅；M7 核心业务 SQL 已完成 **5/8 条**；VS Code `Pylance` + `Ruff` 标红已就位 ✅） |
+| **累计学习天数** | **24 天**（M1–M5 通关；M6 SQL 视频全清空 ✅；M7 核心业务 SQL 已完成 **7/8 条**；结课论文基本定稿仅余查重，12/16 稳交 ✅） |
 | **GitHub 仓库** | `https://github.com/shufen12/data-career-prep` |
-| **已累计刷 SQL 题数** | **6 题**（牛客 `SQL201/209/210/214/215/217` 均 AC；待重刷 4 题见 `notes/mistake_log.md`，**12-15 到期 2 题**；春节前目标 110–120 题） |
-| **明日精确第一步** | **Day 24（2026-12-15 周二｜2–3h 穿插结课论文，12/16 交）**：① **10 分钟零 AI 到期重测（最高优先）**：盲写重刷 `notes/mistake_log.md` 今日到期的 2 题（牛客 `SQL201` / `SQL210`，零提示 AC 推进 R2 `+7天`），有余力补 1–2 道牛客新题（冲向 8 题）；② 在 `out/cars.db` 上补齐 M7 副项目第 6–8 条核心业务 SQL（凑齐 8/8 条，独立套 `pocket_cards.md` 第 5 节写业务结论，顺手微调 SQL 4 原注释）；③ 确保结课论文 12/16 按时提交。 |
+| **已累计刷 SQL 题数** | **13 题**（今日零 AI 盲写重测 `SQL201`/`SQL210` 均一次 AC 推进 R2 `12-22` + 新增牛客大厂较难 `SQL40` AC；活跃待重刷 **10 题**见 `notes/mistake_log.md`，**明日 12-16 无到期题，12-17 到期 5 题**；春节前目标 110–120 题） |
+| **明日精确第一步** | **Day 25（2026-12-16 周三｜交结课论文日｜2–3h 收口 M6）**：① **最高优先**：完成论文查重并按时提交；② **10 分钟 SQL OJ 冷启动**（12-16 无到期错题，直接开**牛客《SQL 大厂面试真题》或力扣 `SQL 50`** 限时盲写 1–2 道纯 `SELECT` 新题，顺手确认 12/14 晚加练题是否全部点绿）；③ 在 `out/cars.db` 补齐 **M7 第 8/8 条核心业务 SQL** 并修掉 `sql/day24_m7_sql6.sql` 第 26 行 `asmkt_seg_share` 漏空格后 `git push`，正式勾选 **M6 收口 ✅**，准备 12/17 起 5h/天切入 Power BI 看板。 |
 
 ---
 
@@ -59,30 +59,31 @@
 
 ---
 
-## 4. 致命坑红线表（严格 ≤ 5 条，当前 4 条）
+## 4. 致命坑红线表（严格 ≤ 5 条，当前 5 条）
 
 > *注：Pandas/Matplotlib/Linux 语法与拼写细节已于 2026-12-12 结业，交还 IDE 报错提示与词典（快照见 `notes/study_archive.md`），不再占用记忆表名额。*
 
 | # | 结构级致命坑（红区开局/交付前必盯） | 状态 |
 |---|---|---|
-| 1 | `GROUP BY` 分组列必须同步放进 `SELECT`（防中间 CTE 丢维度） | 活跃追踪（Day 22–23 连续复发，提交前必严查！） |
-| 2 | Top-N 候选池过滤条件与升序 `ROW_NUMBER` 的 `IS NOT NULL` 必须前置内层 `WHERE` | 活跃追踪（Day 20 暴露，Day 21–23 守住） |
+| 1 | `GROUP BY` 分组列必须同步放进 `SELECT`（防中间 CTE 丢维度） | 活跃追踪（Day 24 全天零复发 ✅，继续保持） |
+| 2 | Top-N 候选池过滤条件与升序 `ROW_NUMBER` 的 `IS NOT NULL` 必须前置内层 `WHERE` | 活跃追踪（Day 20 暴露，Day 21–24 连续守住） |
 | 3 | `NOT IN` 遇 `NULL` 全灭 0 行，反连接一律改写 `NOT EXISTS` | 活跃追踪（Day 22 口答通过；12/12 牛客 SQL209 独立 `NOT EXISTS` 一次 AC） |
-| 4 | 条件均值 `AVG(CASE WHEN ... END)` 禁写 `ELSE 0`；写结论前**强制对真表核对 5 秒**（只写精确区间、权重占比与样本基数） | 活跃追踪（Day 23 已将 10 秒结论公式写入 `pocket_cards.md` 第 5 节） |
+| 4 | 条件均值 `AVG(CASE WHEN ... END)` 禁写 `ELSE 0`；写结论前**强制对真表核对 5 秒**（防看串行，不脑补表外利润） | 活跃追踪（Day 24 SQL 7 结论进步至 82/100，仍出现误抄 9 年行，核表必对齐） |
+| 5 | 多表与 CTE 粒度边界：同事实配多维表平铺直连；不同口径各自查原表再 `JOIN`；`LEFT JOIN` 补 0（`COALESCE`）必放外层且均价禁补 0 | 新增晋升（Day 23–24 跨粒度/关联边界连踩 ≥2 次） |
 
 ---
 
 ## 5. 每日学习打卡日志（热区：仅保留近 2 天）
 
-### Day 22（2026-12-12｜阶段一｜戴师兄 SQL 全视频清空 ✅ + M7 副项目 3 条综合 SQL + 辛普森悖论自主验证）
-- **今日内容**：开局 Day 21 追查 5/5 主干过关（仅 `assert` 漏双等号）；看完戴师兄 `小试牛刀` + `不断提升`，**M6 SQL 视频全清空 ✅**；掌握条件计数、全局/帕累托累计占比、条件均值 `AVG(CASE WHEN)` 禁 `ELSE 0` 写入 `notes/cheatsheet.md`。
-- **实操产出**：零报错跑通 [sql/day22_m7_preview.sql](sql/day22_m7_preview.sql) 3 条 M7 诊断 SQL：① 主流品牌集中度与自动挡渗透率（前 6 占 81.77%）；② 车龄段×挡位占比与溢价（敏锐发现 `4-7年` 自动挡均价倒挂）；③ 自主追加 SQL 证伪验证为**豪车占比翻倍（30.98% vs 14.25%）导致的辛普森悖论**。同日经 `/grill-me` 升级至 **学习系统 2.0（Offer-ROI 版）**，并建立 `notes/mistake_log.md`，提前破冰牛客 SQL 3 题（`SQL201`/`SQL209`/`SQL210` 均 AC，2 题入错题重刷表，三大排名函数速辨已写入 `notes/pocket_cards.md`）。
-- **掌握与教训**：自主提出假设并 SQL 证伪表现突出；仍暴露第 2 题中间 CTE `GROUP BY` 漏列、结论用模糊估词（需精确区间占比）及 `assert =` 笔误（已移交 IDE Linter）。
+### Day 23（2026-12-13–14｜阶段一收口｜Linter 就位 + 牛客 9 题 AC + M7 SQL 4–5 通关 + 结论公式）
+- **今日内容**：激活 VS Code `Pylance` + `Ruff`；完成牛客 `SQL214/215/217` 及 12/14 晚加练 6 题（`SQL220/231/232/233✓/241` + `大厂 SQL46`，累计 12 题）；提炼《业务级结论 3 段式公式》与 SQL 审题防翻车补丁（首尾差双 CTE、自连接 5 场景、`DELETE` 黑名单、多值串匹配）写入 [notes/pocket_cards.md](notes/pocket_cards.md) 第 5–6 节。
+- **实操产出**：跑通 [sql/day23_m7_sql4_5.sql](sql/day23_m7_sql4_5.sql)（M7 **5/8 条**）：SQL 4 三类卖家渠道定价对比（发现 `Trustmark Dealer` 车最新却均价最低）；SQL 5 主流品牌（≥500 台）Top 3 车型与品牌均价溢价（独立排除 12 台小样本 `Triber` 并设高毛利门槛）。
+- **掌握与教训**：`SQL217` 自主避开 `ORDER BY` 并复用 `to_date`；暴露下游误回查原表、跨粒度聚合塌缩、致命坑 #1 复发及 `to_date`/`1.0 *` 细节，已录 `mistake_log.md`（12-17 回炉），后续主攻牛客《大厂面试真题》+ 力扣 `SQL 50`。
 
-### Day 23（2026-12-13–14｜阶段一收口｜VS Code Linter 就位 + 牛客 3 题 AC + M7 SQL 4–5 通关 + 业务结论速成流）
-- **今日内容**：确认 VS Code `Pylance` + `Ruff` 安装激活到位；跨两日完成牛客中文 SQL 3 题（`SQL214` / `SQL215` / `SQL217` 均 AC，累计 6 题）；拆解《业务级结论 3 段式公式》与「扫表 3 眼法」，写入 [notes/pocket_cards.md](notes/pocket_cards.md) 第 5 节（当前 78 行 ≤ 120 行）。
-- **实操产出**：独立跑通 [sql/day23_m7_sql4_5.sql](sql/day23_m7_sql4_5.sql) 2 条 M7 业务 SQL（累计 **5/8 条**）：① SQL 4 三类卖家渠道定价与质量对比（精准输出 3 行 9 列，发现 `Trustmark Dealer` 173 台车最新但均价最低的反直觉点）；② SQL 5 主流品牌（≥500 台）Top 3 走量车型与品牌真实均价溢价（精准输出 23 行 9 列，独立写出带样本量排除 `Triber` 12 台与精准高毛利门槛的业务结论）。
-- **掌握与教训**：`SQL217` 自主想出两次 `MAX` 避开 `ORDER BY` 且立刻复用 `to_date` 过滤，意识提升快；暴露 4 个关键点：① `SQL217` 下游子查询误回查原表（已入 `mistake_log.md`）；② SQL 4 初稿聚合嵌套 `min(avg())` 且混淆 `MIN() OVER()` 与 `RANK()`；③ SQL 5 初稿品牌聚合后误向下再聚车型导致**跨粒度塌缩**（已入 `mistake_log.md`），且**致命坑 #1（`GROUP BY` 漏进 `SELECT`）连续两天复发**；④ 记住历史状态表联表必滤 `to_date = '9999-01-01'` 及 SQLite 除法必加 `1.0 *`。
+### Day 24（2026-12-15｜阶段一收口｜2 题重测全 AC + 大厂较难 SQL40 AC + M7 SQL 6–7 通关｜论文仅余查重）
+- **今日内容**：① 零 AI 盲写重测到期 2 题（`SQL201`/`SQL210`）均一次 AC 推进 R2（`12-22`），追问补齐 `SQL210` 双表 `to_date` 过滤；② 攻克牛客大厂较难题 `SQL40`（通过率 17.59%，累计 OJ **13 题**），吃透三表直连、MySQL `YEAR()/MONTH()` 与分组 Top-N 4 要素（含同分次键 `song_id ASC`）；③ 吃透 `JOIN` vs `LEFT JOIN`、`COALESCE` 外层置位、窗口分母内外层口径与 `LAG`+`FIRST_VALUE`；④ 结课论文仅余查重。
+- **实操产出**：[sql/day24_m7_sql6.sql](sql/day24_m7_sql6.sql)（M7 **6/8**，并列双 CTE+`LEFT JOIN` 查 7 座+供给缺口，主动加全平台份额 `mkt_seg_share` 挖出非主流小众占 15.65%）；[sql/day24_m7_sql7.sql](sql/day24_m7_sql7.sql)（M7 **7/8**，`LAG`+`FIRST_VALUE` 拆 5 座汽/柴油 2–10 年折旧曲线，10 年残值率 40.55% vs 40.32%、柴油 2→3 年暴跌 -28.53%，结论跃升至 **82/100**）。
+- **掌握与教训**：致命坑 #1 全天零复发；暴露跨粒度/关联边界连踩（右表 `COALESCE` 失效、机械拆双 CTE、单行 `CASE WHEN` 作分母），3 题入 `mistake_log.md`（12-18 回炉）并晋升致命坑 #5；待明日修 `day24_m7_sql6.sql` 第 26 行 `asmkt_seg_share` 漏空格。
 
 ---
 

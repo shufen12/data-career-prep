@@ -342,3 +342,8 @@
 - **今日内容**：完成开局 Matplotlib `+7` 合并回测与 Day 20 SQL 追查；看完戴师兄 SQL 进阶核心 3 块（跳过云库/Tableau）；吃透标准 SQL 执行顺序、`WITH` 3 铁律与 `1.0 *` 浮点提升并写入 `notes/cheatsheet.md`。
 - **实操产出**：跑通持久化建库 [src/build_cars_db.py](src/build_cars_db.py)（`out/cars.db` 15,233 行，带 `assert` 校验）及查库脚本 [src/run_cars_db.py](src/run_cars_db.py)；空白文件跑通 [sql/day21_cte_window.sql](sql/day21_cte_window.sql)（`ROW_NUMBER` vs `DENSE_RANK`、多段 `WITH` + 窗口聚合）；提交 Git `470c61f`。
 - **掌握与教训**：`WITH` 与窗口聚合稳固；暴露第 2 题结论未对表核对 5 秒导致看偏、“`GROUP BY` 漏列”与 `NOT IN` 机理待盯。
+
+### Day 22（2026-12-12｜阶段一｜戴师兄 SQL 全视频清空 ✅ + M7 副项目 3 条综合 SQL + 辛普森悖论自主验证）
+- **今日内容**：开局 Day 21 追查 5/5 主干过关（仅 `assert` 漏双等号）；看完戴师兄 `小试牛刀` + `不断提升`，**M6 SQL 视频全清空 ✅**；掌握条件计数、全局/帕累托累计占比、条件均值 `AVG(CASE WHEN)` 禁 `ELSE 0` 写入 `notes/cheatsheet.md`。
+- **实操产出**：零报错跑通 [sql/day22_m7_preview.sql](sql/day22_m7_preview.sql) 3 条 M7 诊断 SQL：① 主流品牌集中度与自动挡渗透率（前 6 占 81.77%）；② 车龄段×挡位占比与溢价（敏锐发现 `4-7年` 自动挡均价倒挂）；③ 自主追加 SQL 证伪验证为**豪车占比翻倍（30.98% vs 14.25%）导致的辛普森悖论**。同日经 `/grill-me` 升级至 **学习系统 2.0（Offer-ROI 版）**，并建立 `notes/mistake_log.md`，提前破冰牛客 SQL 3 题（`SQL201`/`SQL209`/`SQL210` 均 AC，2 题入错题重刷表，三大排名函数速辨已写入 `notes/pocket_cards.md`）。
+- **掌握与教训**：自主提出假设并 SQL 证伪表现突出；仍暴露第 2 题中间 CTE `GROUP BY` 漏列、结论用模糊估词（需精确区间占比）及 `assert =` 笔误（已移交 IDE Linter）。
