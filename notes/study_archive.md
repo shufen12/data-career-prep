@@ -352,3 +352,9 @@
 - **今日内容**：激活 VS Code `Pylance` + `Ruff`；完成牛客 `SQL214/215/217` 及 12/14 晚加练 6 题（`SQL220/231/232/233✓/241` + `大厂 SQL46`，累计 12 题，12/16 确认全部点绿）；提炼《业务级结论 3 段式公式》与 SQL 审题防翻车补丁（首尾差双 CTE、自连接 5 场景、`DELETE` 黑名单、多值串匹配）写入 [notes/pocket_cards.md](notes/pocket_cards.md) 第 5–6 节。
 - **实操产出**：跑通 [sql/day23_m7_sql4_5.sql](sql/day23_m7_sql4_5.sql)（M7 **5/8 条**）：SQL 4 三类卖家渠道定价对比（发现 `Trustmark Dealer` 车最新却均价最低）；SQL 5 主流品牌（≥500 台）Top 3 车型与品牌均价溢价（独立排除 12 台小样本 `Triber` 并设高毛利门槛）。
 - **掌握与教训**：`SQL217` 自主避开 `ORDER BY` 并复用 `to_date`；暴露下游误回查原表、跨粒度聚合塌缩、致命坑 #1 复发及 `to_date`/`1.0 *` 细节，已录 `mistake_log.md`（12-17 回炉），后续主攻牛客《大厂面试真题》+ 力扣 `SQL 50`。
+
+
+### Day 24（2026-12-15｜阶段一收口｜2 题重测全 AC + 大厂较难 SQL40 AC + M7 SQL 6–7 通关｜论文仅余查重）
+- **今日内容**：① 零 AI 盲写重测到期 2 题（`SQL201`/`SQL210`）均一次 AC 推进 R2（`12-22`），追问补齐 `SQL210` 双表 `to_date` 过滤；② 攻克牛客大厂较难题 `SQL40`（通过率 17.59%，累计 OJ **13 题**），吃透三表直连、MySQL `YEAR()/MONTH()` 与分组 Top-N 4 要素（含同分次键 `song_id ASC`）；③ 吃透 `JOIN` vs `LEFT JOIN`、`COALESCE` 外层置位、窗口分母内外层口径与 `LAG`+`FIRST_VALUE`；④ 结课论文仅余查重。
+- **实操产出**：[sql/day24_m7_sql6.sql](sql/day24_m7_sql6.sql)（M7 **6/8**，并列双 CTE+`LEFT JOIN` 查 7 座+供给缺口，主动加全平台份额 `mkt_seg_share` 挖出非主流小众占 15.65%）；[sql/day24_m7_sql7.sql](sql/day24_m7_sql7.sql)（M7 **7/8**，`LAG`+`FIRST_VALUE` 拆 5 座汽/柴油 2–10 年折旧曲线，10 年残值率 40.55% vs 40.32%、柴油 2→3 年暴跌 -28.53%，结论跃升至 **82/100**）。
+- **掌握与教训**：致命坑 #1 全天零复发；暴露跨粒度/关联边界连踩（右表 `COALESCE` 失效、机械拆双 CTE、单行 `CASE WHEN` 作分母），3 题入 `mistake_log.md`（12-18 回炉）并晋升致命坑 #5；待明日修 `day24_m7_sql6.sql` 第 26 行 `asmkt_seg_share` 漏空格。

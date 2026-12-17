@@ -96,7 +96,12 @@ SELECT f.*, c.hw_ver FROM frames f LEFT JOIN cfg c ON f.car_id = c.car_id;
 - **环比、首行基准与日期抽数**：相邻环比用 `LAG(col) OVER(PARTITION BY grp ORDER BY t)`；组内广播首行基准用 `FIRST_VALUE(col) OVER(PARTITION BY grp ORDER BY t)`（禁单行 `CASE WHEN` 当分母）；分组 Top-N 必查 4 要素（`PARTITION BY` / 主降序 / 同分次排序键 / 外层 `ORDER BY`）；MySQL 抽整数年月用 `YEAR(dt)` / `MONTH(dt)`，要 `'YYYY-MM'` 用 `DATE_FORMAT(dt, '%Y-%m')`。
 - **连续登录/断签分桶母题（Gaps & Islands）**：先 `SELECT DISTINCT uid, dt` 人天去重（区间 `BETWEEN` 锁年份）→ 开窗算虚拟起点 `DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER(PARTITION BY uid ORDER BY dt) DAY) AS grp`（开窗明细层禁加 `GROUP BY`）→ 按 `(uid, grp)` 聚 `COUNT(*)` 得各段天数 → 最外层按 `uid` 取 `MAX`。
 - **聚合与 `CASE WHEN` 嵌套顺序 & 环比公式**：**先分组求均值再打标**用 `CASE WHEN AVG(col) >= 阈值`；**先逐行筛选再求均值**用 `AVG(CASE WHEN 条件 THEN col END)`（禁 `ELSE 0`）；环比永远是 `(本期 - 上期) / 上期`（分子必加括号，分母为上期基期）。
-- **百分数排序 & MySQL 严格模式防坑**：`CONCAT(ROUND(100.0 * a / b, 1), '%')` 拼完变字符串，**`ORDER BY` 必按原始数值表达式排**（防 `'66.7%' > '100.0%'`）；`ONLY_FULL_GROUP_BY` 下 `GROUP BY` 须与 `SELECT` 表达式一致；4 位年份用大写 `%Y`；`DISTINCT` 紧跟 `SELECT` 只写一次对多列组合去重。
+- **百分数排序 & MySQL 严格模式防坑**：`CONCAT(ROUND(100.0 * a / b, 1), '%')` 拼完变字符串，**`ORDER BY` 必按原始数值表达式排**（防 `'66.7%' > '100.0%'`）；`ONLY_FULL_GROUP_BY` 下 `GROUP BY` 须与 `SELECT` 表达式一致；`DISTINCT` 紧跟 `SELECT` 只写一次对多列组合去重；`INNER JOIN` 只滤连接键未匹配行，不滤非连接列 `NULL`。
+- **MySQL 时间/日期计算面试全集（严禁直接 `dt2 - dt1`）**：
+  - **满整周期差（截断小数）**：`TIMESTAMPDIFF(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND, 早, 晚)`（**顺着写 `(早, 晚)`**；`YEAR` 算实岁/满周年，`HOUR` 会砍掉分钟小数）。
+  - **小数精确时长**：先算小单位再除，如 `TIMESTAMPDIFF(SECOND, 早, 晚) / 3600`（小时）或 `/ 60`（分钟）或 `/ 86400`（精确天）。
+  - **自然日/自然年/自然月差（不管时分秒与满不满整周期）**：自然天用 `DATEDIFF(晚, 早)`（**倒着写 `(晚, 早)`**，留存/连续首选）；自然年用 `YEAR(晚) - YEAR(早)`；自然月用 `(YEAR(晚)-YEAR(早))*12 + (MONTH(晚)-MONTH(早))` 或 `PERIOD_DIFF(DATE_FORMAT(晚,'%Y%m'), DATE_FORMAT(早,'%Y%m'))`（**禁直接 `MONTH(晚)-MONTH(早)`，跨年必出负数**）。
+  - **日期加减 & 提取/过滤**：推算前后 N 天/月用 `DATE_ADD/DATE_SUB(dt, INTERVAL n DAY|MONTH|YEAR)`；抽整数用 `YEAR/MONTH/DAY/DATE(dt)`，按月分组用 `DATE_FORMAT(dt, '%Y-%m')`（4 位年必大写 `%Y`）；`DATETIME` 锁整年/整月用左闭右开 `>= '2024-01-01' AND < '2025-01-01'`（防 `BETWEEN '2024-12-31'` 漏掉最后一天非零点数据）。
 
 ## 7. 业务思维 4 问 & 10 个分析师专业词（写结论防空白）
 - **① 量×价切四象限**：量大质高（核心支柱，倾斜资源）｜量大质低（走量基本盘，控成本）｜量小质高（稀缺高潜，先验样本量再扩供给）｜量小质低（长尾拖累，收缩剔除）。
