@@ -1,0 +1,283 @@
+# SQL 实战速查（核心机制 · 高频母题 · MySQL/SQLite 防雷）
+
+> **返回总导航**：[_index.md](./_index.md) ｜ **零剧透错题重刷**：[mistake_log.md](../mistake_log.md)
+> **刷题 ROI 滤镜**：数分/智驾岗 90%+ 考复杂 `SELECT`（聚合/连接/子查询/CTE/窗口）；纯建表/视图/外键 DDL 题扫过即跳，主攻牛客《SQL 大厂面试真题》+ 力扣 `SQL 50`。
+
+## 三分钟考前速览
+
+> **本表秒跳**：[单表与CASE-WHEN](#条件计数与条件均值-case-when) ｜ [JOIN防坑](#join与left-join防坑) ｜ [自连接5场景](#自连接五大场景与窗口选型) ｜ [NOT-EXISTS原理](#not-in遇null全灭与not-exists) ｜ [CTE铁律](#cte语法铁律-with) ｜ [排名与TopN](#分组topn) ｜ [累计占比](#先聚合再开窗算全局与累计占比) ｜ [LAG/首行/首尾差](#相邻差首行基准与首尾总差) ｜ [连续分桶](#连续断签分桶-gaps-and-islands) ｜ [MySQL时间全集](#mysql时间日期计算全集) ｜ [10条排雷表](#sql作用域与报错排雷表)
+
+- **书写顺序**：`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`
+- **底层逻辑执行顺序（解释 90% 报错）**：
+  ```text
+  FROM / JOIN  →  WHERE  →  GROUP BY  →  HAVING  →  SELECT（含 OVER() 与 AS 别名）  →  DISTINCT  →  ORDER BY  →  LIMIT
+  ```
+- **复杂 SQL 五步搭乐高法**：① 定最终粒度（每行代表什么）→ ② 内层 CTE 洗脏表/过滤候选池 → ③ 关联维表（多表先去重防膨胀）→ ④ 聚合或开窗 → ⑤ 外层筛选、排序、算占比与兜底。
+- **Top 5 致命红线（提交前 5 秒必扫）**：
+  1. `GROUP BY` 分组列必须同步放进中间 CTE 的 `SELECT`（防丢维度）；
+  2. Top-N 候选池条件与升序 `ROW_NUMBER` 的 `IS NOT NULL` 必须前置内层 `WHERE`；
+  3. 反向排除一律用 `NOT EXISTS`（严禁裸写 `NOT IN` 防 `NULL` 全灭 0 行）；
+  4. 条件均值 `AVG(CASE WHEN ... END)` 严禁写 `ELSE 0`；除法一律 `1.0 * 分子 / 分母`；
+  5. 多表必锁业务主键；1:N 关联算均值先去重防膨胀；`LEFT JOIN` 补 0 放外层且均价禁补 0；`INNER JOIN` 不滤非键 `NULL`。
+
+---
+
+## 单表筛选与聚合
+
+### 单表筛选铁律
+- 判等用单等号 `=`（无 `==`），字符串和日期值统一加单引号 `'2024-01-01'`；判空只能写 `IS NULL` / `IS NOT NULL`（禁写 `= NULL`）。
+- `AND` 优先级高于 `OR`，混用必须给 `OR` 套括号：`WHERE (a = 1 OR a = 2) AND b > 0`。
+- `BETWEEN a AND b` 包含两端；`DISTINCT` 紧跟 `SELECT` 只写一次，对后面**全部列的组合**去重。
+
+### WHERE与HAVING及COUNT差异
+- **`WHERE`**：分组**前**筛原始行，严禁写聚合函数或 `SELECT` 别名。
+- **`HAVING`**：分组**后**筛统计组，专放聚合条件（如 `HAVING COUNT(*) >= 10`）。
+- **`COUNT(*)` / `COUNT(1)`** 数总行数（含 `NULL`）；**`COUNT(col)`** 只数非空行；`SUM`/`AVG` 自动跳过 `NULL`。
+- **MySQL 严格模式（`ONLY_FULL_GROUP_BY`）**：`SELECT` 中凡未套聚合函数的列或表达式，必须与 `GROUP BY` 完全一致。
+
+### 条件计数与条件均值-CASE-WHEN
+```sql
+SELECT brand,
+       COUNT(*) AS car_cnt,
+       SUM(CASE WHEN transmission_type = 'Automatic' THEN 1 ELSE 0 END) AS auto_cnt,
+       ROUND(1.0 * SUM(CASE WHEN transmission_type = 'Automatic' THEN 1 ELSE 0 END) / COUNT(*), 4) AS auto_rate,
+       ROUND(AVG(CASE WHEN transmission_type = 'Automatic' THEN selling_price END), 0) AS auto_avg_price
+FROM used_cars
+GROUP BY brand;
+```
+- **❌ 错法 vs ✅ 正解**：
+  - ❌ `AVG(CASE WHEN is_lux = 1 THEN price ELSE 0 END)` → 把非豪车硬塞 `0` 进分母，拉低均价；
+  - ✅ 省略 `ELSE`（默认返回 `NULL`），`AVG()` 自动跳过 `NULL` 不计入分母。
+- 🔗 **跨表直跳**：Pandas 多指标聚合见 [多指标命名聚合-groupby-agg](./pandas_python.md#多指标命名聚合-groupby-agg)｜Pandas 分箱打标见 [分箱cut与时间dt处理](./pandas_python.md#分箱cut与时间dt处理)｜DAX 多分支打标见 [SWITCH多分支新建列](./bi_excel.md#switch多分支新建列)｜DAX 6 大基础积木见 [面试必背六大基础DAX积木](./bi_excel.md#面试必背六大基础dax积木)。
+
+#### 聚合与CASE-WHEN嵌套方向
+- **先逐行筛选再求均值**：`AVG(CASE WHEN 条件 THEN col END)`（算子集均价）；
+- **先分组求均值再打标签**：`CASE WHEN AVG(col) >= 190 THEN '豪车' ELSE '普通' END`（按品牌均价动态分层，防截断偏差）。
+- 🔗 **跨表直跳**：DAX 同构写法见 [动态品牌分层-CALCULATE-ALLEXCEPT](./bi_excel.md#动态品牌分层-calculate-allexcept)｜业务原理见 [禁拿因变量切分组防截断偏差](./business_metrics.md#禁拿因变量切分组防截断偏差) 与 [辛普森悖论与结构性混杂](./business_metrics.md#辛普森悖论与结构性混杂)。
+
+#### 环比公式与括号红线
+- 固定公式：`ROUND(100.0 * (本期 - 上期) / 上期, 2)`——分子必加括号，分母必为上期基期。
+- 🔗 **跨表直跳**：相对差值分母基准防雷见 [相对差值分母基准与右偏](./business_metrics.md#相对差值分母基准与右偏)。
+
+---
+
+## 多表连接与自连接
+
+### JOIN与LEFT-JOIN防坑
+1. **同名列必带前缀**：`a.car_id`、`b.car_id`，且联表必锁**业务主键**（复合关联如员工号 + 日期缺一不可）。
+2. **`LEFT JOIN` 右表条件放错 `WHERE` 会退化**：
+   - ❌ `LEFT JOIN b ON a.id = b.id WHERE b.type = 'X'` → 把右表未匹配的 `NULL` 行全删光，悄悄变成 `INNER JOIN`；
+   - ✅ 只拼右表部分行时条件写进 `ON`（`ON a.id = b.id AND b.type = 'X'`）。
+3. **`INNER JOIN` 只滤连接键，不滤非键列 `NULL`**：右表关联上了但某指标列是 `NULL`，必须显式加 `WHERE b.metric IS NOT NULL`。
+4. **竖向拼表**：`UNION ALL` 不去重、速度快（工程首选）；`UNION` 自动去重（要求上下列数一致）。
+
+#### 脏维表先去重防行数暴涨
+```sql
+WITH clean_cfg AS (
+    SELECT car_id, hw_ver FROM (
+        SELECT UPPER(TRIM(car_id)) AS car_id, hw_ver,
+               ROW_NUMBER() OVER(PARTITION BY UPPER(TRIM(car_id)) ORDER BY updated_at DESC) AS rn
+        FROM raw_cfg
+    ) t WHERE rn = 1
+)
+SELECT f.car_id, COALESCE(c.hw_ver, 'UNKNOWN') AS hw_ver
+FROM road_frames AS f
+LEFT JOIN clean_cfg AS c ON f.car_id = c.car_id;
+```
+- 🔗 **跨表直跳**：Pandas 横向合并防暴涨 `assert` 见 [宽长表变形与多表合并-concat-merge](./pandas_python.md#宽长表变形与多表合并-concat-merge)｜智驾多表联表见 [nuScenes五表与Corner-Case挖掘](./ad_nuscenes.md#nuscenes五表与corner-case挖掘)。
+
+#### LEFT-JOIN外层补零与均价禁补零
+- `NULL` 是在左连接后才产生的，在右表 CTE 里 `COALESCE` 无效，必须在连接后的外层写 `COALESCE(cnt, 0)`；
+- **计数 / 占比可补 0，均价严禁补 0**（无车源应留 `NULL`，补 0 会把均值拉崩）。
+- 🔗 **跨表直跳**：DAX 除零兜底边界见 [DIVIDE防除零与ALL全盘分母](./bi_excel.md#divide防除零与all全盘分母)｜口径边界见 [挂牌口径边界与假精度红线](./business_metrics.md#挂牌口径边界与假精度红线)。
+
+#### 一对多关联算均值防膨胀
+- 主表 1 人对明细表 N 条记录直接 `JOIN` 后算主表分数均值，会被重复计 N 次撑大分母；
+- ✅ 必须先对明细表 `DISTINCT` 去重，或改用 `EXISTS` 存在性过滤后再聚合。
+
+### 自连接五大场景与窗口选型
+- **必须 / 适用自连接（5 大场景）**：
+  1. **上下级指向**：`e.mgr_id = m.emp_id`；
+  2. **精准日历跨度留存**：`DATEDIFF(b.dt, a.dt) = 1`（比 `LAG` 更稳，防中间漏登录天数错位）；
+  3. **MySQL 同表删重**：`DELETE t1 FROM t t1 JOIN t t2 ON t1.k = t2.k AND t1.id > t2.id`；
+  4. **同组两两无序组合**：`a.item < b.item`（防 `(A,B)` 与 `(B,A)` 镜像重复）；
+  5. **时间区间重叠检测**：`a.start_t < b.end_t AND a.end_t > b.start_t`。
+- **优先窗口函数**：分组 Top-N、累计汇总、相邻行对比（自连接不等值易 $O(N^2)$ 膨胀）。
+
+---
+
+## 子查询与CTE
+
+### 四类子查询与SELECT1
+| 类型 | 位置 | 返回形态 | 能否写 `SELECT 1` | 典型用途 |
+|---|---|---|---|---|
+| 标量子查询 | `WHERE col > (...)` | 1 行 1 列单值 | ❌ 否 | 高于全表均值 |
+| `IN` 列表子查询 | `WHERE col IN (...)` | 1 列名单（须与外层同编号） | ❌ 否 | 属于指定部门 |
+| **`EXISTS` / `NOT EXISTS`** | `WHERE [NOT] EXISTS (...)` | 真假开关（≥1 行即真） | **✅ 唯一主场** | 反向排除 / 多条件存在性 |
+| 派生表 | `FROM (...) AS t` | 临时表（必须起别名） | ❌ 否 | 过滤窗口结果 |
+
+### NOT-IN遇NULL全灭与NOT-EXISTS
+```sql
+-- ✅ 反向排除唯一推荐写法（完全免疫 NULL，且支持多条件关联）
+SELECT e.emp_id, e.name
+FROM employees AS e
+WHERE NOT EXISTS (
+    SELECT 1 FROM bonus AS b WHERE b.emp_id = e.emp_id
+);
+```
+- **底层三值逻辑原理**：若 `bonus.emp_id` 含 `('E01', NULL)`，`emp_id NOT IN ('E01', NULL)` 展开为 `emp_id != 'E01' AND emp_id != NULL`。在 SQL 三值逻辑中任何值 `!= NULL` 都是 `UNKNOWN`，`TRUE AND UNKNOWN = UNKNOWN`，`WHERE` 只放行 `TRUE`，导致**整条查询直接返回 0 行**。
+- 🔗 **跨表直跳**：Pandas 空值过滤防误杀见 [合法空值通行证与先删后填](./pandas_python.md#合法空值通行证与先删后填)｜智驾 `min_ttc` 空值防雷见 [min-ttc合法空值避坑](./ad_nuscenes.md#min-ttc合法空值避坑)。
+
+### CTE语法铁律-WITH
+```sql
+WITH step1 AS (
+    SELECT DISTINCT UPPER(TRIM(car_id)) AS car_id, hw_version FROM raw_car_cfg
+),
+step2 AS (
+    SELECT f.car_id, c.hw_version, f.ego_speed,
+           LAG(f.ego_speed) OVER(PARTITION BY f.car_id ORDER BY f.frame_id) AS prev_speed
+    FROM road_frames f LEFT JOIN step1 c ON f.car_id = c.car_id
+)
+SELECT car_id, hw_version, ROUND(prev_speed - ego_speed, 2) AS speed_drop
+FROM step2 WHERE prev_speed IS NOT NULL AND prev_speed - ego_speed > 20
+ORDER BY speed_drop DESC LIMIT 10;
+```
+1. 整条 SQL 顶部**只写 1 个 `WITH`**，多个 CTE 用英文逗号 `,` 分隔；
+2. **最后一个 CTE 的 `)` 后面绝不加逗号**，紧跟主查询 `SELECT`；
+3. **中间 CTE / 子查询内不带 `LIMIT` 的 `ORDER BY` 毫无意义**（会被优化器丢弃），`ORDER BY` 只放最外层、`LIMIT` 前或 `OVER()` 内。
+- 🔗 **跨表直跳**：Python 落库建表见 [Python-sqlite3持久化建库](./pandas_python.md#python-sqlite3持久化建库)｜确定性 SQL 喂给 LLM 架构见 [确定性计算与LLM解耦](./ad_nuscenes.md#确定性计算与llm解耦)。
+
+---
+
+## 窗口函数与高频母题
+
+> **心智模型**：`GROUP BY` 把每组压扁成 1 行；`函数() OVER(PARTITION BY ... ORDER BY ...)` **保留全部原始明细行**，在每行右侧贴出算好的窗口列。
+> **顺序铁律**：若同一层同时写了 `GROUP BY` 和 `OVER()`，先执行 `GROUP BY` 聚合，再对聚合结果行开窗（窗口内可包聚合如 `SUM(sales)`）。
+> 🔗 **跨表直跳**：Pandas 不压扁回贴原表见 [分组均值回贴原表-transform](./pandas_python.md#分组均值回贴原表-transform)｜DAX 同构写法见 [动态品牌分层-CALCULATE-ALLEXCEPT](./bi_excel.md#动态品牌分层-calculate-allexcept)。
+
+### 三大排名函数速辨
+（以 `100, 100, 90, 80` 降序为例）
+
+| 函数 | 输出序号 | 核心特点 | 适用场景与避坑边界 |
+|---|---|---|---|
+| `ROW_NUMBER()` | `1, 2, 3, 4` | 不并列、连续 | **强去重**（`rn = 1`）、分页、严格取 N 行；同值需补第二排序键，**禁用于含并列的第 N 高** |
+| `RANK()` | `1, 1, 3, 4` | 并列、**跳号** | 体育占位排名；**注意 `rk = 2` 遇并列第 1 会查空** |
+| `DENSE_RANK()` | `1, 1, 2, 3` | 并列、**不跳号** | **求第 N 高 / 第 N 晚数值对应的全部记录**（如第 2 高薪水、倒数第 3 入职） |
+
+- **`PARTITION BY` 铁律**：全表统一排名**不写** `PARTITION BY`；严禁把唯一主键放进 `PARTITION BY`（每组 1 行，名次恒为 1）；允许并列时窗内 `ORDER BY` 禁塞唯一主键自毁并列，同分次键放最外层 `ORDER BY`。
+
+### 分组TopN
+```sql
+WITH ranked AS (
+    SELECT dept_id, emp_id, salary,
+           DENSE_RANK() OVER(PARTITION BY dept_id ORDER BY salary DESC) AS rk
+    FROM employees
+    WHERE salary IS NOT NULL   -- ⚠️ 候选池过滤与去空必须前置内层 WHERE！
+)
+SELECT dept_id, emp_id, salary
+FROM ranked WHERE rk <= 3
+ORDER BY dept_id ASC, salary DESC, emp_id ASC;
+```
+- **4 要素自检**：`PARTITION BY` 分组列 / 主排序升降序 / 同分次键放外层 / 候选池过滤前置内层（全局前 N 直接 `ORDER BY ... LIMIT N`，无需开窗）。
+- 🔗 **跨表直跳**：Pandas 去重保最新见 [去重保最新与安全转类型](./pandas_python.md#去重保最新与安全转类型)｜极值 Top 20 排查见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
+
+### 先聚合再开窗算全局与累计占比
+```sql
+WITH stat AS (
+    SELECT brand, COUNT(*) AS cnt FROM used_cars GROUP BY brand
+)
+SELECT brand, cnt,
+       ROUND(1.0 * cnt / SUM(cnt) OVER(), 4) AS market_share,
+       ROUND(1.0 * SUM(cnt) OVER(ORDER BY cnt DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+             / SUM(cnt) OVER(), 4) AS cum_share
+FROM stat ORDER BY cnt DESC;
+```
+- **口径与精度铁律**：
+  - `1.0 *` 必须放最前面（SQLite/PG 整数除法砍小数，反写成 `a / b * 1.0` 会先归 0 救不回）；
+  - 显式写 `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`，防默认 `RANGE` 把并列值打包累加；
+  - 窗口写在内层 CTE（关联/筛选前）算**全盘份额**，写在外层算**子集内部占比**。
+- 🔗 **跨表直跳**：DAX 全盘份额分母 `ALL(表)` 与安全除法见 [DIVIDE防除零与ALL全盘分母](./bi_excel.md#divide防除零与all全盘分母)｜扫份额集中度见 [先扫三眼找重点](./business_metrics.md#先扫三眼找重点)。
+
+### 相邻差首行基准与首尾总差
+
+#### 相邻单步差与环比-LAG
+- 同组相邻一步变化或相邻期环比：用 `LAG(col, 1) OVER(PARTITION BY grp ORDER BY t)` / `LEAD(...)`。
+- 🔗 **跨表直跳**：Pandas 同构滑窗见 [多车分车滑窗-rolling](./pandas_python.md#多车分车滑窗-rolling)｜智驾急减速场景见 [核心指标口径与警戒线](./ad_nuscenes.md#核心指标口径与警戒线)。
+
+#### 首行基准广播-FIRST-VALUE
+- 如以 0 年车龄为基准算各年残值率：用 `FIRST_VALUE(avg_price) OVER(PARTITION BY fuel ORDER BY age ASC)`；
+- ❌ 严禁用单行 `CASE WHEN age = 0 THEN price END` 当分母，否则 1–10 年全为 `NULL`。
+- 🔗 **跨表直跳**：残值率与累计折旧率口径见 [百分点与百分比及残值率折旧率](./business_metrics.md#百分点与百分比及残值率折旧率)。
+
+#### 首尾总差双CTE列等列匹配
+- 求「入职至今 / 首尾总变化」❌ **严禁用 `LAG()`**（`LAG` 只算相邻一步）；
+- ✅ 拆两份 CTE（初始态 + 当前态）按主键 `JOIN` 横向相减；每人入职日不同时直接**列等列**匹配 `sa.from_date = em.hire_date`（存在首条晚于入职日的脏数据时，兜底按 `from_date` 升序 `ROW_NUMBER() = 1`）。
+
+### 连续断签分桶-Gaps-And-Islands
+- **审题第一眼必看表粒度**：
+  - 一行自带起止时间（如入住日 + 离店日）→ 直接 `DATEDIFF(checkout, checkin)`，**别机械套分桶**；
+  - 一天一行明细（可能同天多次、带时分秒）→ 走下面标准 4 步分桶：
+```sql
+WITH dedup AS (
+    -- 1. 人天去重 + 截纯日期（带时分秒必先 DATE()，否则虚拟起点被打散！）
+    SELECT DISTINCT user_id, DATE(login_time) AS dt
+    FROM user_login
+    WHERE login_time >= '2024-01-01' AND login_time < '2025-01-01'
+),
+grouped AS (
+    -- 2. 日期减去组内连续序号 = 同段连续登录共享同一个虚拟起点（开窗明细层禁加 GROUP BY）
+    SELECT user_id, dt,
+           DATE_SUB(dt, INTERVAL ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY dt) DAY) AS grp_base
+    FROM dedup
+),
+streaks AS (
+    -- 3. 按 (人, 虚拟起点) 聚合算每段连续天数（禁对 grp_base 做 DISTINCT 自杀计数）
+    SELECT user_id, grp_base, COUNT(*) AS consec_days
+    FROM grouped GROUP BY user_id, grp_base
+)
+-- 4. 取每人最长连续天数（或 WHERE consec_days >= 3 后对 user_id 去重）
+SELECT user_id, MAX(consec_days) AS max_consec_days
+FROM streaks GROUP BY user_id;
+```
+
+---
+
+## MySQL时间字符串与引擎铁律
+
+### MySQL时间日期计算全集
+（❌ 严禁直接 `dt2 - dt1`）
+
+| 业务场景 | 正确写法 | 方向与避坑边界 |
+|---|---|---|
+| **满整周期差（截断小数）** | `TIMESTAMPDIFF(YEAR\|MONTH\|DAY\|HOUR\|MINUTE\|SECOND, 早, 晚)` | **顺着写 `(早, 晚)`**；`YEAR` 算实岁，`HOUR` 会砍掉分钟小数 |
+| **精确小数时长** | `TIMESTAMPDIFF(SECOND, 早, 晚) / 3600.0`（小时）或 `/ 60.0`（分钟） | 先算最细单位再除换算系数 |
+| **自然日差（不管时分秒）** | `DATEDIFF(晚, 早)` | **倒着写 `(晚, 早)`**，次日留存/连续登录首选 |
+| **自然年 / 自然月差** | `YEAR(晚)-YEAR(早)`；`(YEAR(晚)-YEAR(早))*12 + (MONTH(晚)-MONTH(早))` | **禁直接 `MONTH(晚)-MONTH(早)`**，跨年必出负数（也可用 `PERIOD_DIFF`） |
+| **日期加减** | `DATE_ADD(dt, INTERVAL n DAY)` / `DATE_SUB(dt, INTERVAL n MONTH)` | 推算前/后 N 天/月/年 |
+| **提取与格式化** | `YEAR(dt)` / `MONTH(dt)` / `DATE(dt)` / `DATE_FORMAT(dt, '%Y-%m')` | 4 位年份必须**大写 `%Y`**（小写 `%y` 只出 2 位） |
+| **`DATETIME` 锁整年/整月** | `WHERE dt >= '2024-01-01' AND dt < '2025-01-01'` | 左闭右开，防 `BETWEEN '2024-12-31'` 漏掉最后一天非零点记录 |
+
+### 字符串拼接包含匹配与DELETE铁律
+- **跨库拼接**：MySQL 用 `CONCAT_WS(' ', a, b)`（自动跳过 `NULL`；`CONCAT` 遇 `NULL` 全灭，且 MySQL 默认 `||` 是逻辑 `OR`）；SQLite 无 `CONCAT`，用 `a || ' ' || b`。
+- **逗号拼接多值列求“包含”**：禁写 `=`；通用 `LIKE '%目标%'`；防 `course30` 前缀误伤时 MySQL 用 `FIND_IN_SET('目标', REPLACE(col, ' ', '')) > 0`。
+- **百分数排序坑**：`CONCAT(ROUND(100.0 * a / b, 1), '%')` 变成字符串，`'66.7%' > '100.0%'`；`ORDER BY` **必须按原始数值表达式排**。
+- **`DELETE` 黑名单思维 & MySQL 同表删改禁令**：
+  - `SELECT` 匹配 = 留下；`DELETE` 匹配 = 拉进黑名单删掉，未命中行自动保留；
+  - MySQL 禁止在 `DELETE/UPDATE` 的子查询里直接扫描正在修改的同一张表 → 改用**自连接删除**或外包一层派生表 `FROM (SELECT ... FROM t) AS tmp`。
+
+---
+
+## SQL作用域与报错排雷表
+
+| 报错现象 / 踩坑表现 | 真正原因 | 正确改法 |
+|---|---|---|
+| 同层刚写 `AS prev`，下一行 `prev - cur` 报错 | 同层 `SELECT` 所有列同时计算，不能互引别名 | 内层只算 `prev`，差值放外层 `SELECT` |
+| `WHERE` 里用 `SELECT` 别名或 `ROW_NUMBER()` 报错 | `WHERE` 早于 `SELECT` 执行，别名/名次未生成 | 写原公式，或用 CTE / `FROM (...) AS t` 套壳后在外层筛 |
+| 升序 Top-N 外层加 `IS NOT NULL` 变 0 行 | SQLite 升序 `NULL` 排最前，已抢走 `rn=1,2` | `IS NOT NULL` 必须写进开窗内层 `WHERE` |
+| 派生表括号内写 `t.col` 或括号外写 `a.col` | 括号内外作用域隔离 | 括号内只认 `a/b`，出括号只认 `t` |
+| `ORDER BY t.speed_drop DESC` 报找不到列 | `speed_drop` 在最外层定义，不在 `t` 里 | 直接写 `ORDER BY speed_drop DESC` |
+| `WHERE car_id IN (SELECT city ...)` 查出 0 行 | `IN` 左右业务编号类型不匹配 | 保证里外同编号：`car_id IN (SELECT car_id ...)` |
+| `LEFT JOIN` 后主表行数暴涨 | 右表连接键未去重，发生 1:N 笛卡尔膨胀 | 右表先 `DISTINCT` 或 `ROW_NUMBER()=1` 去重再连 |
+| `SELECT` 散列与 `GROUP BY` 混用报错 | 分组压扁成 1 行，非分组散列无确定值 | `SELECT` 只留 `GROUP BY` 列与聚合函数 |
+| `NOT IN (SELECT ...)` 查出 0 行 | 子查询含 `NULL` 触发三值逻辑 `UNKNOWN` | 一律改 `NOT EXISTS (SELECT 1 FROM ... WHERE ...)` |
+| 占比 / 均率结果全变 `0` | 整数 ÷ 整数截断小数（或误写 `a / b * 1.0`） | 除法最前加 `1.0 *`：`1.0 * 分子 / 分母` |
