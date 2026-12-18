@@ -92,8 +92,10 @@ LEFT JOIN clean_cfg AS c ON f.car_id = c.car_id;
 - 🔗 **跨表直跳**：DAX 除零兜底边界见 [DIVIDE防除零与ALL全盘分母](./bi_excel.md#divide防除零与all全盘分母)｜口径边界见 [挂牌口径边界与假精度红线](./business_metrics.md#挂牌口径边界与假精度红线)。
 
 #### 一对多关联算均值防膨胀
-- 主表 1 人对明细表 N 条记录直接 `JOIN` 后算主表分数均值，会被重复计 N 次撑大分母；
-- ✅ 必须先对明细表 `DISTINCT` 去重，或改用 `EXISTS` 存在性过滤后再聚合。
+- **主表关联明细表算均值/计数防膨胀**：`JOIN` 是乘法器（右表 N 行会把主表 1 行复制成 N 行），而 **`IN` / `EXISTS` 是半连接（Semi-Join）安检门**（只做真假放行，哪怕子查询未去重也**绝不复制行**）。
+  - ✅ 只需另一张表的“资格白名单”且不输出其字段 → 主查目标表 + `WHERE id IN (SELECT id FROM ...)`（正向单列更短）或 `EXISTS`（多列/反向 `NOT EXISTS` 首选）；
+  - ✅ 双明细表求日转化率（如下单人数 ÷ 访问人数）→ 严禁按 `(date, user_id)` 细粒度直连再 `AVG(A/B)`，必须**各自独立按天 `GROUP BY DATE(...)` 算 `COUNT(DISTINCT user_id)` 升维成「1 天 1 行」**，再以分母全集（访问表）做左表 `LEFT JOIN ON date`（`COALESCE(分子, 0)`）。
+- 🔗 **跨表直跳**：数学红线 $\text{AVG}(A/B) \neq \text{SUM}(A)/\text{SUM}(B)$ 见 [比率禁建列真翻车案例](./bi_excel.md#比率禁建列真翻车案例)。
 
 ### 自连接五大场景与窗口选型
 - **必须 / 适用自连接（5 大场景）**：
@@ -164,7 +166,7 @@ ORDER BY speed_drop DESC LIMIT 10;
 | `RANK()` | `1, 1, 3, 4` | 并列、**跳号** | 体育占位排名；**注意 `rk = 2` 遇并列第 1 会查空** |
 | `DENSE_RANK()` | `1, 1, 2, 3` | 并列、**不跳号** | **求第 N 高 / 第 N 晚数值对应的全部记录**（如第 2 高薪水、倒数第 3 入职） |
 
-- **`PARTITION BY` 铁律**：全表统一排名**不写** `PARTITION BY`；严禁把唯一主键放进 `PARTITION BY`（每组 1 行，名次恒为 1）；允许并列时窗内 `ORDER BY` 禁塞唯一主键自毁并列，同分次键放最外层 `ORDER BY`。
+- **`PARTITION BY` 铁律**：全表统一排名**不写** `PARTITION BY`；严禁把唯一主键放进 `PARTITION BY`（每组 1 行，名次恒为 1）；**允许并列（`RANK`/`DENSE_RANK`）**时窗内 `ORDER BY` 禁塞唯一主键自毁并列（同分次键放外层）；**不允许并列（`ROW_NUMBER`）**时只要存在同分，**决胜次键必须写进 `OVER(ORDER BY ...)` 内部**（写在外层 `ORDER BY` 救不回已盖章的随机名次）。
 
 ### 分组TopN
 ```sql
@@ -247,15 +249,15 @@ FROM streaks GROUP BY user_id;
 ### MySQL时间日期计算全集
 （❌ 严禁直接 `dt2 - dt1`）
 
-| 业务场景 | 正确写法 | 方向与避坑边界 |
-|---|---|---|
-| **满整周期差（截断小数）** | `TIMESTAMPDIFF(YEAR\|MONTH\|DAY\|HOUR\|MINUTE\|SECOND, 早, 晚)` | **顺着写 `(早, 晚)`**；`YEAR` 算实岁，`HOUR` 会砍掉分钟小数 |
-| **精确小数时长** | `TIMESTAMPDIFF(SECOND, 早, 晚) / 3600.0`（小时）或 `/ 60.0`（分钟） | 先算最细单位再除换算系数 |
-| **自然日差（不管时分秒）** | `DATEDIFF(晚, 早)` | **倒着写 `(晚, 早)`**，次日留存/连续登录首选 |
-| **自然年 / 自然月差** | `YEAR(晚)-YEAR(早)`；`(YEAR(晚)-YEAR(早))*12 + (MONTH(晚)-MONTH(早))` | **禁直接 `MONTH(晚)-MONTH(早)`**，跨年必出负数（也可用 `PERIOD_DIFF`） |
-| **日期加减** | `DATE_ADD(dt, INTERVAL n DAY)` / `DATE_SUB(dt, INTERVAL n MONTH)` | 推算前/后 N 天/月/年 |
-| **提取与格式化** | `YEAR(dt)` / `MONTH(dt)` / `DATE(dt)` / `DATE_FORMAT(dt, '%Y-%m')` | 4 位年份必须**大写 `%Y`**（小写 `%y` 只出 2 位） |
-| **`DATETIME` 锁整年/整月** | `WHERE dt >= '2024-01-01' AND dt < '2025-01-01'` | 左闭右开，防 `BETWEEN '2024-12-31'` 漏掉最后一天非零点记录 |
+| 业务场景                  | 正确写法                                                               | 方向与避坑边界                                               |
+| --------------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
+| **满整周期差（截断小数）**       | `TIMESTAMPDIFF(YEAR\|MONTH\|DAY\|HOUR\|MINUTE\|SECOND, 早, 晚)`      | **顺着写 `(早, 晚)`**；`YEAR` 算实岁，`HOUR` 会砍掉分钟小数            |
+| **精确小数时长**            | `TIMESTAMPDIFF(SECOND, 早, 晚) / 3600.0`（小时）或 `/ 60.0`（分钟）           | 先算最细单位再除换算系数                                          |
+| **自然日差（不管时分秒）**       | `DATEDIFF(晚, 早)`                                                   | **倒着写 `(晚, 早)`**，次日留存/连续登录首选                          |
+| **自然年 / 自然月差**        | `YEAR(晚)-YEAR(早)`；`(YEAR(晚)-YEAR(早))*12 + (MONTH(晚)-MONTH(早))`     | **禁直接 `MONTH(晚)-MONTH(早)`**，跨年必出负数（也可用 `PERIOD_DIFF`） |
+| **日期加减**              | `DATE_ADD(dt, INTERVAL n DAY)` / `DATE_SUB(dt, INTERVAL n MONTH)`  | 推算前/后 N 天/月/年                                         |
+| **提取与格式化**            | `YEAR(dt)` / `MONTH(dt)` / `DATE(dt)` / `DATE_FORMAT(dt, '%Y-%m')` | 按“天”比较首选 `DATE(dt) = '2024-01-01'`（防 `DATE_FORMAT` 漏横杠错配）；4 位年份必用**大写 `%Y`** |
+| **`DATETIME` 锁整年/整月** | `WHERE dt >= '2024-01-01' AND dt < '2025-01-01'`                   | 左闭右开，防 `BETWEEN '2024-12-31'` 漏掉最后一天非零点记录             |
 
 ### 字符串拼接包含匹配与DELETE铁律
 - **跨库拼接**：MySQL 用 `CONCAT_WS(' ', a, b)`（自动跳过 `NULL`；`CONCAT` 遇 `NULL` 全灭，且 MySQL 默认 `||` 是逻辑 `OR`）；SQLite 无 `CONCAT`，用 `a || ' ' || b`。
