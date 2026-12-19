@@ -286,3 +286,5 @@ FROM streaks GROUP BY user_id;
 | `SELECT` 散列与 `GROUP BY` 混用报错 | 分组压扁成 1 行，非分组散列无确定值 | `SELECT` 只留 `GROUP BY` 列与聚合函数 |
 | `NOT IN (SELECT ...)` 查出 0 行 | 子查询含 `NULL` 触发三值逻辑 `UNKNOWN` | 一律改 `NOT EXISTS (SELECT 1 FROM ... WHERE ...)` |
 | 占比 / 均率结果全变 `0` | 整数 ÷ 整数截断小数（或误写 `a / b * 1.0`） | 除法最前加 `1.0 *`：`1.0 * 分子 / 分母` |
+| 占比列每个分组全算成 `1.0`（加总超 100%） | 外层写普通 `SUM()` 又多写 `GROUP BY` 形成单行孤组自除 | 删多余 `GROUP BY`，改窗口 `SUM(col) OVER()`（全盘口径放过滤前内层） |
+| `WHERE (SELECT COUNT(*) ... GROUP BY ...)` 变 0 行 | 误把分组筛选写进 `WHERE` 标量子查询（只取第 1 组值判 False） | 删子查询，直接在 `GROUP BY` 后用 `HAVING COUNT(*) >= N` |
