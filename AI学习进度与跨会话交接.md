@@ -1,8 +1,8 @@
 # AI 数据岗学习进度与跨会话交接单（2.0 Offer-ROI 版）
 
 > **唯一进度事实源**｜**主目录**：`C:\Users\ShuFen\学习初级数据`｜**规划书**：`转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-18 晚（Day 27 总打卡｜Power BI 3/3 页看板封板 + 2K 截图 + 副项目工程级 README 落地 + 3 页闭环严审 87 分 + 3 题拷问 75 分 + SQL 重测 2 题 + 大厂新题 4 题 AC（`SQL51–54`）累计 26 题 + 首次 2 题闪电战）
-> **分层速查与归档**：温层分域详版速查库见 [notes/kb/_index.md](notes/kb/_index.md)（5 域正交拆表 + 跨表关联 + 质控三不收 + 400 行软整理线）；重刷调度见 [notes/mistake_log.md](notes/mistake_log.md)（零剧透｜R1 +3天→R2 +7天毕业）；旧 857 行字典已冷归档至 [notes/archive/cheatsheet_v1_legacy.md](notes/archive/cheatsheet_v1_legacy.md)；Day 0–25 已归档至 [notes/study_archive.md](notes/study_archive.md)。
+> **最后更新时间**：2026-12-19 晚（Day 28 总打卡｜阶段二提前 3 天封板 ✅｜简历 v0.5 + BOSS 试投 + SQL 重测 2 + 大厂 4 题 `SQL55–58` 累计 30 题 + 4 维粒度实战 + 闪电战）
+> **分层速查与归档**：分域速查库 [notes/kb/_index.md](notes/kb/_index.md)；重刷调度 [notes/mistake_log.md](notes/mistake_log.md)；旧字典冷归档 [notes/archive/cheatsheet_v1_legacy.md](notes/archive/cheatsheet_v1_legacy.md)；Day 0–26 归档 [notes/study_archive.md](notes/study_archive.md)。
 
 ---
 
@@ -28,12 +28,12 @@
 
 | 项 | 当前状态 |
 |---|---|
-| **当前阶段** | **阶段二（M7 + Power BI｜第 2/6 天，超前 2 天进度 ✅）**——3/3 页看板 + 2K 截图 + 工程级 README 实质封板！ |
-| **累计学习天数** | **27 天**（M1–M6 全通关 ✅；M7 核心业务 SQL **8/8 通关**；Power BI 交互看板 **3/3 页通关**；`README.md` + 3 张 2K 截图已落盘） |
+| **当前阶段** | **阶段二（M7 + Power BI + 简历 v0.5｜提前 3 天全项封板 ✅）→ 明日（12/20）提前 3 天切入阶段三 M8 nuScenes！** |
+| **累计学习天数** | **28 天**（M1–M7 + Power BI 3/3 页 + README + 简历 v0.5 + BOSS 试投全通关 ✅） |
 | **GitHub 仓库** | `https://github.com/shufen12/data-career-prep` |
-| **已累计刷 SQL 题数** | **26 题**（今日新增 **4 道大厂纯 `SELECT` AC**：`SQL51–54`；另完成到期错题重测 2 题：`SQL217` 一次 AC 晋级 R2 `12-25`、`SQL40` 补透 AC 重置 R1 `12-20` 错次 2；活跃待重刷 **20 题**见 `notes/mistake_log.md`，明日 `12-19` 含顺延到期共 9 题；**每日硬红线：未满 4 道大厂纯 `SELECT` 拒总打卡**；春节前目标 110–120 题） |
-| **闪电战待复抽** | ① `Pandas 范围过滤漏 isna() 通行证误杀待填 NaN`（[notes/kb/pandas_python.md#合法空值通行证与先删后填](notes/kb/pandas_python.md#合法空值通行证与先删后填)｜复抽 `12-20`｜错次 1）<br>② `Pandas 多车滑窗漏按[车,时间]排序与groupby分车致跨车串行`（[notes/kb/pandas_python.md#多车分车滑窗-rolling](notes/kb/pandas_python.md#多车分车滑窗-rolling)｜复抽 `12-21`｜错次 1）<br>③ `Pandas 分组均值回贴原表用 transform 不压扁行数`（[notes/kb/pandas_python.md#分组均值回贴原表-transform](notes/kb/pandas_python.md#分组均值回贴原表-transform)｜复抽 `12-21`｜错次 1） *(上限 ≤3 条，一次答对即清)* |
-| **明日精确第一步** | **Day 28（2026-12-19 周六｜阶段二第 3 天｜M7 副项目推库验收 + 简历 v0.5 试投）**：① **前半段·纯粹新课/交付块（硬顶 ≤ 3.0h，零 SQL 切换）**：打开 GitHub 核验 [README.md](README.md) 3 张 2K 看板图渲染无误 → **正式起草简历 v0.5**（将二手车副项目浓缩为 3 条量化 STAR 子弹 + 技能栏校准）→ 通过 **3 题简历深挖闭卷拷问**（含 1 题业务归因）+ 极轻小打卡 → **在 BOSS 直聘试投 5–8 家中小厂测已读率**（完成阶段二全部验收标准，可比原 `12/22` 提前 2–3 天切入 nuScenes！）；② **中场回血（20–30m）**；③ **后半段·纯净 SQL 块（1.5–2.0h）**：零 AI 盲测到期错题 1–2 道（优先 `SQL220` 错次 2 + `M7 SQL6`）→ 刷满今日 **4 道牛客大厂纯 `SELECT` 新题（`SQL55–58`）** → **5 分钟 2 题速查库闪电战** → 总打卡与 `git push` 下班。 |
+| **已累计刷 SQL 题数** | **30 题**（今日新增 **4 题 AC**：`SQL55–58`，达标阶段二 `25–30` ✅；重测 2 题：`SQL220` 晋 R2 `12-26`、`M7 SQL6` 重置 R1 `12-21` 错次 2；活跃待重刷 **22 题**，明日到期 12 题；春节前目标 110–120 题） |
+| **闪电战待复抽** | ① `Pandas 范围过滤漏 isna() 通行证误杀待填 NaN`（[pandas_python.md#合法空值通行证与先删后填](notes/kb/pandas_python.md#合法空值通行证与先删后填)｜`12-20`｜错 1）<br>② `Pandas 多车滑窗漏按[车,时间]排序与groupby分车致跨车串行`（[pandas_python.md#多车分车滑窗-rolling](notes/kb/pandas_python.md#多车分车滑窗-rolling)｜`12-21`｜错 1）<br>③ `Pandas 分组均值回贴原表用 transform 不压扁行数`（[pandas_python.md#分组均值回贴原表-transform](notes/kb/pandas_python.md#分组均值回贴原表-transform)｜`12-21`｜错 1） *(≤3 条，答对即清)* |
+| **明日精确第一步** | **Day 29（2026-12-20 周日｜阶段三 M8 开局，提前 3 天启动 nuScenes！＋ 周日 W4 复盘）**：① **前半段（≤3.0h，零 SQL 切换）**：30–45m 倍速看 B 站中文 `nuScenes devkit` 建 5 表脑图 → 绿区配通 `nuscenes-devkit` 并解压 `v1.0-mini` 至纯英文路径（`C:\nuscenes_data`）→ 红区跑通 5 表初探脚本 + **3 题拷问**（5 表关联键 / 2Hz 采样 / `token` + 1 题归因）+ 小打卡入 [ad_nuscenes.md](notes/kb/ad_nuscenes.md)；② **中场回血（20–30m）**；③ **后半段（1.5–2.0h 纯净 SQL）**：盲测 `SQL40`（错 2）+ `SQL41` → 刷满 **4 道新题（`SQL59–62`）** → **2 题闪电战**（先复抽 `12-20` 到期 `isna()`）→ **更第 6 节 W4 指标** + 总打卡 & `git push`。 |
 
 ---
 
@@ -43,7 +43,7 @@
 - [x] **M5（11/24–12/08｜提前 4 天 ✅）**：清空 Pandas（022–052）+ Matplotlib（053–060），4 次黑盒挑战，Chipotle 脱 AI 外部校准（85/100 + 口述 80/100）
 - [x] **M6 前半（12/08–12/09｜提前 7 天 ✅）**：通关 SQL 之母 30+ 关 + `sqlite3` 真库 7 条全链路 SQL
 - [x] **M6 收口（12/13–12/16｜已完成 ✅）**：`12/16` 按时交结课论文；牛客中文 SQL OJ 冲至 **18 题**（超额完成 10–12 题目标）+ 补齐 M7 全部 **8/8 条**核心业务 SQL 并通过 3 题面试官拷问
-- [ ] **M7 + Power BI（12/17–12/22｜6 天×5h｜较原 12/26 提前 4 天）**：JIT 上手 Power BI Desktop 中文版挂接 `out/cars.db`/CSV 做 3 页交互看板 + README 图解推 GitHub + **简历 v0.5** 在 BOSS 投 5–8 家中小厂测已读率（OJ 累计 25–30 题）
+- [x] **M7 + Power BI（12/17–12/19｜实耗时 3 天，提前 3 天封板 ✅）**：Power BI Desktop 中文版 3 页交互看板 + 2K 截图 + README 图解推 GitHub + **简历 v0.5**（MD/HTML/带证件照单页 PDF）+ 简历深挖拷问过关 + BOSS 试投与在线简历校准（OJ 累计达 **30 题** ✅）
 - [ ] **M8–M12 nuScenes 王牌主项目 + 轻量 AI（12/23–01/17｜26 天×5h｜较原 02/01 提前 15 天）**：
   - `12/23–12/26`（4 天）：**M8** `nuscenes-devkit` + `v1.0-mini`（解压纯英文路径）+ 5 表与 400+ 关键帧导出（OJ 累计 35–40）
   - `12/27–12/31`（5 天）：**M9** 自车速度/加速度、周边目标/遮挡统计、丢帧/跳变质检 + MPI/接管率/TTC 智驾指标（OJ 累计 50–55）
@@ -66,21 +66,19 @@
 | 2 | Top-N 候选池过滤条件与升序 `ROW_NUMBER` 的 `IS NOT NULL` 必须前置内层 `WHERE`；不并列 `ROW_NUMBER` 遇同分时，决胜次键必须写进 `OVER(ORDER BY)` 内（外层无效） | 活跃追踪（Day 27 `SQL40` 错次 2 实踩同分次键放外层无效，已并入死盯） |
 | 3 | `NOT IN` 遇 `NULL` 全灭 0 行，反连接一律改写 `NOT EXISTS` | 活跃追踪（Day 25 `SQL223` 补透原理） |
 | 4 | 条件均值 `AVG(CASE WHEN ... END)` 禁写 `ELSE 0`；写结论前**强制对真表核对 5 秒**（防看串行、防算反分母基准、禁表外脑补） | 活跃追踪（Day 26 Power BI 2 页结论严审 58→78→86、67→88/100 过关，彻底扫清销量/利润脑补） |
-| 5 | 多表与 CTE 粒度边界：联表必锁业务主键；1:N 关联算均值先去重防膨胀；`LEFT JOIN` 补 0 放外层且均价禁补 0；`INNER JOIN` 不滤非键 `NULL` | 活跃追踪（Day 26 `SQL220`/`SQL47`/`SQL49` 再踩主键、膨胀与非键空值，死盯！） |
+| 5 | 多表与 CTE 粒度边界：联表必锁业务主键；1:N 关联算均值/求和先升维成 1:1 防膨胀（细连粗 N:1 挂属性按粗表主键关联）；`LEFT JOIN` 取左表键且外层补 0 防 `NULL` 传染（均价禁补 0）；`INNER JOIN` 不滤非键 `NULL` | 活跃追踪（Day 28 `M7 SQL6` 错次 2 与 `SQL57` 实踩，经 4 维粒度实战题彻底悟透细连粗星型公理，持续死盯！） |
 
 ---
 
 ## 5. 每日学习打卡日志（热区：仅保留近 2 天）
 
-### Day 26（2026-12-17｜阶段二开局｜Power BI 落地 2/3 页 + 两段双打卡定案 + SQL 重测 2 + 大厂 4 题 AC 累计 22 题）
-- **今日内容**：① 官网直装 **Power BI Desktop 中文版**，实战掌握 Power Query 验型、6 个基础 DAX 度量值、2 个新建列（`车龄段`/`动态品牌层级 ≥190万`）与交叉筛选，拿下 **第 1–2 页看板**、两页闭环严审（`86`/`88` 分）与 3 题拷问（`80/100`）；② 经 `/grill-me` 确立「两段纯净切分 + 双打卡」机制；③ 后半段重测 2 题（`SQL46` 一次 AC 晋 R2、`SQL220` 漏主键重置 R1）+ 牛客大厂 4 题 AC（`SQL47–50`，累计 **22 题**）。
-- **实操产出**：[powerbi/used_cars_dashboard.pbix](powerbi/used_cars_dashboard.pbix)（2 页看板 100% 对齐 SQL：`15,233` 车源、`77.5` vs `55.7` 万右偏 `+39.1%`、Dealer 占 62% 溢价 `+40.5%`、5 座自动挡辛普森悖论 `14.95%→33.11%`、3 年自动挡 7 座+ Toyota 51/115 台）；笔记已重构入 [notes/kb/_index.md](notes/kb/_index.md)。
-- **掌握与教训**：吃透新建列 vs 度量值（踩透比率误建列得 `0.029`）、禁拿因变量切分组、先数后业排查、`TIMESTAMPDIFF` vs `DATEDIFF`、`INNER JOIN` 不滤非键 `NULL`、`GROUP BY → OVER() → DISTINCT`；`SQL47–50` 入错题本（12-20），`SQL220` 重置 `12-19`（错次 2）。
+### Day 27（2026-12-18｜Power BI 3/3 封板 + 2K 截图 + README + SQL 累计 26 题 + 首场闪电战）
+- **今日内容**：前半段 1.5h 完结第 3 页《剥离豪车真实折旧》，新增 `普通车平均售价_万` / `普通车2年残值率` 与 SQL 8 100% 对齐，过闭环严审（74→87）与 3 题拷问（75），导 2K PNG 并落地工程级 [README.md](README.md)；后半段重测 `SQL217`（晋 R2 `12-25`）、`SQL40`（重置 R1 `12-20` 错 2）+ 新题 `SQL51–54` AC（累计 **26 题**）+ 首场 2 题闪电战。
+- **产出与教训**：封板 [used_cars_dashboard.pbix](powerbi/used_cars_dashboard.pbix)、3 张 2K 截图、[README.md](README.md)；吃透 DAX 同列覆盖、`IN`/`EXISTS` 半连接防膨胀、`ROW_NUMBER` 次键入窗、`DATE(col)` 及双明细日级升维左连；`SQL53/54` 入错题本（12-21），Pandas `rolling`/`transform` 入闪电战待复抽（12-21）。
 
-### Day 27（2026-12-18｜阶段二第 2 天｜Power BI 3/3 页封板 + 2K 截图 + 副项目 README 落地 + SQL 重测 2 题 + 大厂 4 题 AC 累计 26 题）
-- **今日内容**：① 前半段 1.5h 极速搭完第 3 页《剥离豪车真实折旧曲线》，新增 2 个核心 DAX 度量值（`普通车平均售价_万` 异列叠加 + `普通车2年残值率` 同列覆盖），与 SQL 8 逐数 100% 对齐并通过 **3 行闭环严审（74→87/100）** 与 **3 题闭卷拷问（75/100）**，顺手导出 3 页 PDF 无损转 **2K 超清 PNG** 并搭完副项目工程级 [README.md](README.md)（新课小打卡增量写入 [notes/kb/bi_excel.md](notes/kb/bi_excel.md) 与 [notes/kb/business_metrics.md](notes/kb/business_metrics.md)）；② 后半段纯净 SQL 块完成 2 题到期重测（`SQL217` 一次 AC 晋 R2 `12-25`；`SQL40` 补透 AC 重置 R1 `12-20` 错次 2）+ **4 道牛客大厂纯 `SELECT` AC**（`SQL51` 一次 AC、`SQL52` 秒过、`SQL53–54` 补透 AC，累计 **26 题**）；③ 执行首次 **5 分钟 2 题老域闪电战**（SQL `AVG() OVER` 过关，精准揪出 Pandas `rolling` 分车滑窗与 `transform` 回贴两处遗忘，记入 `12-21` 待复抽）。
-- **实操产出**：[powerbi/used_cars_dashboard.pbix](powerbi/used_cars_dashboard.pbix)（3/3 页完整封板）、[powerbi/screenshots/page1_overview.png](powerbi/screenshots/page1_overview.png) / [page2_simpson_supply.png](powerbi/screenshots/page2_simpson_supply.png) / [page3_depreciation.png](powerbi/screenshots/page3_depreciation.png)（2560×1467）、仓库首页图文 [README.md](README.md)；增量更新 `notes/kb/{bi_excel,business_metrics,sql}.md`。
-- **掌握与教训**：吃透 DAX `vehicle_age=2` 同列覆盖 vs `ALL(单列)` 全龄均值差异、折旧区间 `HAVING>=200` 统计稳健依据、异动排查“豪车出库/自激结构变动 vs 同质纯价格效应”；彻底打通 SQL **`IN`/`EXISTS` 半连接“安检门”绝不膨胀**、`ROW_NUMBER` 同分次键须写进 `OVER(ORDER BY)` 内、`DATE(col)` 截纯日期防错配、及双明细表日转化率升维成“1 天 1 行”再 `LEFT JOIN` 防 `AVG(A/B)` 失真；`SQL53`/`SQL54` 入 `mistake_log.md`（12-21 回炉），`SQL40` 错次升至 2 并入致命坑 #2 死盯。
+### Day 28（2026-12-19｜阶段二提前 3 天封板 ✅｜简历 v0.5 + BOSS 试投 + SQL 累计 30 题 + 4 维粒度实战）
+- **今日内容**：① 前半段验 GitHub 3 张 2K 截图无误 → 落地 0 虚构 **简历 v0.5**（MD/HTML/带蓝底证件照单页 A4 PDF，`resume/` 已 `.gitignore`）→ 过 3 题简历深挖拷问（71→86 过关）→ BOSS 试投与在线简历纠偏（删虚假“前 10%”排名、锁应届/经验不限池、首屏置顶技能与二手车项目）；② 后半段重测 `SQL220`（一次 AC 晋 R2 `12-26`）、`M7 SQL6`（重置 R1 `12-21` 错 2）+ 新题 `SQL55–58` AC（累计 **30 题** ✅）；③ 复盘 5 大高频追问并通关 4 维粒度解剖实战题，悟透星型模型「细连粗按粗表主键关联」；④ 2 题闪电战（纠偏 `pd.cut(..., include_lowest=True)` 与“百分点”非“百分比”）。
+- **产出与教训**：本地简历套件 `resume/`（已 `.gitignore`）、[sql/day28_retest_sql6.sql](sql/day28_retest_sql6.sql)，增量更新 [sql.md](notes/kb/sql.md) 与 [mistake_log.md](notes/mistake_log.md)；吃透粒度公理、普通 `SUM` vs 窗口 `SUM() OVER` 内外层定口径、`LEFT JOIN` 左表主权与 `数字+NULL=NULL`、`ORDER BY` 禁排 `%` 串、`SUM(FLOOR)` vs `FLOOR(SUM)`；`SQL55/57` 入错题本（12-22）。
 
 ---
 
