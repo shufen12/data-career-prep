@@ -1,7 +1,7 @@
 # AI 数据岗学习进度与跨会话交接单（2.0 Offer-ROI 版）
 
 > **唯一进度事实源**｜**主目录**：`C:\Users\ShuFen\学习初级数据`｜**规划书**：`转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-19 晚（Day 28 总打卡｜阶段二提前 3 天封板 ✅｜简历 v0.5 + BOSS 试投 + SQL 重测 2 + 大厂 4 题 `SQL55–58` 累计 30 题 + 4 维粒度实战 + 闪电战）
+> **最后更新时间**：2026-12-19 23:00（Day 28 总打卡 + 晚间 1h 消债加餐｜`M7 SQL5` 零提示一次 AC 晋 R2、`SQL41` 补透前置去重分层、清空 Pandas `isna()` 待复抽）
 > **分层速查与归档**：分域速查库 [notes/kb/_index.md](notes/kb/_index.md)；重刷调度 [notes/mistake_log.md](notes/mistake_log.md)；旧字典冷归档 [notes/archive/cheatsheet_v1_legacy.md](notes/archive/cheatsheet_v1_legacy.md)；Day 0–26 归档 [notes/study_archive.md](notes/study_archive.md)。
 
 ---
@@ -31,9 +31,9 @@
 | **当前阶段** | **阶段二（M7 + Power BI + 简历 v0.5｜提前 3 天全项封板 ✅）→ 明日（12/20）提前 3 天切入阶段三 M8 nuScenes！** |
 | **累计学习天数** | **28 天**（M1–M7 + Power BI 3/3 页 + README + 简历 v0.5 + BOSS 试投全通关 ✅） |
 | **GitHub 仓库** | `https://github.com/shufen12/data-career-prep` |
-| **已累计刷 SQL 题数** | **30 题**（今日新增 **4 题 AC**：`SQL55–58`，达标阶段二 `25–30` ✅；重测 2 题：`SQL220` 晋 R2 `12-26`、`M7 SQL6` 重置 R1 `12-21` 错次 2；活跃待重刷 **22 题**，明日到期 12 题；春节前目标 110–120 题） |
-| **闪电战待复抽** | ① `Pandas 范围过滤漏 isna() 通行证误杀待填 NaN`（[pandas_python.md#合法空值通行证与先删后填](notes/kb/pandas_python.md#合法空值通行证与先删后填)｜`12-20`｜错 1）<br>② `Pandas 多车滑窗漏按[车,时间]排序与groupby分车致跨车串行`（[pandas_python.md#多车分车滑窗-rolling](notes/kb/pandas_python.md#多车分车滑窗-rolling)｜`12-21`｜错 1）<br>③ `Pandas 分组均值回贴原表用 transform 不压扁行数`（[pandas_python.md#分组均值回贴原表-transform](notes/kb/pandas_python.md#分组均值回贴原表-transform)｜`12-21`｜错 1） *(≤3 条，答对即清)* |
-| **明日精确第一步** | **Day 29（2026-12-20 周日｜阶段三 M8 开局，提前 3 天启动 nuScenes！＋ 周日 W4 复盘）**：① **前半段（≤3.0h，零 SQL 切换）**：30–45m 倍速看 B 站中文 `nuScenes devkit` 建 5 表脑图 → 绿区配通 `nuscenes-devkit` 并解压 `v1.0-mini` 至纯英文路径（`C:\nuscenes_data`）→ 红区跑通 5 表初探脚本 + **3 题拷问**（5 表关联键 / 2Hz 采样 / `token` + 1 题归因）+ 小打卡入 [ad_nuscenes.md](notes/kb/ad_nuscenes.md)；② **中场回血（20–30m）**；③ **后半段（1.5–2.0h 纯净 SQL）**：盲测 `SQL40`（错 2）+ `SQL41` → 刷满 **4 道新题（`SQL59–62`）** → **2 题闪电战**（先复抽 `12-20` 到期 `isna()`）→ **更第 6 节 W4 指标** + 总打卡 & `git push`。 |
+| **已累计刷 SQL 题数** | **30 题**（今日新增 **4 题 AC**：`SQL55–58`，达标阶段二 `25–30` ✅；今日共重测 4 题：`SQL220` & `M7 SQL5` 一次 AC 晋 R2 `12-26`、`M7 SQL6` & `SQL41` 重置 R1 `12-21` 错次 2；活跃待重刷 **22 题**，明日到期降至 **10 题**；春节前目标 110–120 题） |
+| **闪电战待复抽** | ① `Pandas 多车滑窗漏按[车,时间]排序与groupby分车+剥索引贴回`（[pandas_python.md#多车分车滑窗-rolling](notes/kb/pandas_python.md#多车分车滑窗-rolling)｜`12-22`｜错 2，排序分组思路已通，记稳 `.reset_index(level=0, drop=True)`）<br>② `Pandas 分组均值回贴原表用 transform 不压扁行数`（[pandas_python.md#分组均值回贴原表-transform](notes/kb/pandas_python.md#分组均值回贴原表-transform)｜`12-22`｜错 2，记词“变形金刚 `transform`”） *(≤3 条，答对即清；`isna()` 通行证已于 12-19 晚清空 ✅)* |
+| **明日精确第一步** | **Day 29（2026-12-20 周日｜阶段三 M8 开局，提前 3 天启动 nuScenes！＋ 周日 W4 复盘）**：① **前半段（≤3.0h，零 SQL 切换）**：30–45m 倍速看 B 站中文 `nuScenes devkit` 建 5 表脑图 → 绿区配通 `nuscenes-devkit` 并解压 `v1.0-mini` 至纯英文路径（`C:\nuscenes_data`）→ 红区跑通 5 表初探脚本 + **3 题拷问**（5 表关联键 / 2Hz 采样 / `token` + 1 题归因）+ 小打卡入 [ad_nuscenes.md](notes/kb/ad_nuscenes.md)；② **中场回血（20–30m）**；③ **后半段（1.5–2.0h 纯净 SQL）**：盲测 `SQL40`（错 2）+ `SQL44`（连续入住，趁热与 `SQL41` 对照表粒度）→ 刷满 **4 道新题（`SQL59–62`）** → **2 题闪电战**（`12-20` 无到期复抽，直接抽老域/跨工具同构）→ **更第 6 节 W4 指标** + 总打卡 & `git push`。 |
 
 ---
 
@@ -78,7 +78,7 @@
 
 ### Day 28（2026-12-19｜阶段二提前 3 天封板 ✅｜简历 v0.5 + BOSS 试投 + SQL 累计 30 题 + 4 维粒度实战）
 - **今日内容**：① 前半段验 GitHub 3 张 2K 截图无误 → 落地 0 虚构 **简历 v0.5**（MD/HTML/带蓝底证件照单页 A4 PDF，`resume/` 已 `.gitignore`）→ 过 3 题简历深挖拷问（71→86 过关）→ BOSS 试投与在线简历纠偏（删虚假“前 10%”排名、锁应届/经验不限池、首屏置顶技能与二手车项目）；② 后半段重测 `SQL220`（一次 AC 晋 R2 `12-26`）、`M7 SQL6`（重置 R1 `12-21` 错 2）+ 新题 `SQL55–58` AC（累计 **30 题** ✅）；③ 复盘 5 大高频追问并通关 4 维粒度解剖实战题，悟透星型模型「细连粗按粗表主键关联」；④ 2 题闪电战（纠偏 `pd.cut(..., include_lowest=True)` 与“百分点”非“百分比”）。
-- **产出与教训**：本地简历套件 `resume/`（已 `.gitignore`）、[sql/day28_retest_sql6.sql](sql/day28_retest_sql6.sql)，增量更新 [sql.md](notes/kb/sql.md) 与 [mistake_log.md](notes/mistake_log.md)；吃透粒度公理、普通 `SUM` vs 窗口 `SUM() OVER` 内外层定口径、`LEFT JOIN` 左表主权与 `数字+NULL=NULL`、`ORDER BY` 禁排 `%` 串、`SUM(FLOOR)` vs `FLOOR(SUM)`；`SQL55/57` 入错题本（12-22）。
+- **产出与教训**：本地简历套件 `resume/`（已 `.gitignore`）、[sql/day28_retest_sql6.sql](sql/day28_retest_sql6.sql)、[sql/day28_retest_sql5.sql](sql/day28_retest_sql5.sql)，增量更新 [sql.md](notes/kb/sql.md) 与 [mistake_log.md](notes/mistake_log.md)；吃透粒度公理、普通 `SUM` vs 窗口 `SUM() OVER` 内外层定口径、`LEFT JOIN` 左表主权与 `数字+NULL=NULL`、`ORDER BY` 禁排 `%` 串、`SUM(FLOOR)` vs `FLOOR(SUM)`；`SQL55/57` 入错题本（12-22）。**晚间 1h 消债加餐**：`M7 SQL5` 零提示一次 AC（23 行全对，晋 R2 `12-26`）、`SQL41` 独立写通分桶并补透“前置独立 CTE 去重（防 `OVER()` 先于 `DISTINCT`）”（重置 R1 `12-21`）、清空 Pandas `isna()` 待复抽（`rolling` 剥索引与 `transform` 延 `12-22` 复抽）。
 
 ---
 
