@@ -5,7 +5,7 @@
 
 ## 三分钟考前速览
 
-> **本表秒跳**：[单表与CASE-WHEN](#条件计数与条件均值-case-when) ｜ [JOIN防坑](#join与left-join防坑) ｜ [自连接5场景](#自连接五大场景与窗口选型) ｜ [NOT-EXISTS原理](#not-in遇null全灭与not-exists) ｜ [CTE铁律](#cte语法铁律-with) ｜ [排名与TopN](#分组topn) ｜ [累计占比](#先聚合再开窗算全局与累计占比) ｜ [LAG/首行/首尾差](#相邻差首行基准与首尾总差) ｜ [连续分桶](#连续断签分桶-gaps-and-islands) ｜ [MySQL时间全集](#mysql时间日期计算全集) ｜ [10条排雷表](#sql作用域与报错排雷表)
+> **本表秒跳**：[单表与CASE-WHEN](#条件计数与条件均值-case-when) ｜ [JOIN防坑](#join与left-join防坑) ｜ [自连接5场景](#自连接五大场景与窗口选型) ｜ [NOT-EXISTS原理](#not-in遇null全灭与not-exists) ｜ [CTE铁律](#cte语法铁律-with) ｜ [排名与TopN](#分组topn) ｜ [累计占比](#先聚合再开窗算全局与累计占比) ｜ [LAG/首行/首尾差](#相邻差首行基准与首尾总差) ｜ [连续分桶](#连续断签分桶-gaps-and-islands) ｜ [MySQL时间全集](#mysql时间日期计算全集) ｜ [绝对值与强转整型](#绝对值强转整数与取整边界) ｜ [排雷表](#sql作用域与报错排雷表)
 
 - **书写顺序**：`SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT`
 - **底层逻辑执行顺序（解释 90% 报错）**：
@@ -48,7 +48,8 @@ GROUP BY brand;
 ```
 - **❌ 错法 vs ✅ 正解**：
   - ❌ `AVG(CASE WHEN is_lux = 1 THEN price ELSE 0 END)` → 把非豪车硬塞 `0` 进分母，拉低均价；
-  - ✅ 省略 `ELSE`（默认返回 `NULL`），`AVG()` 自动跳过 `NULL` 不计入分母。
+  - ✅ 省略 `ELSE`（默认返回 `NULL`），`AVG()` 自动跳过 `NULL` 不计入分母；
+  - ✅ **同组条件占比单层秒杀**：求「各部门加班人数占该部门总人数比例」这类题，直接单层 `SUM(CASE WHEN 条件 THEN 1 ELSE 0 END) / COUNT(*)`，**0% 组天然保留且不用双 CTE + `LEFT JOIN` + `COALESCE`**（若写成双 CTE 再 `INNER JOIN` 会直接吞掉 0% 部门）。
 - 🔗 **跨表直跳**：Pandas 多指标聚合见 [多指标命名聚合-groupby-agg](./pandas_python.md#多指标命名聚合-groupby-agg)｜Pandas 分箱打标见 [分箱cut与时间dt处理](./pandas_python.md#分箱cut与时间dt处理)｜DAX 多分支打标见 [SWITCH多分支新建列](./bi_excel.md#switch多分支新建列)｜DAX 6 大基础积木见 [面试必背六大基础DAX积木](./bi_excel.md#面试必背六大基础dax积木)。
 
 #### 聚合与CASE-WHEN嵌套方向
@@ -259,8 +260,19 @@ FROM streaks GROUP BY user_id;
 | **自然日差（不管时分秒）**       | `DATEDIFF(晚, 早)`                                                   | **倒着写 `(晚, 早)`**，次日留存/连续登录首选                                                 |
 | **自然年 / 自然月差**        | `YEAR(晚)-YEAR(早)`；`(YEAR(晚)-YEAR(早))*12 + (MONTH(晚)-MONTH(早))`     | **禁直接 `MONTH(晚)-MONTH(早)`**，跨年必出负数（也可用 `PERIOD_DIFF`）                        |
 | **日期加减**              | `DATE_ADD(dt, INTERVAL n DAY)` / `DATE_SUB(dt, INTERVAL n MONTH)`  | 推算前/后 N 天/月/年                                                                |
-| **提取与格式化**            | `YEAR(dt)` / `MONTH(dt)` / `DATE(dt)` / `DATE_FORMAT(dt, '%Y-%m')` | 按“天”比较首选 `DATE(dt) = '2024-01-01'`（防 `DATE_FORMAT` 漏横杠错配）；4 位年份必用**大写 `%Y`** |
+| **提取与格式化**            | `YEAR(dt)` / `MONTH(dt)` / `DATE(dt)` / `DATE_FORMAT(dt, '%Y-%m')` | 按“天”比较首选 `DATE(dt) = '2024-01-01'`（防 `DATE_FORMAT` 漏横杠错配）；4 位年份必用**大写 `%Y`**；24 小时为 `%H`、分钟为 `%i`（原生时间戳排序/比较**勿多余转 `DATE_FORMAT`**） |
 | **`DATETIME` 锁整年/整月** | `WHERE dt >= '2024-01-01' AND dt < '2025-01-01'`                   | 左闭右开，防 `BETWEEN '2024-12-31'` 漏掉最后一天非零点记录                                    |
+
+### 绝对值强转整数与取整边界
+- **绝对值 `ABS(x)` 内外层红线**：求“两时间差绝对值的平均值”时，`ABS(...)` **必须套在 `AVG(...)` 里面**——`AVG(ABS(TIMESTAMPDIFF(SECOND, t1, t2)))`（放外面会让一正一负先互相抵消！）。
+- **真正转整型 `CAST(... AS SIGNED)` vs `ROUND(..., 0)`**：
+  - ❌ `ROUND(AVG(...), 0)`：只把小数位四舍五入，但底层类型仍是小数/浮点，MySQL 判题器常输出 **`60.000`** 导致「要求以整数形式返回」翻车；
+  - ✅ `CAST(AVG(...) AS SIGNED)`（或 `UNSIGNED`）：真正强转为整数类型，MySQL 自带四舍五入且稳定输出纯整数 **`60`**（截断小数不四舍五入才用 `FLOOR()` / `TRUNCATE(x, 0)`）。
+- **日期隐形暗雷复核**：
+  - ❌ `DATE(d2) - DATE(d1)`：同月碰巧对，跨月变成整数相减 **`20220701 - 20220630 = 71` 天** → 算天数差一律用 **`DATEDIFF(d2, d1)`**；
+  - ❌ `WHERE DATE(dt) >= 2022-06-12`（漏单引号）：MySQL 当算术减法算成 `2004` → 日期常量**永远加单引号** `'2022-06-12'`；
+  - ✅ 见「每组最早 / 最大且允许并列」直接上 **`RANK() OVER(PARTITION BY 组 ORDER BY 原生时间列)`**（`WHERE rk = 1`），勿绕 `MIN + GROUP BY` 自连。
+- 🔗 **跨表直跳**：Pandas 类型安全转换见 [去重保最新与安全转类型](./pandas_python.md#去重保最新与安全转类型)｜分组并列排名见 [分组TopN](./sql.md#分组topn)。
 
 ### 字符串拼接包含匹配与DELETE铁律
 - **跨库拼接**：MySQL 用 `CONCAT_WS(' ', a, b)`（自动跳过 `NULL`；`CONCAT` 遇 `NULL` 全灭，且 MySQL 默认 `||` 是逻辑 `OR`）；SQLite 无 `CONCAT`，用 `a || ' ' || b`。
@@ -288,3 +300,6 @@ FROM streaks GROUP BY user_id;
 | 占比 / 均率结果全变 `0` | 整数 ÷ 整数截断小数（或误写 `a / b * 1.0`） | 除法最前加 `1.0 *`：`1.0 * 分子 / 分母` |
 | 占比列每个分组全算成 `1.0`（加总超 100%） | 外层写普通 `SUM()` 又多写 `GROUP BY` 形成单行孤组自除 | 删多余 `GROUP BY`，改窗口 `SUM(col) OVER()`（全盘口径放过滤前内层） |
 | `WHERE (SELECT COUNT(*) ... GROUP BY ...)` 变 0 行 | 误把分组筛选写进 `WHERE` 标量子查询（只取第 1 组值判 False） | 删子查询，直接在 `GROUP BY` 后用 `HAVING COUNT(*) >= N` |
+| `ROUND(AVG(...), 0)` 仍输出 `60.000` 判错 | `ROUND(..., 0)` 不改底层小数类型，判题按浮点打印 | 要求整数输出时改 `CAST(AVG(...) AS SIGNED)` |
+| `DATE(d2) - DATE(d1)` 跨月炸成 71 天 / `2022-06-12` 变 `2004` | 日期直接相减按整数减；日期漏引号被当算术减法 | 天数差必用 `DATEDIFF(d2, d1)`；日期值必加单引号 `'2022-06-12'` |
+| 问“同一 `order_id` 下平均间隔”却误加 `GROUP BY order_id` | 把两表配对关联条件误当成输出分组粒度 | 核对示例输出列与行数：全盘只出 1 行均值时不写 `GROUP BY` |

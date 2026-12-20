@@ -9,3 +9,5 @@ copilot/
 .claude/
 .opencode/
 .idea/
+.venv*/
+.env

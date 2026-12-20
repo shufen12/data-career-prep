@@ -368,3 +368,7 @@
 - **今日内容**：① 官网直装 **Power BI Desktop 中文版**，实战掌握 Power Query 验型、6 个基础 DAX 度量值、2 个新建列（`车龄段`/`动态品牌层级 ≥190万`）与交叉筛选，拿下 **第 1–2 页看板**、两页闭环严审（`86`/`88` 分）与 3 题拷问（`80/100`）；② 经 `/grill-me` 确立「两段纯净切分 + 双打卡」机制；③ 后半段重测 2 题（`SQL46` 一次 AC 晋 R2、`SQL220` 漏主键重置 R1）+ 牛客大厂 4 题 AC（`SQL47–50`，累计 **22 题**）。
 - **实操产出**：[powerbi/used_cars_dashboard.pbix](powerbi/used_cars_dashboard.pbix)（2 页看板 100% 对齐 SQL：`15,233` 车源、`77.5` vs `55.7` 万右偏 `+39.1%`、Dealer 占 62% 溢价 `+40.5%`、5 座自动挡辛普森悖论 `14.95%→33.11%`、3 年自动挡 7 座+ Toyota 51/115 台）；笔记已重构入 [notes/kb/_index.md](notes/kb/_index.md)。
 - **掌握与教训**：吃透新建列 vs 度量值（踩透比率误建列得 `0.029`）、禁拿因变量切分组、先数后业排查、`TIMESTAMPDIFF` vs `DATEDIFF`、`INNER JOIN` 不滤非键 `NULL`、`GROUP BY → OVER() → DISTINCT`；`SQL47–50` 入错题本（12-20），`SQL220` 重置 `12-19`（错次 2）。
+
+### Day 27（2026-12-18｜Power BI 3/3 封板 + 2K 截图 + README + SQL 累计 26 题 + 首场闪电战）
+- **今日内容**：前半段 1.5h 完结第 3 页《剥离豪车真实折旧》，新增 `普通车平均售价_万` / `普通车2年残值率` 与 SQL 8 100% 对齐，过闭环严审（74→87）与 3 题拷问（75），导 2K PNG 并落地工程级 [README.md](README.md)；后半段重测 `SQL217`（晋 R2 `12-25`）、`SQL40`（重置 R1 `12-20` 错 2）+ 新题 `SQL51–54` AC（累计 **26 题**）+ 首场 2 题闪电战。
+- **产出与教训**：封板 [used_cars_dashboard.pbix](powerbi/used_cars_dashboard.pbix)、3 张 2K 截图、[README.md](README.md)；吃透 DAX 同列覆盖、`IN`/`EXISTS` 半连接防膨胀、`ROW_NUMBER` 次键入窗、`DATE(col)` 及双明细日级升维左连；`SQL53/54` 入错题本（12-21），Pandas `rolling`/`transform` 入闪电战待复抽（12-21）。
