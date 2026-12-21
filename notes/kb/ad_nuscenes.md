@@ -1,11 +1,11 @@
-	# 智驾数据评测与 nuScenes / Data+AI 架构速查
+# 智驾数据评测与 nuScenes / Data+AI 架构速查
 
 > **返回总导航**：[_index.md](./_index.md)
 > **定位**：服务 2027 春招王牌主项目（M8–M12：`nuScenes` 智驾数据挖掘 + Streamlit 回放 + LLM 异常诊断）与车企智驾数据评测岗面试深挖。
 
 ## 三分钟考前速览
 
-> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [Streamlit回放](#streamlit交互与真图回放)
+> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [Streamlit回放](#streamlit交互与真图回放)
 
 - **智驾安全指标方向一眼辨**：
   - **接管率 / AEB 触发率**：**越小越好**（理想为 0）；
@@ -166,6 +166,7 @@ flowchart TD
 
 
 
+
 ```python
 # 单行容器：纯平面字典 dict（另含 sensor_modality、height/width、calibrated_sensor_token）
 {
@@ -201,9 +202,10 @@ flowchart TD
 *(共 `18,538` 行｜`1行 = 某关键帧周围的1个障碍物3D框`｜查法：`for a in sample['anns']: nusc.get('sample_annotation', a)`)*
 
 | `token`<br>框主键 | `sample_token`<br>外键→sample | ★ `category_name`<br>障碍物分类 | ★ `visibility_token`<br>遮挡等级(字符串!) | ★ `translation`<br>中心坐标 `[x, y, z]`（米） | `size`<br>尺寸 `[宽,长,高]` | `num_lidar_pts`<br>激光点数 |
-|---|---|---|---|---|---|---:|
-| `ef63a697` | `ca9a282c` | `human.pedestrian.adult` | `'1'` *(重度遮挡)* | `[373.26, 1130.42, 0.8]` | `[0.62, 0.67, 1.64]` | 1 |
-| `6b89da9b` | `ca9a282c` | `human.pedestrian.adult` | `'2'` *(中度遮挡)* | `[378.89, 1153.35, 0.86]` | `[0.78, 0.77, 1.71]` | 2 |
+| -------------- | --------------------------- | -------------------------- | ---------------------------------- | -------------------------------------- | ---------------------- | ----------------------: |
+| `ef63a697`     | `ca9a282c`                  | `human.pedestrian.adult`   | `'1'` *(重度遮挡)*                     | `[373.26, 1130.42, 0.8]`               | `[0.62, 0.67, 1.64]`   |                       1 |
+| `6b89da9b`     | `ca9a282c`                  | `human.pedestrian.adult`   | `'2'` *(中度遮挡)*                     | `[378.89, 1153.35, 0.86]`              | `[0.78, 0.77, 1.71]`   |                       2 |
+
 
 ```python
 # 单行容器：★ 字典套数字列表 + 字符串等级陷阱（另含 instance_token 跨帧追踪ID）
@@ -269,7 +271,47 @@ while cur_token != "":
   4. **实景原图回放眼见为实**：调出该帧 `CAM_FRONT` 真实照片与 `description` 交叉印证（智驾评测的终极铁证）。
 - 🔗 **跨表直跳**：多表关联防暴涨见 [脏维表先去重防行数暴涨](./sql.md#脏维表先去重防行数暴涨) 与 [宽长表变形与多表合并-concat-merge](./pandas_python.md#宽长表变形与多表合并-concat-merge)｜异动排查通用框架见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)｜速度与滑窗计算见 [多车分车滑窗-rolling](./pandas_python.md#多车分车滑窗-rolling) 与 [相邻单步差与环比-LAG](./sql.md#相邻单步差与环比-lag)｜`assert` 帧数校验见 [assert出厂安检门](./pandas_python.md#assert出厂安检门)。
 
-*(后续 M9 运动学质检、M10 Corner Case 规则与 SQLite 3 表将于对应阶段增量补齐。)*
+### 关键帧距与2Hz丢帧质检口径
+
+#### 最近目标距离与合法空值骨架
+- **底层原理**：`ego_pose['translation']` 与 `sample_annotation['translation']` 同在全局地图坐标系，可直接用 $(x,y)$ 平面勾股定理计算水平中心距；无目标帧必须落成 `None`/`NaN`（合法空值），让 Pandas `.mean()` 自动跳过不污染均值。
+```python
+ped_dists, veh_dists = [], []          # 1. 每帧在 for 门外新建空列表（切断上一帧残留）
+for ann_token in sample["anns"]:
+    ann = nusc.get("sample_annotation", ann_token)
+    dist = ((ego_x - ann["translation"][0]) ** 2 + (ego_y - ann["translation"][1]) ** 2) ** 0.5
+    if ann["category_name"].startswith("human.pedestrian"):
+        ped_dists.append(dist)
+    elif ann["category_name"].startswith("vehicle."):
+        veh_dists.append(dist)
+# 2. 必须在 for 门外再取 min，且加非空保护防 min([]) 报 ValueError
+min_ped_dist = min(ped_dists) if ped_dists else None
+min_veh_dist = min(veh_dists) if veh_dists else None
+```
+- ❌ **三大高频翻车点**：① 初始值设 `0`（0 黑洞把所有正距离吞成 0）或 `999999`（无目标帧把全局均距拉爆）；② 把 `min(...)` 缩进写进 `for` 门内（遇空旷 0 框帧沿用上一帧旧值）；③ 直接调 `min([])` 崩盘。
+
+#### 分场景2Hz丢帧质检与Pandas面具避坑
+```python
+df = df.sort_values(["scene_name", "frame_idx"])
+df["dt_s"] = df.groupby("scene_name")["timestamp_s"].diff()  # 必分场景作差，防跨场景相减！
+assert df["dt_s"].isna().sum() == df["scene_name"].nunique() # 首帧空值数 == 场景数(10)
+assert (df["dt_s"].dropna() > 0).all()                       # 杜绝 dt_s <= 0 时间倒流/重复帧
+df_bad = df[(df["dt_s"] < 0.4) | (df["dt_s"] > 0.6)]         # NaN比较天然为False，禁塞dropna()进面具
+```
+- **物理判定红线**：20Hz 激光雷达转 1 圈 `0.05s`，2Hz 约隔 10 圈取关键帧；8–12 圈（`0.40–0.60s`，含亚毫秒抖动如 `0.3992s`）属正常硬件节拍波动，**真正丢帧看 `dt_s > 0.75s` / `0.80s`（接近翻倍 1.0s）**，时间倒流/重复帧看 **`dt_s <= 0`**。后续算自车速度 $v = \Delta s / \Delta t$ 必须逐帧除以真实 `dt_s`，禁偷懒固定除 `0.5`（否则 `0.40s` 帧车速虚高 25%）。
+- ❌ **Pandas 索引对齐坑**：`df[df["dt_s"].dropna() < 0.4]` 会把 394 行面具套到 404 行表上直接报 `IndexingError: Unalignable boolean Series`；直接写 `df[(df["dt_s"] < 0.4) | (df["dt_s"] > 0.6)]` 即可。
+
+#### 360度全景标注口径局限与近距四步定性SOP
+- **为什么前视图远少于 156 框？** `CAM_FRONT` 仅覆盖车头约 `70°` 视野，而 `sample['anns']` 是车顶 360° 激光雷达 + 6 相机合标的**全景 360° 障碍物**（车侧、车后、遮挡远目标均在其中）。
+- **2D 欧氏距离 `min_veh_dist` 做前向追尾分析的 3 大局限**：① **360° 不分方向**（把旁车道并排/后车误报成追尾）；② **未扣两车尺寸**（中心距 ≠ 车壳净空）；③ **`vehicle.*` 混入两轮弱势目标**（`bicycle` / `motorcycle` 须与四轮机动车拆口径）。
+- **近距极值（如 `3.03m`）四步排查铁序（先廉价排假警报，最后才动算法！）**：
+  1. **查代码口径与前后帧连续性**：核对无计算错位、看前后 2 帧距离是否平滑变化（瞬间单帧跳变多为标注/定位噪声）；
+  2. **查车速 + 方位 + 类别**：先看自车是否路口等红灯静止/低速挪车、目标在旁车道/后方还是正前方同车道、是否为两轮车；
+  3. **调原图眼见为实**：`matplotlib.use("Agg")` + `nusc.render_sample_data(cam_token, out_path=...)` 出图实锤（后台 `Agg` 模式遇 `plt.show()` 的 `UserWarning` 无害，批量出图记得 `plt.close('all')`）；
+  4. **升级定性提单**：确认为“正前方同车道 + 较高车速”真高危后，再归因外部 Cut-in 或自家感知/规控策略提单给算法团队。
+- 🔗 **跨表直跳**：Pandas 布尔筛选见 [二维切片与布尔筛选](./pandas_python.md#二维切片与布尔筛选)｜合法空值见 [合法空值通行证与先删后填](./pandas_python.md#合法空值通行证与先删后填)｜分车滑窗见 [多车分车滑窗-rolling](./pandas_python.md#多车分车滑窗-rolling)｜通用排查见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
+
+*(后续 M9 运动学速度/加速度、M10 Corner Case 规则与 SQLite 3 表将于对应阶段增量补齐。)*
 
 ---
 
