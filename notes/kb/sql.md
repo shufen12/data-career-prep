@@ -33,6 +33,7 @@
 - **`WHERE`**：分组**前**筛原始行，严禁写聚合函数或 `SELECT` 别名。
 - **`HAVING`**：分组**后**筛统计组，专放聚合条件（如 `HAVING COUNT(*) >= 10`）。
 - **`COUNT(*)` / `COUNT(1)`** 数总行数（含 `NULL`）；**`COUNT(col)`** 只数非空行；`SUM`/`AVG` 自动跳过 `NULL`。
+- **`UV`（去重人数）不可跨组相加铁律**：求全店/大盘客单价或总人数时，严禁先按商品/渠道 `GROUP BY` 算 `COUNT(DISTINCT user_id)` 再在外层 `SUM(user_cnt)`（同一用户跨多个商品会被重复计为多人），必须在最终目标粒度（如全盘无 `GROUP BY`）一次性 `COUNT(DISTINCT user_id)`。
 - **MySQL 严格模式（`ONLY_FULL_GROUP_BY`）**：`SELECT` 中凡未套聚合函数的列或表达式，必须与 `GROUP BY` 完全一致。
 - **聚合与取整内外层顺序**：`SUM(FLOOR(x))`（单次达标、零头不跨次累计）≠ `FLOOR(SUM(x))`（多次零头合并后取整），审题必核「单次」还是「累计」。
 
@@ -264,6 +265,8 @@ FROM streaks GROUP BY user_id;
 | **日期加减**              | `DATE_ADD(dt, INTERVAL n DAY)` / `DATE_SUB(dt, INTERVAL n MONTH)`  | 推算前/后 N 天/月/年                                                                                                                       |
 | **提取与格式化**            | `YEAR(dt)` / `MONTH(dt)` / `DATE(dt)` / `DATE_FORMAT(dt, '%Y-%m')` | 按“天”比较首选 `DATE(dt) = '2024-01-01'`（防 `DATE_FORMAT` 漏横杠错配）；4 位年份必用**大写 `%Y`**；24 小时为 `%H`、分钟为 `%i`（原生时间戳排序/比较**勿多余转 `DATE_FORMAT`**） |
 | **`DATETIME` 锁整年/整月** | `WHERE dt >= '2024-01-01' AND dt < '2025-01-01'`                   | 左闭右开，防 `BETWEEN '2024-12-31'` 漏掉最后一天非零点记录                                                                                           |
+| **时段区间重叠万能公式** | `WHERE out_time >= '23:00:00' AND in_time <= '24:00:00'` | **正面筛闭区间交集**（全包早进晚出/全程覆盖/踩边界）；严禁 `BETWEEN '23:00' AND '00:00'` 反向 0 行，亦禁绕道 `NOT EXISTS` 误杀跨时段重进用户 |
+| **禁直减 `DATETIME` 雷区** | `TIMESTAMPDIFF(SECOND, start_time, submit_time)` | ❌ `submit_time - start_time` 会按十进制大整数假减（`'10:00:00'-'09:59:00' = 4100` 而非 `60` 秒），跨小时/跨天必炸 |
 
 ### 绝对值强转整数与取整边界
 - **绝对值 `ABS(x)` 内外层红线**：求“两时间差绝对值的平均值”时，`ABS(...)` **必须套在 `AVG(...)` 里面**——`AVG(ABS(TIMESTAMPDIFF(SECOND, t1, t2)))`（放外面会让一正一负先互相抵消！）。
@@ -305,3 +308,5 @@ FROM streaks GROUP BY user_id;
 | `ROUND(AVG(...), 0)` 仍输出 `60.000` 判错 | `ROUND(..., 0)` 不改底层小数类型，判题按浮点打印 | 要求整数输出时改 `CAST(AVG(...) AS SIGNED)` |
 | `DATE(d2) - DATE(d1)` 跨月炸成 71 天 / `2022-06-12` 变 `2004` | 日期直接相减按整数减；日期漏引号被当算术减法 | 天数差必用 `DATEDIFF(d2, d1)`；日期值必加单引号 `'2022-06-12'` |
 | 问“同一 `order_id` 下平均间隔”却误加 `GROUP BY order_id` | 把两表配对关联条件误当成输出分组粒度 | 核对示例输出列与行数：全盘只出 1 行均值时不写 `GROUP BY` |
+| `BETWEEN '23:00' AND '00:00'` 查出 0 行 / `submit_time - start_time` 跨小时算错 | 左端点大于右端点恒假；MySQL 直减时间戳按十进制整数假减（非 60 进制） | 区间重叠正面写 `out_time >= 起点 AND in_time <= '24:00:00'`；时间差必用 `TIMESTAMPDIFF(SECOND, 早, 晚)` |
+| 先按商品 `COUNT(DISTINCT user_id)` 再外层 `SUM` 算客单价偏低 | 同一用户跨商品被重复计入分母，违反 UV 不可加性 | N:1 连维表后直接在目标粒度一次性 `COUNT(DISTINCT user_id)` |

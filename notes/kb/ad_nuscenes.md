@@ -5,7 +5,7 @@
 
 ## 三分钟考前速览
 
-> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [Streamlit回放](#streamlit交互与真图回放)
+> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [运动学与急刹核验](#自车运动学特征与急刹三证核验) ｜ [Streamlit回放](#streamlit交互与真图回放)
 
 - **智驾安全指标方向一眼辨**：
   - **接管率 / AEB 触发率**：**越小越好**（理想为 0）；
@@ -311,7 +311,40 @@ df_bad = df[(df["dt_s"] < 0.4) | (df["dt_s"] > 0.6)]         # NaN比较天然�
   4. **升级定性提单**：确认为“正前方同车道 + 较高车速”真高危后，再归因外部 Cut-in 或自家感知/规控策略提单给算法团队。
 - 🔗 **跨表直跳**：Pandas 布尔筛选见 [二维切片与布尔筛选](./pandas_python.md#二维切片与布尔筛选)｜合法空值见 [合法空值通行证与先删后填](./pandas_python.md#合法空值通行证与先删后填)｜分车滑窗见 [多车分车滑窗-rolling](./pandas_python.md#多车分车滑窗-rolling)｜通用排查见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
 
-*(后续 M9 运动学速度/加速度、M10 Corner Case 规则与 SQLite 3 表将于对应阶段增量补齐。)*
+### 自车运动学特征与急刹三证核验
+
+#### 分场景速度加速度骨架与合法空值守恒
+- **底层原理**：每段场景必须按 `['scene_name', 'frame_idx']` 升序并**分场景 `groupby('scene_name').diff()`**（防后 9 个场景首帧把上段尾帧与下段首帧硬相减造出“跨时空瞬移”脏数据）；速度与加速度必须除以逐帧真实 `dt_s`（禁除固定 `0.5`）。
+- **合法空值数量铁律（10 段场景共 404 帧）**：
+  - 速度 `ego_speed_mps = ds_m / dt_s`：每段**第 1 帧**无 `ds/dt` → 全表恰好 **`10`** 个 `NaN`（有效 394 帧）；
+  - 加速度 `ego_acc_mps2 = dv_mps / dt_s`：第 2 帧才算出首个速度、第 3 帧才有首个速度差，故每段**前 2 帧**无加速度 → 全表恰好 **`20`** 个 `NaN`（有效 384 帧）。
+```python
+df = df.sort_values(['scene_name', 'frame_idx']).reset_index(drop=True)
+df['dx_m'] = df.groupby('scene_name')['ego_x'].diff()
+df['dy_m'] = df.groupby('scene_name')['ego_y'].diff()
+df['ds_m'] = (df['dx_m'] ** 2 + df['dy_m'] ** 2) ** 0.5   # 禁写 ** 1/2（乘方优先于除法！）
+df['ego_speed_mps'] = df['ds_m'] / df['dt_s']
+df['ego_speed_kmh'] = df['ego_speed_mps'] * 3.6
+df['ego_acc_mps2'] = df.groupby('scene_name')['ego_speed_mps'].diff() / df['dt_s']
+df['is_hard_brake'] = df['ego_acc_mps2'] <= -3.0          # NaN 比较自动为 False，无需写 if
+
+# 拆口径守恒校验：两轮车(bicycle/motorcycle) + 其余四轮机动车 == vehicle_count
+assert (df['two_wheeler_count'] + df['four_wheeler_count'] == df['vehicle_count']).all()
+assert df['ego_speed_mps'].isna().sum() == 10 and df['ego_acc_mps2'].isna().sum() == 20
+assert ((df['ego_speed_kmh'].dropna() >= 0) & (df['ego_speed_kmh'].dropna() <= 144)).all()
+```
+- **运动态降噪实测效果（`v1.0-mini`）**：叠加行驶门槛 `ego_speed_mps >= 2.0`（≥ 7.2 km/h）并拆两轮/四轮后，近距（`< 5m`）四轮车从 `88` 帧骤降至 **`19` 帧**（砍掉 **78.4%** 红灯/拥堵静止跟车假警报），两轮车 `0` 帧，但近距行人 **`14` 帧一帧未少**（100% 在运动中，实景核查优先级最高；仍需警惕 360° 中心距混入路边人行道）。
+
+#### 急刹单帧质疑三证据复核SOP
+- **场景**：2Hz 关键帧筛出单帧急减速（如 `scene-0103` 第 13 帧，`dt=0.399s`, `v=18.89 km/h`, `a=-3.25 m/s²`），算法团队质疑“这是 0.4s 短间隔抖动算出来的假急刹”。
+- ❌ **只靠单张静态照片反驳**：静态照片只能证明“前方有无路况动机”，**证明不了车速到底有没有真掉下来**。
+- ✅ **一锤定音三证据铁序**：
+  1. **连续多帧速度曲线判毛刺（最快最廉价）**：拉出第 `11–15` 帧连续 5 帧的 `ego_speed_kmh` 与 `ego_acc_mps2`——若呈现“先虚高、骤降、下一帧瞬间反弹”的锯齿 V 型多为定位/短 `dt` 噪声；若车速持续单调下降且相邻多帧为负加速度，则高度指向真刹车；
+  2. **高频底层数据交叉复核（智驾评测加分项）**：回查 `sample_data` 中 **20Hz（50ms）`sweeps` 密集连拍 `ego_pose`**（实车工程查 CAN 总线轮速 / IMU 纵向加速度），彻底击穿 2Hz 抽样抖动质疑；
+  3. **连续多帧实景图动机定性**：调出第 `12–14` 帧连续 `CAM_FRONT` 照片 + `description` 核实前方是否存在行人横穿、前车刹车灯亮或路口抢行切入，打包证据后再决定提单或修滤波口径。
+- 🔗 **跨表直跳**：Pandas 排序空值沉底与定向 `dropna(subset)` 避坑见 [静默算错数三大高频坑](./pandas_python.md#静默算错数三大高频坑)｜出厂强校验见 [assert出厂安检门](./pandas_python.md#assert出厂安检门)｜通用先数后业排查见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
+
+*(后续 M10 Corner Case 规则与 SQLite 3 表将于对应阶段增量补齐。)*
 
 ---
 

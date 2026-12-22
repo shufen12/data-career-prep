@@ -103,6 +103,16 @@ assert (df_clean[['min_ttc', 'speed_kmh']] >= 0).all().all(), "存在负值脏�
 - **边界说明**：主键/金额等禁空列硬拦 `notna().all()`；合法空值列（如无前车时的 `min_ttc`）带 `isna() | (...)` 通行证；后续分析统一只用 `df_clean`。
 - 🔗 **跨表直跳**：Power BI 接入验型见 [Power-Query接入与验型](./bi_excel.md#power-query接入与验型)｜异动数据熔断见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)｜LLM 前置强校验见 [确定性计算与LLM解耦](./ad_nuscenes.md#确定性计算与llm解耦)。
 
+#### 静默算错数三大高频坑
+| 静默暗坑 | ❌ 错误写法（不报错但算错） | ✅ 正确写法 | 底层原因 |
+|---|---|---|---|
+| **排序 `NaN` 沉底坑 `iloc[-1]`** | `df.sort_values('a', ascending=False).iloc[-1]` | `df.dropna(subset=['a']).sort_values('a', ascending=False).iloc[-1]` 或 `df.loc[df['a'].idxmin()]` | `sort_values` 默认 `na_position='last'`，末尾全是 `NaN` 行，取到的是空值行而非真正最小值 |
+| **裸 `dropna()` 误杀合法空值** | `df.dropna().sort_values('v')` | `df.dropna(subset=['v']).sort_values('v')` | 裸 `dropna()` 任意 1 列为 `NaN` 就整行删除，把无行人/无两轮车等合法空值行连带极值帧全部误杀 |
+| **`.notna().count()` 恒得总行数** | `df['v'].notna().count()` | `df['v'].notna().sum()` 或 `df['v'].count()` | `.notna()` 已把空值转为 `False`（零空值），再 `.count()` 会把 `True`/`False` 全部算作非空 |
+| **`if`/`assert` 吃整列布尔** | `if df['a'] <= -3:` / `assert df['a'] == df['b']` | 直接赋值 `df['flag'] = df['a'] <= -3`；校验加 `.all()` | `if` 和 `assert` 只接单个标量 `bool`，整列 `Series[bool]` 必须聚合为单值；另幂运算 `**` 高于 `/`，开根号必写 `** 0.5` 或 `** (1/2)` |
+
+- 🔗 **跨表直跳**：nuScenes 运动学实踩案例见 [自车运动学特征与急刹三证核验](./ad_nuscenes.md#自车运动学特征与急刹三证核验)｜筛选布尔面具见 [二维切片与布尔筛选](./pandas_python.md#二维切片与布尔筛选)。
+
 ---
 
 ## 分箱时间分组滑窗与合并
