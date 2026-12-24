@@ -5,7 +5,7 @@
 
 ## 三分钟考前速览
 
-> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [运动学与急刹核验](#自车运动学特征与急刹三证核验) ｜ [Streamlit回放](#streamlit交互与真图回放)
+> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [运动学与急刹核验](#自车运动学特征与急刹三证核验) ｜ [高频sweeps与近似TTC](#高频sweeps轨迹与近似ttc口径边界) ｜ [Streamlit回放](#streamlit交互与真图回放)
 
 - **智驾安全指标方向一眼辨**：
   - **接管率 / AEB 触发率**：**越小越好**（理想为 0）；
@@ -343,6 +343,27 @@ assert ((df['ego_speed_kmh'].dropna() >= 0) & (df['ego_speed_kmh'].dropna() <= 1
   2. **高频底层数据交叉复核（智驾评测加分项）**：回查 `sample_data` 中 **20Hz（50ms）`sweeps` 密集连拍 `ego_pose`**（实车工程查 CAN 总线轮速 / IMU 纵向加速度），彻底击穿 2Hz 抽样抖动质疑；
   3. **连续多帧实景图动机定性**：调出第 `12–14` 帧连续 `CAM_FRONT` 照片 + `description` 核实前方是否存在行人横穿、前车刹车灯亮或路口抢行切入，打包证据后再决定提单或修滤波口径。
 - 🔗 **跨表直跳**：Pandas 排序空值沉底与定向 `dropna(subset)` 避坑见 [静默算错数三大高频坑](./pandas_python.md#静默算错数三大高频坑)｜出厂强校验见 [assert出厂安检门](./pandas_python.md#assert出厂安检门)｜通用先数后业排查见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
+
+#### 高频sweeps轨迹与近似TTC口径边界
+- **20Hz `sample_data` 链表骨架（区间遍历防丢尾帧）**：
+```python
+cur = nusc.get('sample', start_sample_tok)['data']['LIDAR_TOP']
+end = nusc.get('sample', end_sample_tok)['data']['LIDAR_TOP']
+while cur != '':
+    sd = nusc.get('sample_data', cur)
+    pose = nusc.get('ego_pose', sd['ego_pose_token'])
+    rows.append({'ts': pose['timestamp'] / 1e6, 'x': pose['translation'][0], 'y': pose['translation'][1]})
+    if cur == end: break                 # 先收集完尾帧再停机！
+    cur = sd['next']
+```
+- **高频微分噪声与相位边界**：
+  - ❌ **把 20Hz 未滤波单帧差分（如 `-7.57 m/s²`）直接报成极限急刹**：`dt = 0.05s` 极短，2–3cm 定位抖动经二次微分（除以 $dt^2 = 0.0025$）会放大成剧烈锯齿假毛刺；
+  - ✅ **正确做法**：看 20Hz **连续速度趋势 + 跨帧整体平均减速度**（如 `scene-0103` 20Hz 整段 `-2.74 m/s²`、中位数 `-2.66 m/s²`）、滑动窗口平滑或实车 CAN/IMU 原始加速度；另后向差分存在半帧相位滞后（2Hz 速度曲线略偏高于 20Hz 同刻瞬时速）。
+- **nuScenes 代理安全指标与静态近似 TTC 口径**：
+  - **为什么不能算真实 MPI / 接管率**：`nuScenes` 是人类司机全程手开路测数据，**无自动驾驶接管标记（`takeover`）**；工程上改用**代理安全事件率**（急刹率、运动中近距行人/四轮车帧占比）衡量风险密度。
+  - **近似静态 TTC（`approx_ttc_s`）**：仅对运动帧 `ego_speed_mps >= 2.0` 用 `(min_obj_dist / ego_speed_mps).where(ego_speed_mps >= 2.0)` 作保守下界初筛；全静止/挪车场景（如 `scene-0553`/`scene-1100`，虽有千余目标框但 0 帧达速）保持合法 `NaN` 严禁填 0；对外必须声明 **3 大物理局限**：① 360° 距不分方向（旁车道/侧后方人行道误报）；② 未算相对速度 $\Delta v$（假设对方静止）；③ 未扣车身半长半宽。
+  - **先看图再定性铁律**：未核查 `CAM_FRONT` 实景图前，严禁对低 TTC 异常场景（如 `scene-0796` `0.269s`）凭空断定“无参考价值”；必须拉图复核后再决定归入假警报改口径（转自车坐标系 $x_{\text{ego}} > 0, |y_{\text{ego}}| < 2\text{m}$）还是升入高优 Corner Case 池。
+- 🔗 **跨表直跳**：安检门 `.any()` 断电与均值套比率避坑见 [静默算错数三大高频坑](./pandas_python.md#静默算错数三大高频坑)｜业务分母守恒与先核表见 [交卷四关秒检与五秒核表](./business_metrics.md#交卷四关秒检与五秒核表)。
 
 *(后续 M10 Corner Case 规则与 SQLite 3 表将于对应阶段增量补齐。)*
 

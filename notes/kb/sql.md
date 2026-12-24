@@ -310,3 +310,5 @@ FROM streaks GROUP BY user_id;
 | 问“同一 `order_id` 下平均间隔”却误加 `GROUP BY order_id` | 把两表配对关联条件误当成输出分组粒度 | 核对示例输出列与行数：全盘只出 1 行均值时不写 `GROUP BY` |
 | `BETWEEN '23:00' AND '00:00'` 查出 0 行 / `submit_time - start_time` 跨小时算错 | 左端点大于右端点恒假；MySQL 直减时间戳按十进制整数假减（非 60 进制） | 区间重叠正面写 `out_time >= 起点 AND in_time <= '24:00:00'`；时间差必用 `TIMESTAMPDIFF(SECOND, 早, 晚)` |
 | 先按商品 `COUNT(DISTINCT user_id)` 再外层 `SUM` 算客单价偏低 | 同一用户跨商品被重复计入分母，违反 UV 不可加性 | N:1 连维表后直接在目标粒度一次性 `COUNT(DISTINCT user_id)` |
+| `TIMESTAMPDIFF(SECOND,...)/3600` 末位小数与预期差 `0.009` | 题干明确规定“先按分钟截断再转小时”，按秒算保留了零头秒 | 紧盯题干下划线截断单位：指定按分钟算时用 `TIMESTAMPDIFF(MINUTE, 早, 晚) / 60` |
+| 链路日志求“下单最多商品”漏滤 `step` 且只按 `product_id` 排序 | 未滤目标事件 `step = 'order'` 把未下单日志混入；`ORDER BY` 漏主排序键 `cnt DESC` | 事件漏斗日志必先 `WHERE step = '目标事件'` + `COUNT(DISTINCT 订单号)`；Top-1 必显式写 `ORDER BY cnt DESC, id ASC LIMIT 1` |

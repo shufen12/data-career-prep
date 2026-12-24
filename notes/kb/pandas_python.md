@@ -110,6 +110,9 @@ assert (df_clean[['min_ttc', 'speed_kmh']] >= 0).all().all(), "存在负值脏�
 | **裸 `dropna()` 误杀合法空值** | `df.dropna().sort_values('v')` | `df.dropna(subset=['v']).sort_values('v')` | 裸 `dropna()` 任意 1 列为 `NaN` 就整行删除，把无行人/无两轮车等合法空值行连带极值帧全部误杀 |
 | **`.notna().count()` 恒得总行数** | `df['v'].notna().count()` | `df['v'].notna().sum()` 或 `df['v'].count()` | `.notna()` 已把空值转为 `False`（零空值），再 `.count()` 会把 `True`/`False` 全部算作非空 |
 | **`if`/`assert` 吃整列布尔** | `if df['a'] <= -3:` / `assert df['a'] == df['b']` | 直接赋值 `df['flag'] = df['a'] <= -3`；校验加 `.all()` | `if` 和 `assert` 只接单个标量 `bool`，整列 `Series[bool]` 必须聚合为单值；另幂运算 `**` 高于 `/`，开根号必写 `** 0.5` 或 `** (1/2)` |
+| **安检门多写 `.any()` 致断电** | `assert (df['x'].isna().any() \| (df['x'] > 0)).all()` | `assert (df['x'].isna() \| (df['x'] > 0)).all()` | `.isna().any()` 塌缩成单个 `True`，与整列做 `\|` 广播后全部行恒为 `True`，负值脏数据也能静默通关 |
+| **分组比率“均值套比率”** | `df.groupby('s')['occ_rate'].mean()` | `g['heavy_occ'].sum() / g['ann_cnt'].sum()` | 逐帧求均值会把 1 框帧（100%）与 99 框帧（0%）权重硬拉平算错数十倍；汇总比率一律总量除总量 |
+| **手写复制导图串 token / `iterrows` 标红** | 手动复制 `top1/top2/top3` 或 `i + 1` 被 Pylance 报 `Hashable` | `for rank, tok in enumerate(df['tok'], start=1):` | 复制粘贴极易漏改变量名静默出重复图；`enumerate(..., start=1)` 永为纯 `int` 零标红且不怕忘 `reset_index` |
 
 - 🔗 **跨表直跳**：nuScenes 运动学实踩案例见 [自车运动学特征与急刹三证核验](./ad_nuscenes.md#自车运动学特征与急刹三证核验)｜筛选布尔面具见 [二维切片与布尔筛选](./pandas_python.md#二维切片与布尔筛选)。
 
