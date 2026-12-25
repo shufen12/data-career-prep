@@ -113,8 +113,10 @@ assert (df_clean[['min_ttc', 'speed_kmh']] >= 0).all().all(), "存在负值脏�
 | **安检门多写 `.any()` 致断电** | `assert (df['x'].isna().any() \| (df['x'] > 0)).all()` | `assert (df['x'].isna() \| (df['x'] > 0)).all()` | `.isna().any()` 塌缩成单个 `True`，与整列做 `\|` 广播后全部行恒为 `True`，负值脏数据也能静默通关 |
 | **分组比率“均值套比率”** | `df.groupby('s')['occ_rate'].mean()` | `g['heavy_occ'].sum() / g['ann_cnt'].sum()` | 逐帧求均值会把 1 框帧（100%）与 99 框帧（0%）权重硬拉平算错数十倍；汇总比率一律总量除总量 |
 | **手写复制导图串 token / `iterrows` 标红** | 手动复制 `top1/top2/top3` 或 `i + 1` 被 Pylance 报 `Hashable` | `for rank, tok in enumerate(df['tok'], start=1):` | 复制粘贴极易漏改变量名静默出重复图；`enumerate(..., start=1)` 永为纯 `int` 零标红且不怕忘 `reset_index` |
+| **含合法 `NaN` 列直接 `assert` 比较** | `assert (df['a'] >= df['b']).all()` | `assert (df['a'].isna() \| (df['a'] >= df['b'])).all()` | `NaN >= 任何数` 恒为 `False`，直接触发假报错；必显式用 `.isna() \| (...)` 放行合法空值 |
+| **筛选后误用原表 `df` / 单元格塞列表 / `Agg` 倒置** | `df.sort_values(...)` 忘改子表名；单元格存 `[d, x]`；`use("Agg")` 放 `pyplot` 后 | 全程核对子表变量名；1 格仅存 1 标量；`matplotlib.use("Agg")` 置 `import pyplot` 前 | 复用原表名静默导错整批结果；列表落 CSV 变字符串毁后续数值计算；`Agg` 放后端初始化后失效 |
 
-- 🔗 **跨表直跳**：nuScenes 运动学实踩案例见 [自车运动学特征与急刹三证核验](./ad_nuscenes.md#自车运动学特征与急刹三证核验)｜筛选布尔面具见 [二维切片与布尔筛选](./pandas_python.md#二维切片与布尔筛选)。
+- 🔗 **跨表直跳**：nuScenes 运动学与自车系投影实踩案例见 [自车运动学特征与急刹三证核验](./ad_nuscenes.md#自车运动学特征与急刹三证核验) 与 [自车坐标系投影与三轮降噪漏斗](./ad_nuscenes.md#自车坐标系投影与三轮降噪漏斗)｜筛选布尔面具见 [二维切片与布尔筛选](./pandas_python.md#二维切片与布尔筛选)。
 
 ---
 

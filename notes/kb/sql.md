@@ -312,3 +312,4 @@ FROM streaks GROUP BY user_id;
 | 先按商品 `COUNT(DISTINCT user_id)` 再外层 `SUM` 算客单价偏低 | 同一用户跨商品被重复计入分母，违反 UV 不可加性 | N:1 连维表后直接在目标粒度一次性 `COUNT(DISTINCT user_id)` |
 | `TIMESTAMPDIFF(SECOND,...)/3600` 末位小数与预期差 `0.009` | 题干明确规定“先按分钟截断再转小时”，按秒算保留了零头秒 | 紧盯题干下划线截断单位：指定按分钟算时用 `TIMESTAMPDIFF(MINUTE, 早, 晚) / 60` |
 | 链路日志求“下单最多商品”漏滤 `step` 且只按 `product_id` 排序 | 未滤目标事件 `step = 'order'` 把未下单日志混入；`ORDER BY` 漏主排序键 `cnt DESC` | 事件漏斗日志必先 `WHERE step = '目标事件'` + `COUNT(DISTINCT 订单号)`；Top-1 必显式写 `ORDER BY cnt DESC, id ASC LIMIT 1` |
+| 渠道分布错删空值脏数据 / 题干口径含糊翻车 | 漏看括号「含脏数据」与底注（如仅 `select` 有支付方式、空串标 `'error'`），直接过滤致空表 | 题干含糊拿预期输出算术反推并通读底注；锁目标步骤后在 CTE 用 `CASE WHEN col='' OR col IS NULL THEN 'error' ELSE col END` 打标再外层 `GROUP BY` |
