@@ -2,7 +2,7 @@
 
 > **定位**：2027 届数据 / 智驾数据岗求职实战**温层速查库**（按需查阅与增量沉淀；日常开局 AI 不全量读取，防上下文膨胀）。
 > **热层强提取入口**：进度与 ≤5 条结构级致命坑见 [AI学习进度与跨会话交接.md](../../AI学习进度与跨会话交接.md)；零剧透间隔盲写调度见 [mistake_log.md](../mistake_log.md)。
-> **个人知识库边界**：本目录专攻**求职实战与项目速查**；长期通用底层概念沉淀在个人主 `Obsidian Vault/wiki/`，两库严格隔离、绝不双写。
+> **个人知识库边界**：本目录专攻**求职实战与项目速查**；长期通用底层概念沉淀在个人主 `Obsidian Vault/02_知识库/`，两库严格隔离、绝不双写（必要处仅挂单向指针）。
 
 ---
 
@@ -13,7 +13,7 @@
 | **SQL 实战速查** | 执行顺序、5 步搭乐高、聚合/`CASE WHEN`、`JOIN`/自连接、`NOT EXISTS`/CTE、窗口母题（Top-N/Gaps&Islands/环比）、MySQL 时间字符串与 10 条排雷 | 全程贯穿（OJ 110–120 题 + M7 + M10） | [sql.md](./sql.md) |
 | **Pandas & Python 速查** | 数据分析 6 步 SOP、Pandas 读写/清洗/质检/分箱/滑窗/合并、`sqlite3` 建库、脱水精炼版 Matplotlib、Python/Linux/Git 极简备查 | M1–M6 + M8–M10 清洗特征 | [pandas_python.md](./pandas_python.md) |
 | **Power BI & Excel 速查** | Power Query 验型、DAX 新建列 vs 度量值、6 大基础 DAX 积木、`DIVIDE`/`CALCULATE`/`ALLEXCEPT`、交互筛选机制、后期 Excel | M7（Power BI）+ M12.5（Excel） | [bi_excel.md](./bi_excel.md) |
-| **业务分析与指标体系** | 生产级 3 句结论闭环、辛普森悖论与截断偏差防雷、口径红线、异动排查「先数后业」、量价四象限与 10 词、后期留存/漏斗/AB | M7–M12.5 + 面试深挖 | [business_metrics.md](./business_metrics.md) |
+| **业务分析与指标体系** | 生产级 3 句结论闭环、辛普森悖论与截断偏差防雷、口径红线、异动排查「先数后业」、量价四象限与 10 词、六维分析思维映射、后期留存/漏斗/AB | M7–M12.5 + 面试深挖 | [business_metrics.md](./business_metrics.md) |
 | **智驾业务与项目架构** | 智驾评测指标（接管率/MPI/TTC/AEB）、Data+AI 防幻觉架构、nuScenes 5 表与 Corner Case 挖掘、Streamlit 回放部署 | M8–M12 王牌主项目 | [ad_nuscenes.md](./ad_nuscenes.md) |
 
 > **冷归档**：旧版 857 行单文件速查字典已完整封存至 [archive/cheatsheet_v1_legacy.md](../archive/cheatsheet_v1_legacy.md)（只读兜底，不再更新）。
@@ -35,6 +35,7 @@
 | **去重保最新 & 分组 Top-N** | [分组TopN四要素](./sql.md#分组topn) | [去重保最新与安全转类型](./pandas_python.md#去重保最新与安全转类型) | [新建列vs度量值](./bi_excel.md#新建列与新建度量值) | [异动Top20异常排查](./business_metrics.md#异动排查三步法先数后业) |
 | **反直觉拆层与异动归因** | [聚合与CASE嵌套拆层](./sql.md#聚合与case-when嵌套方向) / [环比括号红线](./sql.md#环比公式与括号红线) | [assert出厂安检熔断](./pandas_python.md#assert出厂安检门) | [看板交叉筛选破案](./bi_excel.md#看板交互与口径对齐) | [辛普森悖论](./business_metrics.md#辛普森悖论与结构性混杂) / [先数后业排查](./business_metrics.md#异动排查三步法先数后业) |
 | **确定性落库与防幻觉闭环** | [CTE确定性查询](./sql.md#cte语法铁律-with) | [sqlite3持久化建库](./pandas_python.md#python-sqlite3持久化建库) | [看板对齐底层SQL](./bi_excel.md#看板交互与口径对齐) | [Data+AI确定性解耦](./ad_nuscenes.md#确定性计算与llm解耦) / [3句业务结论](./business_metrics.md#落笔三句骨架与正反例) |
+| **端到端分析思维与方法论** | [CTE确定性查询](./sql.md#cte语法铁律-with) | [assert出厂安检熔断](./pandas_python.md#assert出厂安检门) | [看板交叉筛选破案](./bi_excel.md#看板交互与口径对齐) | [六维能力与毛选映射](./business_metrics.md#分析师六维能力与毛选思维映射) / [三证复核SOP](./ad_nuscenes.md#急刹单帧质疑三证据复核sop) |
 
 ---
 

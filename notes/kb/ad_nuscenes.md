@@ -5,7 +5,7 @@
 
 ## 三分钟考前速览
 
-> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [运动学与急刹核验](#自车运动学特征与急刹三证核验) ｜ [高频sweeps与近似TTC](#高频sweeps轨迹与近似ttc口径边界) ｜ [自车系投影与降噪漏斗](#自车坐标系投影与三轮降噪漏斗) ｜ [Streamlit回放](#streamlit交互与真图回放)
+> **本表秒跳**：[智驾指标口径](#核心指标口径与警戒线) ｜ [min-ttc合法空值](#min-ttc合法空值避坑) ｜ [Data+AI防幻觉](#确定性计算与llm解耦) ｜ [nuScenes五表地图](#五表关系总地图与粒度) ｜ [表容器与全列注释](#常用表容器骨架与逐列中文注释) ｜ [传感器时间异步](#多传感器时间异步与lidar基准) ｜ [距与2Hz丢帧质检](#关键帧距与2hz丢帧质检口径) ｜ [运动学与急刹核验](#自车运动学特征与急刹三证核验) ｜ [高频sweeps与近似TTC](#高频sweeps轨迹与近似ttc口径边界) ｜ [自车系投影与降噪漏斗](#自车坐标系投影与三轮降噪漏斗) ｜ [M10规则挖掘与SQLite三表](#m10分角色规则挖掘与sqlite三表) ｜ [Streamlit回放](#streamlit交互与真图回放)
 
 - **智驾安全指标方向一眼辨**：
   - **接管率 / AEB 触发率**：**越小越好**（理想为 0）；
@@ -386,7 +386,19 @@ assert abs((front_x ** 2 + side_y ** 2) ** 0.5 - dist) < 1e-6    # 必套 abs()�
   - **角色差异化走廊（M10 规则依据）**：抽检被过滤集（FN 审计）实锤 `±2.0m` 100% 剔除了相邻车道车辆（`~3.3m`），但也误杀了夜间路边高危行人（`scene-1094` f29–30 `side_y ≈ +2.9m`）；工程须分角色调参（车 `±2.0m` + 前向 `10–15m`/前向 TTC；行人放宽至 `±3.5m` + 车速/夜间分级）。
 - 🔗 **跨表直跳**：带空值 `assert` 与筛选后误用原表避坑见 [静默算错数三大高频坑](./pandas_python.md#静默算错数三大高频坑)｜先数后业排查见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
 
-*(后续 M10 Corner Case 规则与 SQLite 3 表将于对应阶段增量补齐。)*
+#### M10分角色规则挖掘与SQLite三表
+- **三表星型/主明细粒度与主外键（`out/nuscenes.db`）**：
+  - `scenes`（10×17，1 行 = 1 场景，主键 `scene_token`；❌ 禁拿 `first_sample_token` 关联帧表，否则丢失其余 394 帧；`groupby(..., as_index=False)` 防主键卡进索引被 `to_sql(..., index=False)` 扔掉）；
+  - `frame_metrics`（404×41，1 行 = 1 关键帧，主键 `sample_token`，外键 `scene_token`；新增 `is_night`、`heavy_occluded_ratio`、`front_thw_s` 与回源重算的 `±3.5m` 宽走廊行人列 `min_wide_front_ped_dist`）；
+  - `mined_cases`（91×13，**1 帧 × 1 命中规则 = 1 行**长表，主键 `case_id`，外键 `sample_token` / `scene_token`，联合唯一 `(sample_token, rule_type)`；禁把多规则拼成逗号串）。
+- **分角色阈值工程校准与报警可解释性**：
+  - **4 类规则实测分布（`v1.0-mini`）**：`hard_brake`（`<= -3.0` 高 / `-2.0` 中 → 1+5）、`near_wide_pedestrian`（`v>=2.0` 且 `±3.5m` 走廊 `<5m` 高 / `<10m` 中 → 3+3，成功捞回 `scene-1094` f29 `4.49m` 夜间行人）、`close_front_follow`（`v>=2.0` 且 `front_x<=10m` 或 `front_thw_s<1.8s` 高 / `<2.0s` 中 → 20+12）、`heavy_occlusion_dense`（防小分母加 `ann_count>=30` 且占比 `>=50%` 高 / `>=40%` 中 → 6+41；❌ 盲设 `>20%` 会把 68% 全量帧报废）。
+  - **THW 自适应 vs 绝对距离硬底线**：巡航主尺子用车速自适应的 `front_thw_s = front_x / v_ego`（2 秒车距红线）；绝对距离 `<= 10m` 仅作低速防贴脸 `high` 兜底（不加 `10–15m` `medium` 防误报低速正常跟车）。
+  - **报警可解释性（Auditability）**：同属 `close_front_follow / high` 的 `x_hit` 与 `thw_high` 须拆成互斥 `if / elif` 分别记录真实触发指标（防低速 `8.5m / THW 2.04s` 写出 `high: front_thw_s=2.04` 的自相矛盾脏记录）；4 类规则间用 4 个独立 `if` 允许同帧多命中，单类内用 `if / elif` 锁死联合唯一。
+- **两大必考 SQL 与业务归因陷阱**：
+  - ❌ **1:N `LEFT JOIN` 算异常帧占比未去重**：`frame_metrics`（404 行）左连 `mined_cases`（91 行含 3 帧双命中）会膨胀成 **407 行**，直接 `COUNT(m.case_id)/COUNT(f.sample_token)` 算成 `91/407` 分子分母双错！✅ 必用 `COUNT(DISTINCT m.sample_token) * 1.0 / COUNT(DISTINCT f.sample_token)`（`88/404 = 21.8%`）或先在 CTE 去重成 1:1 再连。
+  - ❌ **看到 `scene-1077` 命中 31 帧直接全提单追尾 Bug**：① **`front_thw_s` 是静态车头时距（未减前车速度 `v_lead`）**，前车同速 54 km/h 稳态跟车（连续 29 帧稳在 ~24m）时真动态 TTC $\to \infty$；② **连续帧归并**：连续 29 帧仅算 **1 个场景级跟车片段**，禁按帧提 30 个 Bug 轰炸算法；③ 必先核真图 + 确认是否智驾激活态（非人类手开）+ 补算 $\Delta v$ 后再分级提单。
+- 🔗 **跨表直跳**：Pandas 防除 0 与合法空值见 [合法空值通行证与先删后填](./pandas_python.md#合法空值通行证与先删后填)｜1:N 联表防膨胀与去重见 [JOIN与LEFT-JOIN防坑](./sql.md#join与left-join防坑)｜业务排查四关见 [异动排查三步法先数后业](./business_metrics.md#异动排查三步法先数后业)。
 
 ---
 

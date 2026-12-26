@@ -1,7 +1,7 @@
 # AI 数据岗学习进度与跨会话交接单（2.0 Offer-ROI 版）
 
 > **唯一进度事实源**｜**主目录**：`C:\Users\ShuFen\学习初级数据`｜**规划书**：`转行AI数据岗-零基础重构规划书.md`
-> **最后更新时间**：2026-12-25 20:50（Day 33 总打卡｜M9 提前 6 天圆满封板 ✅ + `404×38` 自车系投影与三轮降噪漏斗 + `SQL217` 第 4 题毕业 🎉/`SQL55` 晋 R2 + `SQL75–78` 破 **50 题** + 闪电战清 `transform` 债）
+> **最后更新时间**：2026-12-26 21:15（**Day 34 半程阶段存档｜暂未总打卡，未计达标日**：已完成 M10 `out/nuscenes.db` 3 表建库+5 `assert`+闭环`62→83`+3 题拷问`80/88/45`+小打卡入 `ad_nuscenes.md`+盲测 `SQL220` 第 5 题毕业 🎉/`M7 SQL5` 重置 R1 `12-28`；今日新 SQL `0/4` 守硬门槛暂不打卡，明日周日休整复盘 M8–M10 并补满 `SQL79–82` 后再执行 Day 34 总打卡 & W5 周复盘）
 > **分层速查与归档**：分域速查库 [notes/kb/_index.md](notes/kb/_index.md)；重刷调度 [notes/mistake_log.md](notes/mistake_log.md)；旧字典冷归档 [notes/archive/cheatsheet_v1_legacy.md](notes/archive/cheatsheet_v1_legacy.md)；Day 0–31 归档 [notes/study_archive.md](notes/study_archive.md)。
 
 ---
@@ -28,12 +28,12 @@
 
 | 项 | 当前状态 |
 |---|---|
-| **当前阶段** | **阶段三 · M9 提前 6 天圆满封板 ✅（明日 Day 34 正式切入 M10 Corner Case 挖掘 + SQLite 3 表！）** |
-| **累计学习天数** | **33 天**（阶段一二全通关 + M8 提前 5 天封板 ✅ + M9 提前 6 天封板 ✅） |
+| **当前阶段** | **阶段三 · M10 进行中（已完成前半段 3 表建库与 4 类挖掘落地 `out/nuscenes.db` ✅；待补 4 道 SQL 拿满 Day 34 总打卡，后续补 5 条查询 SQL 即封板 M10）** |
+| **累计学习天数** | **33 天**（Day 34 半程已存档，待明日补满 4 道 SQL 后计入第 34 天；阶段一二全通关 + M8 提前 5 天 ✅ + M9 提前 6 天 ✅） |
 | **GitHub 仓库** | `https://github.com/shufen12/data-career-prep` |
-| **已累计刷 SQL 题数** | **50 题 🎉**（今日 +4 AC：`SQL75–78`，`SQL75` 一次 AC、`SQL76–78` 入本 `12-28`；到期盲测 **2/2 全清**：**`SQL217` 第 4 题毕业 🎉**、`SQL55` 晋 R2 `01-01`；活跃 **32 题**，已毕业 **4 题**，明日到期 **22 题**含 `SQL220`/`M7 SQL5` 两道 R2 冲双毕业；春节前目标 110–120 题） |
-| **闪电战待复抽** | ① `Pandas 多车滑窗剥索引 .reset_index(level=0, drop=True)`（[pandas_python.md#多车分车滑窗-rolling](notes/kb/pandas_python.md#多车分车滑窗-rolling)｜`12-28`｜连错 2 次，死记方法名） *(1/3 条；今日清 `transform` 债 🎉)* |
-| **明日精确第一步** | **Day 34（2026-12-26 周六｜提前 6 天启 M10 · Corner Case 挖掘 + SQLite 3 表）**：① **前半段（≤3.0h，零 SQL 切换）**：延续「需求驱动出题」——基于已封板的 [nuscenes_m9_ego_frame.csv](out/nuscenes_m9_ego_frame.csv)（404×38）与 [nuscenes_m9_scene_summary.csv](out/nuscenes_m9_scene_summary.csv)（10×16），3m 自推 M10 3 张表（`scenes` / `frame_metrics` / `mined_cases`）结构、主外键与 4 类分角色 Corner Case 规则（急减速、路边/前向行人放宽 `±3.5m`、重遮挡密集帧、前向跟车/夜间 + 前向 TTC 修复）→ 红区建 `src/nuscenes_m10_mine_db.py` 落盘 `out/nuscenes.db` + `assert` → 3 句闭环 + 3 题拷问 + 小打卡入 [ad_nuscenes.md](notes/kb/ad_nuscenes.md)；② **中场回血（20–30m）**；③ **后半段（1.5–2.0h 纯净 SQL）**：盲测 2 道 R2 冲双毕业（`SQL220` + `M7 SQL5`）→ 刷 **4 题（`SQL79–82`，冲 54 题）** → 闪电战抽老域（BI/业务指标）→ 总打卡 & `git push`。 |
+| **已累计刷 SQL 题数** | **50 题 🎉**（12-26 盲测 **2/2 已结算**：**`SQL220` 第 5 题毕业 🎉**、`M7 SQL5` 漏 `>=500` 重置 R1 `12-28`；今日新题 `0/4` 留待明日补刷；活跃 **31 题**，已毕业 **5 题**；春节前目标 110–120 题） |
+| **闪电战待复抽** | ① `Pandas 多车滑窗剥索引 .reset_index(level=0, drop=True)`（[pandas_python.md#多车分车滑窗-rolling](notes/kb/pandas_python.md#多车分车滑窗-rolling)｜`12-28`｜连错 2 次，死记方法名） *(1/3 条)* |
+| **明日精确第一步** | **2026-12-27（周日｜轻量休整复盘日 · 补齐 Day 34 总打卡 & W5 周复盘）**：① **前半段（不开新代码，轻松复盘）**：依托 [ad_nuscenes.md](notes/kb/ad_nuscenes.md)（顺手做 400 行软性去重整理）全景梳理王牌项目 **M8→M9→M10 全链路知识点与面试 3 分钟口述骨架**，顺手花 10 秒修掉 [nuscenes_m10_mine_db.py](src/nuscenes_m10_mine_db.py) 第 84/92/94 行单位文案并重跑刷新 `out/nuscenes.db`；② **后半段（补完 Day 34 闭环）**：刷满 **4 道牛客大厂纯 `SELECT`（`SQL79–82`，冲 54 题）**（盲测已于 12-26 提前清完 2/2，可选再挑 1 道 R2 如 `SQL40`/`SQL44` 冲毕业）→ **5 分钟 2 题闪电战**（抽 BI / 业务指标老域）→ 执行 **Day 34 正式总打卡 + 第 6 节 W5 周度 Offer-ROI 复盘** & `git push`。 |
 
 ---
 
